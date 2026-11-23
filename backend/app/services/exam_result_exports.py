@@ -5,7 +5,6 @@ from collections import defaultdict
 from datetime import datetime
 from io import BytesIO
 from xml.sax.saxutils import escape
-
 from fastapi import Response
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -16,9 +15,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas as rl_canvas
 from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from starlette.concurrency import run_in_threadpool
-
 from app.services.school_logo import organization_logo
-
 try:  # optional: needed only for Arabic / Urdu names
     import arabic_reshaper  # type: ignore[import-not-found]
     try:
@@ -160,7 +157,7 @@ def compute_positions(students):
 # Rows
 # --------------------------------------------------------------------------
 def build_rows(sheet, columns, positions):
-    headers = ['Roll no.', 'Student', 'Admission no.', 'Class']
+    headers = ['Roll no.', 'Student', "Father's Name", 'Admission no.']
     headers += [f"{c['subject_name']} ({fmt_num(c['total_marks'])})" for c in columns]
     headers += ['Obtained', 'Possible', '%', 'Result', 'Position']
 
@@ -170,8 +167,9 @@ def build_rows(sheet, columns, positions):
         row = [
             student.get('roll_number') or '',
             student['student_name'],
+            student.get('father_name') or '',
             student.get('admission_no') or '',
-            f"{student.get('grade_name') or ''} {student.get('section') or ''}".strip(),
+           
         ]
         for c in columns:
             subject = subjects.get(c['key'])
@@ -214,8 +212,14 @@ def make_styles(subject_count):
         'meta': ParagraphStyle('meta', fontName=regular, fontSize=10, leading=12),
     }
 
-
+def clean_filters(filters, sheet):
+    """Show the section name instead of the classroom id in the filter line."""
+    sections = {s.get('section') for s in sheet['items'] if s.get('section')}
+    if len(sections) == 1:
+        return re.sub(r'Classroom:\s*\d+', f'Section: {sections.pop()}', filters or '')
+    return filters
 def build_header(sheet, organization, filters, styles):
+    filters = clean_filters(filters, sheet)
     story = []
     logo_bytes = getattr(organization, 'logo', None) if organization else None
     logo = organization_logo(organization) if logo_bytes else None
@@ -247,7 +251,7 @@ def column_widths(headers, rows, total_width, size):
         # Headers may wrap onto several lines, so only count their longest word.
         longest_word = max((pdfmetrics.stringWidth(shape(w), bold, size)
                             for w in header.split()), default=0)
-        cap = 150 if i == 1 else 90  # student names may wrap; other columns stay compact
+        cap = 150 if i in (1, 2) else 90  # student names may wrap; other columns stay compact
         widths.append(min(cap, max(longest_cell, longest_word, 22)) + 6)
     scale = total_width / sum(widths)
     return [w * scale for w in widths]
@@ -255,7 +259,7 @@ def column_widths(headers, rows, total_width, size):
 
 def build_table(headers, rows, subject_count, total_width, styles):
     text, num, fail = styles['text'], styles['num'], styles['fail']
-    left_cols = {1}  # student name is left-aligned; everything else is centred
+    left_cols = {1, 2}  # student name and father's name are left-aligned; everything else is centred
     result_col = len(headers) - 2
 
     def cell(value, col):

@@ -28,7 +28,7 @@ def enrollments(db, org_id, session_id, grade_name=None, classroom_id=None, stud
 def identity(enrollment):
     student, classroom = enrollment.student, enrollment.classroom
     return dict(student_id=student.id, student_name=f"{student.first_name} {student.last_name or ''}".strip(),
-                admission_no=student.admission_no, grade_name=classroom.grade.name if classroom else None,
+                father_name=student.father_name, admission_no=student.admission_no, grade_name=classroom.grade.name if classroom else None,
                 section=classroom.section if classroom else None, classroom_id=classroom.id if classroom else None, enrollment_id=enrollment.id)
 
 

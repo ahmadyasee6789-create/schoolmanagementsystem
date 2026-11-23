@@ -87,10 +87,10 @@ export default function ExamReport() {
       <ReportFilterSelect label="Result" value={resultFilter} onChange={setResultFilter} options={[{ value: 'all', label: 'All Results' }, { value: 'pass', label: 'Pass' }, { value: 'fail', label: 'Fail' }, { value: 'incomplete', label: 'Incomplete' }]} />
     </ReportFilters>
     <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">One student per row for the selected examination. Missing = marks not saved. N/A = subject not assigned to that class.</p>
-    <ReportTable label="Exam results" columns={['Roll No.', 'Class', ...columns.map(c => `${c.subject_name} (${c.total_marks})`), 'Total Marks', 'Percentage', 'Grade', 'GPA', 'Failed Subjects', 'Overall Result']}
+    <ReportTable label="Exam results" columns={['Roll No.', 'Class', 'Father Name', ...columns.map(c => `${c.subject_name} (${c.total_marks})`), 'Total Marks', 'Percentage', 'Grade', 'GPA', 'Failed Subjects', 'Overall Result']}
       loading={!!sessionId && !!examFilter && loading && !sessionError} icon={ClipboardList} empty="No exam results found"
       rows={rows.map(row => ({ key: row.enrollment_id, person: <ReportPerson name={row.student_name} admissionNo={row.admission_no ?? undefined} />,
-        values: [row.roll_number ?? 'Unassigned', <ReportClass key="class" grade={row.grade_name} section={row.section} />,
+        values: [row.roll_number ?? 'Unassigned', <ReportClass key="class" grade={row.grade_name} section={row.section} />, row.father_name ?? '—',
           ...columns.map(column => {
             const subject = row.subjects.find(s => s.key === column.key);
             return <span key={column.key}>{subject ? subject.obtained_marks ?? 'Missing' : 'N/A'}</span>;
