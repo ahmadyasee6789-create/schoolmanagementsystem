@@ -34,6 +34,8 @@ class Subject(Base):
     __tablename__="subjects"
     id=Column(Integer, primary_key=True, index=True)
     name=Column(String, nullable=False)
+    code=Column(String(50), nullable=True)
+    is_compulsory=Column(Boolean, nullable=False, default=False, server_default="false")
     organization_id=Column(Integer, ForeignKey("organizations.id"), nullable=False)
     session_id=Column(Integer,ForeignKey("academic_sessions.id"),nullable=False)
     organization = relationship("Organization", back_populates="subjects")

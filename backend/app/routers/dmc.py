@@ -10,6 +10,7 @@ from app.models import (
     Student, StudentEnrollment,
 )
 from app.models.exams import GradeScale, Term
+from app.models.result_criteria import ResultCriteria
 from app.routers.auth import get_current_user
 from app.services.dmc_generator import generate_bulk_dmc
 from app.services.dmc_generator_three import generate_bulk_dmc_three
@@ -87,6 +88,9 @@ def bulk_dmc(
     grade_scales = db.query(GradeScale).filter(
         GradeScale.organization_id == org_id,
     ).order_by(GradeScale.min_percentage.desc()).all()
+    criteria = db.query(ResultCriteria).filter_by(tenant_id=org_id).first()
+    if criteria is None:
+        criteria = {"pass_percentage": 50, "allowed_failed_subjects": 0, "require_compulsory_subjects_pass": True}
 
     enrollments.sort(key=lambda e: int(e.roll_number) if e.roll_number and str(e.roll_number).isdigit() else 999)
     students_data = []
@@ -102,8 +106,9 @@ def bulk_dmc(
                 "total": paper.total_marks,
                 "obtained": obtained,
                 "pass": paper.pass_marks,
+                "is_compulsory": paper.subject.is_compulsory,
             })
-        evaluation = evaluate_result(subjects)
+        evaluation = evaluate_result(subjects, criteria, [s["name"] for s in subjects if s["is_compulsory"]])
         percentage = evaluation["percentage"]
         grade = next((scale.grade for scale in grade_scales
                       if scale.min_percentage <= percentage <= scale.max_percentage), "—")

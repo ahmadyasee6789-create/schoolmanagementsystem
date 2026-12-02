@@ -8,6 +8,7 @@ from app.models.exams import Exam, ExamPaper, ExamResult, GradeScale, Term
 from app.models.student_enrollment import StudentEnrollment
 from app.models.students import Student
 from app.models.users import OrganizationMember
+from app.models.result_criteria import ResultCriteria
 from app.services.exam_evaluation import evaluate_result
 
 def enrollments(db, org_id, session_id, grade_name=None, classroom_id=None, student_id=None):
@@ -56,7 +57,19 @@ def grade_for(percentage, scales):
     return next((s for s in scales if percentage is not None and s.min_percentage <= percentage <= s.max_percentage), None)
 
 
+def school_pass_rules(db, org_id):
+    criteria = db.query(ResultCriteria).filter_by(tenant_id=org_id).first()
+    if criteria is None:
+        return {"pass_percentage": 50, "allowed_failed_subjects": 0, "require_compulsory_subjects_pass": True}
+    return {
+        "pass_percentage": float(criteria.pass_percentage),
+        "allowed_failed_subjects": criteria.allowed_failed_subjects,
+        "require_compulsory_subjects_pass": criteria.require_compulsory_subjects_pass,
+    }
+
+
 def saved_result_groups(db, org_id, session_id, exam_id=None, grade_name=None, classroom_id=None, student_id=None, result=None, active_only=False):
+    criteria = school_pass_rules(db, org_id)
     enrolled = enrollments(db, org_id, session_id, grade_name, classroom_id, student_id)
     if active_only:
         # Match the existing class marks-entry roster. Do not silently omit an
@@ -95,9 +108,10 @@ def saved_result_groups(db, org_id, session_id, exam_id=None, grade_name=None, c
                 scale = grade_for(pct, scales)
                 subjects.append(dict(key=f'{paper.subject_id}:{paper.total_marks}', paper_id=paper.id, subject_id=paper.subject_id,
                     subject_name=paper.subject.name, obtained_marks=obtained, total_marks=paper.total_marks, pass_marks=paper.pass_marks,
-                    grade=scale.grade if scale else None, gpa=scale.gpa if scale else None))
+                    is_compulsory=paper.subject.is_compulsory, grade=scale.grade if scale else None, gpa=scale.gpa if scale else None))
             # evaluate_result is the sole authority for the pass/fail rule.
-            evaluation = evaluate_result([dict(total=s['total_marks'], obtained=s['obtained_marks'], **{'pass': s['pass_marks']}) for s in subjects])
+            evaluation = evaluate_result([dict(name=s['subject_name'], total=s['total_marks'], obtained=s['obtained_marks'], **{'pass': s['pass_marks']}) for s in subjects], criteria,
+                                         [s['subject_name'] for s in subjects if s['is_compulsory']])
             if result and evaluation['result'] != {'pass': 'PASSED', 'fail': 'FAILED', 'incomplete': 'INCOMPLETE'}.get(result, result):
                 continue
             scale = grade_for(evaluation['percentage'], scales)

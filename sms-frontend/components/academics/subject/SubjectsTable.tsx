@@ -15,7 +15,7 @@ export default function SubjectsTable({ subjects, onEdit, onDelete }: SubjectsTa
       <table className="w-full border-collapse text-left">
         <thead>
           <tr className="bg-slate-50 dark:bg-white/[0.03]">
-            {["#", "Subject Name", "Actions"].map((heading) => (
+            {["#", "Subject Name", "Code", "Compulsory", "Actions"].map((heading) => (
               <th
                 key={heading}
                 className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
@@ -42,6 +42,8 @@ export default function SubjectsTable({ subjects, onEdit, onDelete }: SubjectsTa
                   {subject.name}
                 </div>
               </td>
+              <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">{subject.code || "—"}</td>
+              <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">{subject.is_compulsory ? "Yes" : "No"}</td>
               <td className="px-4 py-3">
                 <div className="flex gap-1">
                   <button

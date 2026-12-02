@@ -36,7 +36,7 @@ async function fixture(t, studentRows = students) {
       state: { user, token: "fixture-token", expiresAt: Date.now() + 3_600_000 }, version: 0,
     }));
   }, user);
-  const results = [result(11, 101, 30), result(11, 102, 42), result(12, 102, 42)];
+  const results = [result(11, 101, 30), result(11, 102, 55), result(12, 102, 55)];
   const saves = [];
   await context.route("**/*", async (route) => {
     const request = route.request();
@@ -58,11 +58,10 @@ async function fixture(t, studentRows = students) {
         assert.equal(url.searchParams.get("exam_id"), "1");
         return reply({
           passed_students: [
-            { student_id: 2, result: "PASSED", percentage: 42, failed_count: 0 },
             ...(results.some((row) => row.exam_paper_id === 12 && row.student_enrollment_id === 101)
               ? [{ student_id: 1, result: "PASSED", percentage: 45, failed_count: 0 }] : []),
           ],
-          failed_students: [],
+          failed_students: [{ student_id: 2, result: "PASSED", percentage: 55, failed_count: 0 }],
         });
       case "/exam-results/bulk": {
         const payload = request.postDataJSON();
@@ -98,6 +97,15 @@ async function selectClass(page, examId) {
   await page.getByLabel("Exam", { exact: true }).selectOption(examId);
   await page.getByLabel("Classroom").selectOption("5");
 }
+
+test("a student below the promotion threshold still sees the passing exam result", async t => {
+  const { page } = await fixture(t);
+  await page.goto(frontend + "/exams/exam_result");
+  await selectClass(page, "1");
+  const student = page.getByRole("row", { name: /Sara Khan/ });
+  await student.getByText("55% · 0 failed", { exact: true }).waitFor();
+  await student.getByText("Passed", { exact: true }).waitFor();
+});
 
 test("class and subject entry share saved marks and keep failed or invalid drafts", async (t) => {
   const { page, saves } = await fixture(t);

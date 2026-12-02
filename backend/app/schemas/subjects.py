@@ -7,12 +7,16 @@ SubjectName = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 
 class SubjectBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
+    code: Optional[str] = Field(default=None, max_length=50)
+    is_compulsory: bool = False
 
 class SubjectCreate(SubjectBase):
     name: SubjectName
 
 class SubjectUpdate(BaseModel):
     name: Optional[SubjectName] = None
+    code: Optional[str] = Field(default=None, max_length=50)
+    is_compulsory: Optional[bool] = None
 
 class SubjectResponse(SubjectBase):
     id: int

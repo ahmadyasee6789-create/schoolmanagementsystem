@@ -9,9 +9,13 @@ from sqlalchemy import event
 import test_fee_integrity as fixture
 from app.models.exams import Exam, ExamPaper, ExamResult, GradeScale, Subject, Term
 from app.models.student_enrollment import StudentEnrollment
+from app.models.result_criteria import ResultCriteria
+from app.models.academic_session import AcademicSession
+from app.models.classroom import Classroom, Grade
+from app.services.exam_result_sheets import saved_result_groups
 from app.models.students import Student
 from app.routers.exams_results import create_exam_result, create_exam_results_bulk, get_exam_results
-from app.routers.promotion import preview_promotion
+from app.routers.promotion import preview_promotion, promote_students
 from app.schemas.exam_result import ExamResultCreate
 
 
@@ -93,8 +97,30 @@ class ExamResultEntryTests(unittest.TestCase):
                                for student, marks in enumerate(rows, 1) for paper, value in enumerate(marks, 1)))
         self.assertEqual(response["failed"], [])
         summary = preview_promotion(1, 1, self.db, self.actor, self.session)
-        self.assertEqual([(r["student_id"], r["percentage"], r["result"]) for r in summary["passed_students"]],
-                         [(1, 40.0, "PASSED")])
+        self.assertEqual(summary["passed_students"], [])
         self.assertEqual({r["student_id"]: (r["percentage"], r["failed_count"]) for r in summary["failed_students"]},
-                         {2: (39.75, 2), 3: (51.75, 3)})
+                         {1: (40.0, 0), 2: (39.75, 2), 3: (51.75, 3)})
         self.assertEqual([row["student_id"] for row in summary["no_result_students"]], [4])
+
+    def test_student_can_pass_exam_below_promotion_cutoff(self):
+        self.db.add(ResultCriteria(tenant_id=1, pass_percentage=50, promotion_percentage=60))
+        self.db.commit()
+        for student, score in [(1, 55), (2, 60), (3, 49)]:
+            self.bulk(*(self.mark(paper, student, score) for paper in range(1, 5)))
+        preview = preview_promotion(1, 1, self.db, self.actor, self.session)
+        report = saved_result_groups(self.db, 1, self.session.id, exam_id=1)
+        grades = {r["student_id"]: r["result"] for r in report}
+        self.assertEqual(grades, {1: "PASSED", 2: "PASSED", 3: "FAILED", 4: "INCOMPLETE"})
+        self.assertEqual([r["student_id"] for r in preview["passed_students"]], [2])
+        held = {r["student_id"]: r["result"] for r in preview["failed_students"]}
+        self.assertEqual(held, {1: grades[1], 3: grades[3]})
+        self.actor.org_role = "admin"
+        self.db.add(AcademicSession(id=3, name="Next year", start_date=date(2027, 4, 1),
+                                    end_date=date(2028, 3, 31), organization_id=1))
+        self.db.add(Grade(id=3, organization_id=1, name="Next grade", display_order=1))
+        self.db.flush()
+        self.db.add(Classroom(organization_id=1, grade_id=3, section="A", academic_year_id=3))
+        self.db.commit()
+        outcome = promote_students(1, 1, 3, self.db, self.actor, self.session)
+        self.assertEqual(outcome["promoted_students"], 1)
+        self.assertEqual(self.db.query(StudentEnrollment).filter_by(session_id=3).one().student_id, 2)

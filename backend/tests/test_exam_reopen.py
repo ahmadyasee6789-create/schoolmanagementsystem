@@ -14,12 +14,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 import test_exam_result_entry as fixture
-from app.models.exams import Exam, ExamResult, GradeScale
+from app.models.exams import Exam, ExamResult, GradeScale, Subject
+from app.models.result_criteria import ResultCriteria
 from app.models.exam_reopen_snapshot import ExamReopenSnapshot
 from app.routers import exams, exam_papers, exams_results, grade_scales
 from app.schemas.exam_result import ExamResultCreate
 from app.services.exam_editing import lock_exam_record
 from app.services.exam_reopening import reopen_exam, snapshot_hash
+from app.services.exam_result_sheets import saved_result_groups
 
 
 class ExamReopenTests(unittest.TestCase):
@@ -63,6 +65,25 @@ class ExamReopenTests(unittest.TestCase):
         self.assertEqual(snapshot.snapshot["grade_scales"][0]["grade"],"School scale")
         self.assertEqual(snapshot.snapshot["results"][0]["grade"],"School scale")
         self.assertEqual(snapshot.snapshot_sha256,snapshot_hash(snapshot.snapshot))
+
+    def test_snapshot_and_report_apply_same_school_rules(self):
+        self.db.add(ResultCriteria(tenant_id=1, pass_percentage=45, allowed_failed_subjects=1,
+                                   require_compulsory_subjects_pass=True))
+        self.db.get(Subject, 1).is_compulsory = True
+        # Both students have 45% with one failed paper. Only the first paper is compulsory.
+        for student, paper in ((1, 1), (2, 2)):
+            self.db.query(ExamResult).filter_by(student_enrollment_id=self.enrollments[student],
+                                                exam_paper_id=paper).one().obtained_marks = 30
+        self.db.commit()
+        report = saved_result_groups(self.db, self.actor.org_id, self.session.id, exam_id=self.exam.id)
+        self.assertEqual(self.reopen().status_code, 200)
+        snapshot = self.db.query(ExamReopenSnapshot).one().snapshot
+        archived = {s["enrollment_id"]: s["evaluation"] for s in snapshot["students"]}
+        for row in report:
+            for field in ("result", "percentage", "failedCompulsorySubjects", "remarks"):
+                self.assertEqual(archived[row["enrollment_id"]][field], row[field])
+        self.assertEqual(archived[self.enrollments[1]]["result"], "FAILED")
+        self.assertEqual(archived[self.enrollments[2]]["result"], "PASSED")
 
     def test_reason_confirmation_cannot_supply_identity_status_or_timestamp(self):
         for body in ({},{"reason":"  "},{"reason":"x"*1001},{"reason":"Valid reason","created_by":99},

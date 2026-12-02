@@ -1,7 +1,7 @@
 import { isAxiosError } from "axios";
 import { api } from "./api";
 
-export type Subject = { id: number; name: string };
+export type Subject = { id: number; name: string; code?: string | null; is_compulsory?: boolean };
 export type SubjectAssignment = { id: number; classroom_id: number; subject_id: number; classroom_name?: string; section?: string; subject_name?: string };
 export type SubjectClassroom = { id: number; class_name?: string; grade_name?: string; section: string };
 export type BulkSubjectsResult = { created_count: number; skipped_count: number };

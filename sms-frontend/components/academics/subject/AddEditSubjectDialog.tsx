@@ -8,6 +8,10 @@ interface AddEditSubjectDialogProps {
   editing: boolean;
   subjectName: string;
   setSubjectName: (value: string) => void;
+  subjectCode: string;
+  setSubjectCode: (value: string) => void;
+  isCompulsory: boolean;
+  setIsCompulsory: (value: boolean) => void;
   onSave: () => void;
   saving: boolean;
 }
@@ -18,6 +22,10 @@ export default function AddEditSubjectDialog({
   editing,
   subjectName,
   setSubjectName,
+  subjectCode,
+  setSubjectCode,
+  isCompulsory,
+  setIsCompulsory,
   onSave,
   saving,
 }: AddEditSubjectDialogProps) {
@@ -65,6 +73,15 @@ export default function AddEditSubjectDialog({
           placeholder="e.g. Mathematics"
           className="mb-4 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-[#8B6DF2] dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:placeholder:text-slate-500"
         />
+
+        <label htmlFor="subject-code" className="mb-1.5 block text-xs font-semibold text-slate-600 dark:text-slate-300">Subject Code</label>
+        <input id="subject-code" maxLength={50} value={subjectCode} onChange={(event) => setSubjectCode(event.target.value)} placeholder="e.g. ENG-01"
+          className="mb-4 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#8B6DF2] dark:border-white/10 dark:bg-white/5 dark:text-slate-100" />
+
+        <label className="mb-5 flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm text-slate-700 dark:border-white/10 dark:text-slate-200">
+          <input type="checkbox" checked={isCompulsory} onChange={(event) => setIsCompulsory(event.target.checked)} className="h-4 w-4 accent-[#8B6DF2]" />
+          Is Compulsory Subject
+        </label>
 
         <p className="mb-5 rounded-lg bg-slate-50 p-3 text-xs text-slate-500 dark:bg-white/5 dark:text-slate-400">
           Subjects can be assigned to classrooms after they are created.

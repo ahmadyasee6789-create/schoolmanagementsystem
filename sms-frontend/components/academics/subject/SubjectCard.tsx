@@ -23,7 +23,7 @@ export default function SubjectCard({ subject, onEdit, onDelete }: SubjectCardPr
             </p>
             <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
               <Hash size={11} />
-              Subject {String(subject.id).padStart(3, "0")}
+              {subject.code || `Subject ${String(subject.id).padStart(3, "0")}`} · {subject.is_compulsory ? "Compulsory" : "Optional"}
             </p>
           </div>
         </div>

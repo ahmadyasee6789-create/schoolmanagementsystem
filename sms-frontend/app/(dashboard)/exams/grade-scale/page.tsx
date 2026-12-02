@@ -106,7 +106,7 @@ export default function GradeScalePage() {
       ]} />
       {success && <p role="status" className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400">{success}</p>}
       <div className="mb-5 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
-        <p>Grade labels are separate from passing. Passing requires at least 40% overall and fewer than 3 failed subjects. Missing results do not count as passed.</p>
+        <p>Your school’s Result Criteria determine whether a student passes. This scale assigns a grade to the overall percentage. Missing marks leave the exam result incomplete.</p>
         <p>Ranges include both endpoints and support two decimal places. Complete coverage is required before publishing or locking an exam.</p>
       </div>
       {data.history_locked && <p role="status" className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300">

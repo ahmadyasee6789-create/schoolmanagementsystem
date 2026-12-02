@@ -255,6 +255,10 @@ def signup(payload: UserCreate, db: Session = Depends(get_db)):
         db.add(new_org)
         db.flush()
 
+        from app.models.result_criteria import ResultCriteria
+        db.add(ResultCriteria(tenant_id=new_org.id, pass_percentage=50, promotion_percentage=50,
+                              allowed_failed_subjects=0, require_compulsory_subjects_pass=True))
+
         # Seed classrooms
         seed_grades(db, new_org.id)
 

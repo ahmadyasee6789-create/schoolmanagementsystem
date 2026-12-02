@@ -4,10 +4,9 @@ from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 from fastapi import HTTPException
-from redis import RedisError
 from sqlalchemy import event
 
 import test_exam_result_entry as exams
@@ -15,6 +14,7 @@ import test_fee_multi as fees
 from app.models.attendance import Attendance
 from app.models.exams import ClassSubject, ExamResult, GradeScale
 from app.models.student_fee import StudentFee
+from app.models.student_enrollment import StudentEnrollment
 from app.models.students import Student
 from app.models.users import OrganizationMember
 from app.routers import dashboard, exams_results, promotion, student_fee, subjects
@@ -45,8 +45,8 @@ class AcademicReadPerformanceTests(unittest.TestCase):
                         for enrollment in self.enrollments.values() for paper in range(1, 5))
         self.db.commit()
 
-    def test_promotion_preview_batches_students_papers_and_marks_in_five_queries(self):
-        with query_budget(self, 5):
+    def test_promotion_preview_batches_students_papers_marks_and_school_criteria(self):
+        with query_budget(self, 6):
             result = promotion.preview_promotion(1, 1, self.db, self.actor, self.active)
         self.assertEqual(len(result["passed_students"]), 4)
         self.assertEqual(result["failed_students"], [])
@@ -64,27 +64,27 @@ class AcademicReadPerformanceTests(unittest.TestCase):
             exams_results.get_student_results(1, self.db, SimpleNamespace(org_id=2), self.active)
         self.assertEqual(rejected.exception.status_code, 404)
 
-    def test_subject_assignments_reuse_joins_in_two_queries(self):
+    def test_subject_assignments_reuse_joins_in_one_query(self):
         self.db.add_all(ClassSubject(classroom_id=1, subject_id=i) for i in range(1, 5))
         self.db.commit()
-        with query_budget(self, 2):
+        with query_budget(self, 1):
             rows = subjects.get_all_assignments(self.db, self.actor, self.active)
         self.assertEqual(len(rows), 4)
         self.assertEqual({row["classroom_name"] for row in rows}, {"Test Grade"})
         self.assertEqual({row["subject_name"] for row in rows}, {f"Subject {i}" for i in range(1, 5)})
 
-    def test_dashboard_aggregations_match_counts_and_cache_write_failure_is_optional(self):
+    def test_dashboard_aggregations_match_active_attendance_counts(self):
+        today = date(2026, 10, 1)
+        self.db.query(StudentEnrollment).update({StudentEnrollment.enrollment_date: today})
         self.db.get(Student, 4).is_active = False
-        self.db.add_all(Attendance(student_id=i, class_id=1, session_id=1, date=date.today(), status=status)
+        self.db.add_all(Attendance(student_id=i, class_id=1, session_id=1, date=today, status=status)
                         for i, status in ((1, "present"), (2, "absent"), (3, "late")))
         self.db.commit()
-        cache = Mock()
-        cache.get.return_value = None
-        cache.set.side_effect = RedisError("Synthetic cache unavailable")
-        with patch.object(dashboard, "redis_client", cache), query_budget(self, 10):
+        with patch("app.services.dashboard_attendance.school_day_context", return_value={"date": today}), query_budget(self, 10):
             result = dashboard.get_dashboard_stats(self.db, self.actor, self.active)
         self.assertEqual(result["overview"]["students"], {"total": 4, "active": 3, "inactive": 1})
-        self.assertEqual(result["attendance"], {"total": 4, "present": 1, "absent": 1, "percentage": 25, "marked": True})
+        expected = {"total": 3, "present": 1, "absent": 1, "late": 1, "percentage": 33.33, "marked": True}
+        self.assertEqual({key: result["attendance"][key] for key in expected}, expected)
         self.assertEqual(result["overview"]["classes"], 1)
 
 

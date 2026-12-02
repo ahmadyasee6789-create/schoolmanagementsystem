@@ -15,6 +15,7 @@ import {
   Receipt,
   Mail,
   LayoutDashboard,
+  SlidersHorizontal,
   type LucideIcon,
 } from "lucide-react";
 
@@ -55,6 +56,7 @@ export const navigation: NavigationItem[] = [
   { label: "Exam Papers", href: "/exams/exam_paper", icon: FileText, section: "Examinations" },
   { label: "Exam Results", href: "/exams/exam_result", icon: ClipboardList, section: "Examinations" },
   { label: "Grade Scale", href: "/exams/grade-scale", icon: Layers, section: "Examinations" },
+  { label: "Result Criteria", href: "/exams/result-criteria", icon: SlidersHorizontal, section: "Examinations" },
   { label: "DMC Generator", href: "/exams/dmc_generator", icon: FileText, section: "Examinations" },
 
   // ── Finance ──────────────────────────────

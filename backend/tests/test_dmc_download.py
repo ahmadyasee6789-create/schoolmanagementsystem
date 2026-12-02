@@ -42,7 +42,7 @@ class DmcDownloadTests(unittest.TestCase):
     def download(self, layout, session=1):
         return dmc.bulk_dmc(1, 1, layout, self.db, self.actor, SimpleNamespace(id=session, name="2026-27"))
 
-    def test_both_layouts_use_six_queries_and_preserve_marks_grades_and_ranks(self):
+    def test_both_layouts_use_seven_queries_and_preserve_marks_grades_and_ranks(self):
         self.seed_complete_class()
         queries = []
 
@@ -56,7 +56,7 @@ class DmcDownloadTests(unittest.TestCase):
                     queries.clear()
                     with patch.object(dmc, method, wraps=getattr(dmc, method)) as render:
                         response = self.download(layout)
-                    self.assertEqual(len(queries), 6)
+                    self.assertEqual(len(queries), 7)
                     self.assertEqual(response.media_type, "application/pdf")
                     self.assertTrue(response.body.startswith(b"%PDF-"))
                     self.assertEqual(len(re.findall(rb"/Type\s*/Page\b", response.body)), pages)
@@ -64,7 +64,7 @@ class DmcDownloadTests(unittest.TestCase):
                     _, meta, students = render.call_args.args
                     self.assertIsNotNone(meta["logo_image"])
                     self.assertEqual([(s["grade"], s["position"], s["result"]) for s in students],
-                                     [("A", 1, "PASSED"), ("A", 1, "PASSED"), ("B", 3, "PASSED")])
+                                     [("A", 1, "PASSED"), ("A", 1, "PASSED"), ("B", 3, "FAILED")])
                     self.assertEqual(students[2]["subjects"][0]["obtained"], 0)
         finally:
             event.remove(self.engine, "before_cursor_execute", record)

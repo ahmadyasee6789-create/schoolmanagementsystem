@@ -71,6 +71,8 @@ export default function PromotionPage() {
   const [classes, setClasses]               = useState<Classroom[]>([]);
   const [sessions, setSessions]             = useState<Session[]>([]);
   const [selectedClass, setSelectedClass]   = useState<number>(0);
+  const [exams, setExams] = useState<{ id: number; name: string }[]>([]);
+  const [examId, setExamId] = useState(0);
   const [nextSession, setNextSession]       = useState<number>(0);
   const [preview, setPreview]               = useState<Preview | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
@@ -80,18 +82,19 @@ export default function PromotionPage() {
   const [error, setError]                   = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([api.get('/classes'), api.get('/sessions')])
-      .then(([c, s]) => { setClasses(c.data); setSessions(s.data); });
+    Promise.all([api.get('/classes'), api.get('/sessions'), api.get('/exams')])
+      .then(([c, s, e]) => { setClasses(c.data); setSessions(s.data); setExams(e.data); })
+      .catch(() => setError('Could not load promotion options. Refresh to try again.'));
   }, []);
 
   const handlePreview = async () => {
-    if (!selectedClass) return;
+    if (!selectedClass || !examId) return;
     setLoadingPreview(true);
     setPreview(null);
     setResult(null);
     setError(null);
     try {
-      const res = await api.get(`/promotion/preview/${selectedClass}`);
+      const res = await api.get(`/promotion/preview/${selectedClass}`, { params: { exam_id: examId } });
       setPreview(res.data);
     } catch (e) {
       setError((e as { response?: { data?: { detail?: string } } })?.response?.data?.detail || 'Failed to load preview');
@@ -101,13 +104,13 @@ export default function PromotionPage() {
   };
 
   const handlePromote = async () => {
-    if (!selectedClass || !nextSession) return;
+    if (!preview || !selectedClass || !examId || !nextSession) return;
     setPromoting(true);
     setConfirmOpen(false);
     setError(null);
     try {
       const res = await api.post(`/promotion/class/${selectedClass}`, null, {
-        params: { next_session_id: nextSession },
+        params: { next_session_id: nextSession, exam_id: examId },
       });
       setResult(res.data);
       setPreview(null);
@@ -148,11 +151,11 @@ export default function PromotionPage() {
         {/* Controls */}
         <Card sx={{ backgroundColor: C.surface, border: `1px solid ${C.border}`, borderRadius: "14px", p: 3, mb: 3 }}>
           <Typography sx={{ color: C.textSecondary, fontFamily: FONT, fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.07em", textTransform: "uppercase", mb: 2 }}>
-            Select Class &amp; Target Session
+            Promotion options
           </Typography>
           <Grid container spacing={2} alignItems="flex-end">
             <Grid item xs={12} md={4}>
-              <TextField select fullWidth label="Current Class" value={selectedClass}
+              <TextField select fullWidth label="Current Class" value={selectedClass} disabled={loadingPreview || promoting}
                 onChange={(e) => { setSelectedClass(Number(e.target.value)); setPreview(null); setResult(null); setError(null); }}
                 sx={inputSx} SelectProps={{ MenuProps: menuPaperSx }}>
                 <MenuItem value={0} disabled>Select Class</MenuItem>
@@ -163,7 +166,15 @@ export default function PromotionPage() {
             </Grid>
 
             <Grid item xs={12} md={4}>
-              <TextField select fullWidth label="Promote To Session" value={nextSession}
+              <TextField select fullWidth label="Exam" value={examId} disabled={loadingPreview || promoting}
+                onChange={e => { setExamId(Number(e.target.value)); setPreview(null); setResult(null); setError(null); }}
+                sx={inputSx} SelectProps={{ MenuProps: menuPaperSx }}>
+                <MenuItem value={0} disabled>Select Exam</MenuItem>
+                {exams.map(exam => <MenuItem key={exam.id} value={exam.id}>{exam.name}</MenuItem>)}
+              </TextField>
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <TextField select fullWidth label="Promote To Session" value={nextSession} disabled={promoting}
                 onChange={(e) => setNextSession(Number(e.target.value))}
                 sx={inputSx} SelectProps={{ MenuProps: menuPaperSx }}>
                 <MenuItem value={0} disabled>Select Next Session</MenuItem>
@@ -176,7 +187,7 @@ export default function PromotionPage() {
             <Grid item xs={12} md={4}>
               <Box sx={{ display: "flex", gap: 1.5 }}>
                 <Button fullWidth onClick={handlePreview}
-                  disabled={!selectedClass || loadingPreview}
+                  disabled={!selectedClass || !examId || loadingPreview || promoting}
                   startIcon={loadingPreview
                     ? <CircularProgress size={15} sx={{ color: C.accent }} />
                     : <Visibility sx={{ fontSize: 17 }} />}

@@ -52,10 +52,20 @@ def mutate_subject(db, user, active_session, data, *, subject_id=None):
             if any(item.id != subject_id and subject_key(item.name) == subject_key(data.name) for item in subjects):
                 raise HTTPException(400, "Subject with this name already exists")
             if subject is None:
-                subject = Subject(name=data.name, organization_id=user.org_id, session_id=active_session.id)
+                subject = Subject(name=data.name, organization_id=user.org_id, session_id=active_session.id,
+                                  code=data.code, is_compulsory=data.is_compulsory or False)
                 db.add(subject)
             else:
                 subject.name = data.name
+        elif subject is None:
+            subject = Subject(name=data.name, organization_id=user.org_id, session_id=active_session.id,
+                              code=data.code, is_compulsory=data.is_compulsory or False)
+            db.add(subject)
+        if subject is not None and subject_id is not None:
+            if "code" in data.model_fields_set:
+                subject.code = data.code
+            if data.is_compulsory is not None:
+                subject.is_compulsory = data.is_compulsory
         db.flush()
         response = SubjectResponse.model_validate(subject)
         db.commit()

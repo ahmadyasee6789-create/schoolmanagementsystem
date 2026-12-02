@@ -22,6 +22,8 @@ export default function SubjectsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
   const [subjectName, setSubjectName] = useState("");
+  const [subjectCode, setSubjectCode] = useState("");
+  const [isCompulsory, setIsCompulsory] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -51,12 +53,14 @@ export default function SubjectsPage() {
   const openAdd = () => {
     setEditingSubject(null);
     setSubjectName("");
+    setSubjectCode(""); setIsCompulsory(false);
     setDialogOpen(true);
   };
 
   const openEdit = (subject: Subject) => {
     setEditingSubject(subject);
     setSubjectName(subject.name);
+    setSubjectCode(subject.code ?? ""); setIsCompulsory(Boolean(subject.is_compulsory));
     setDialogOpen(true);
   };
 
@@ -67,15 +71,16 @@ export default function SubjectsPage() {
     setSaving(true);
     try {
       if (editingSubject) {
-        await api.put(`/subjects/${editingSubject.id}`, { name });
+        const payload = { name, code: subjectCode.trim() || null, is_compulsory: isCompulsory };
+        await api.put(`/subjects/${editingSubject.id}`, payload);
         setSubjects((current) =>
           current.map((subject) =>
-            subject.id === editingSubject.id ? { ...subject, name } : subject,
+            subject.id === editingSubject.id ? { ...subject, ...payload } : subject,
           ),
         );
         toast.success("Subject updated");
       } else {
-        await api.post("/subjects", { name });
+        await api.post("/subjects", { name, code: subjectCode.trim() || null, is_compulsory: isCompulsory });
         toast.success("Subject created");
         await fetchSubjects();
       }
@@ -83,6 +88,7 @@ export default function SubjectsPage() {
       setDialogOpen(false);
       setEditingSubject(null);
       setSubjectName("");
+      setSubjectCode(""); setIsCompulsory(false);
     } catch (error: unknown) {
       toast.error(subjectError(error, "Failed to save subject"));
     } finally {
@@ -186,6 +192,8 @@ export default function SubjectsPage() {
         editing={Boolean(editingSubject)}
         subjectName={subjectName}
         setSubjectName={setSubjectName}
+        subjectCode={subjectCode} setSubjectCode={setSubjectCode}
+        isCompulsory={isCompulsory} setIsCompulsory={setIsCompulsory}
         onSave={saveSubject}
         saving={saving}
       />

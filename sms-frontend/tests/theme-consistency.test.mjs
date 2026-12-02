@@ -58,10 +58,10 @@ async function fixture(t, { mode = 'light', width = 1440, superadmin = false, an
     if (url.pathname === '/sessions') return json([session]);
     if (url.pathname === '/classes') return json([classroom]);
     if (url.pathname === '/terms') return json([{ id: 1, name: 'First Term', session_id: 1 }]);
-    if (url.pathname === '/exams') return json([]);
+    if (url.pathname === '/exams') return json([{ id: 8, name: 'Fixture Exam' }]);
     if (url.pathname === '/superadmin/organizations') return json([org]);
     if (url.pathname === '/superadmin/stats') return json({ total: 1, trial: 1, active: 0, expired: 0, suspended: 0 });
-    if (url.pathname === '/promotion/preview/1') return json({ classroom_id: 1, total_students: 1, passed_students: [{ student_id: 1, name: 'Fixture Student', admission_no: 'TEST' }], failed_students: [], no_result_students: [] });
+    if (url.pathname === '/promotion/preview/1' && url.searchParams.get('exam_id') === '8') return json({ classroom_id: 1, total_students: 1, passed_students: [{ student_id: 1, name: 'Fixture Student', admission_no: 'TEST' }], failed_students: [], no_result_students: [] });
     return route.abort();
   });
   const page = await context.newPage();
@@ -147,6 +147,8 @@ for (const mode of ['light', 'dark']) {
     await currentClass.click();
     assert.equal(await page.getByRole('option', { name: /Grade 5.*A/ }).getAttribute('aria-selected'), 'true');
     await page.keyboard.press('Escape');
+    await page.getByRole('combobox', { name: /^Exam\b/ }).click();
+    await page.getByRole('option', { name: 'Fixture Exam' }).click();
     await page.getByRole('combobox', { name: 'Promote To Session' }).click();
     await page.getByRole('option', { name: session.name }).click();
     await page.getByRole('button', { name: 'Preview', exact: true }).click();

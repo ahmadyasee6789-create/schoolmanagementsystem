@@ -13,6 +13,7 @@ from app.models.exam_reopen_snapshot import ExamReopenSnapshot
 from app.models.student_enrollment import StudentEnrollment
 from app.services.exam_editing import lock_exam_record
 from app.services.exam_evaluation import evaluate_result
+from app.services.exam_result_sheets import school_pass_rules
 from app.services.exam_snapshot_storage import require_snapshot_storage
 from app.services.grade_scales import require_admin
 
@@ -30,7 +31,7 @@ def capture_exam(db, exam, actor, reason, captured_at):
         ExamPaper.exam_id == exam.id,
     ).order_by(ExamPaper.id).all()
     for paper in papers:
-        if (paper.subject is None or paper.subject.organization_id != actor.org_id or paper.classroom is None
+        if (paper.subject is None or paper.subject.organization_id != actor.org_id or paper.subject.session_id != session.id or paper.classroom is None
                 or paper.classroom.organization_id != actor.org_id or paper.classroom.academic_year_id != session.id
                 or paper.classroom.grade is None or paper.classroom.grade.organization_id != actor.org_id):
             raise HTTPException(409, "Exam-paper ownership needs review before reopening")
@@ -55,20 +56,23 @@ def capture_exam(db, exam, actor, reason, captured_at):
         marks[(enrollment.id, paper.id)] = result.obtained_marks
         saved_results.append(dict(id=result.id, exam_paper_id=paper.id, student_enrollment_id=enrollment.id,
                                   obtained_marks=result.obtained_marks, grade=band.grade if band else None, gpa=band.gpa if band else None))
+    criteria = school_pass_rules(db, actor.org_id)
     for enrollment_id, student in students.items():
-        subjects = [dict(name=p.subject.name, total=p.total_marks, obtained=marks.get((enrollment_id,p.id)), **{"pass":p.pass_marks})
+        subjects = [dict(name=p.subject.name, total=p.total_marks, obtained=marks.get((enrollment_id,p.id)), is_compulsory=p.subject.is_compulsory, **{"pass":p.pass_marks})
                     for p in papers if p.classroom_id == student["classroom_id"]]
+        compulsory = [s["name"] for s in subjects if s["is_compulsory"]]
         complete = bool(subjects) and all(s["obtained"] is not None for s in subjects)
-        evaluation = evaluate_result(subjects) if complete else None
+        evaluation = evaluate_result(subjects, criteria, compulsory) if complete else None
         band = grade(evaluation["percentage"]) if evaluation else None
         student.update(subjects=subjects, evaluation=evaluation, dmc_grade=band.grade if band else None)
     return dict(version=1, administrator_id=actor.id, captured_at=captured_at.isoformat(), reason=reason,
                 exam=dict(id=exam.id, organization_id=exam.organization_id, name=exam.name, term_id=exam.term_id,
                           start_date=exam.start_date.isoformat(), end_date=exam.end_date.isoformat(), weightage=exam.weightage,
                           is_locked=exam.is_locked, is_published=exam.is_published),
-                session=dict(id=session.id, name=session.name),
+                session=dict(id=session.id, name=session.name), result_criteria=criteria,
                 papers=[dict(id=p.id, exam_id=p.exam_id, classroom_id=p.classroom_id, subject_id=p.subject_id, subject_name=p.subject.name,
-                             class_label=f"{p.classroom.grade.name} – {p.classroom.section}", total_marks=p.total_marks, pass_marks=p.pass_marks) for p in papers],
+                             class_label=f"{p.classroom.grade.name} – {p.classroom.section}", total_marks=p.total_marks, pass_marks=p.pass_marks,
+                             is_compulsory=p.subject.is_compulsory) for p in papers],
                 grade_scales=[dict(id=s.id, organization_id=s.organization_id, grade=s.grade, min_percentage=s.min_percentage, max_percentage=s.max_percentage, gpa=s.gpa) for s in scales],
                 results=saved_results, students=list(students.values()))
 

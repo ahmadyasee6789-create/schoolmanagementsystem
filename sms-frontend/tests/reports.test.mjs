@@ -60,6 +60,53 @@ async function fixture(t, handler) {
   return { page, context, calls };
 }
 
+test('result criteria cannot be saved until the school settings load', async t => {
+  let reads = 0;
+  const writes = [];
+  const rules = { pass_percentage: 64, promotion_percentage: null, allowed_failed_subjects: 2, require_compulsory_subjects_pass: true };
+  const { page } = await fixture(t, async (url, route, send) => {
+    if (url.pathname !== '/result-criteria') return false;
+    if (route.request().method() === 'PUT') {
+      writes.push(route.request().postDataJSON());
+      await send(writes.at(-1));
+    } else if (++reads === 1) {
+      await route.abort();
+    } else {
+      await send(rules);
+    }
+    return true;
+  });
+  await page.goto(frontend + '/exams/result-criteria');
+  const retry = page.getByRole('button', { name: 'Retry', exact: true });
+  await retry.waitFor();
+  const save = page.getByRole('button', { name: 'Save Criteria' });
+  assert.equal(await save.count(), 0);
+  assert.equal(writes.length, 0);
+  await retry.click();
+  const percentage = page.getByLabel('Pass Percentage (%)', { exact: true });
+  await percentage.waitFor();
+  assert.equal(await percentage.inputValue(), '64');
+  await percentage.fill('65');
+  await save.click();
+  await page.getByText('Result criteria saved.', { exact: true }).waitFor();
+  assert.deepEqual(writes, [{ ...rules, pass_percentage: 65 }]);
+});
+
+test('exam report shows a pass at 55 percent when promotion requires 60', async t => {
+  const { page } = await fixture(t, async (url, route, send) => {
+    if (url.pathname !== '/reports/exam-summary') return false;
+    const sheet = payloads['exam-summary'];
+    const row = sheet.items[0];
+    await send({ ...sheet, items: [{ ...row, obtained_total: 55, percentage: 55, result: 'PASSED',
+      missing_count: 0, subjects: [{ ...row.subjects[0], obtained_marks: 55 }] }] });
+    return true;
+  });
+  await page.goto(frontend + '/reports/exams');
+  const row = page.getByRole('row').filter({ hasText: 'Report Fixture' });
+  await row.getByText('55%', { exact: true }).waitFor();
+  await row.getByText('PASSED', { exact: true }).waitFor();
+});
+
 for (const [route, title, text] of [
   ['students', 'Student Report', 'Report Fixture'], ['exams', 'Exam Report', 'INCOMPLETE'],
   ['attendance', 'Attendance Report', 'Not recorded'], ['fees', 'Fee Report', 'Session Advance Credit'], ['payroll', 'Payroll Report', 'Staff Fixture'],

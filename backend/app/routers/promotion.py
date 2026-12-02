@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import func, Integer
 
 from app.db.session import get_db
 from app.routers.auth import get_current_user
 from app.dependencies import get_active_session
 from app.services.exam_evaluation import evaluate_result
+from app.models.result_criteria import ResultCriteria
+from app.models.academic_session import AcademicSession
 from app.models.student_enrollment import StudentEnrollment
 from app.models.exams import Exam, ExamPaper, ExamResult, Term
 from app.models.classroom import Classroom, Grade
@@ -32,6 +33,7 @@ def validate_promotion_exam(
         .filter(
             Exam.id == exam_id,
             Exam.organization_id == org_id,
+            Term.organization_id == org_id,
             Term.academic_year_id == session_id,
         )
         .first()
@@ -44,10 +46,20 @@ def validate_promotion_exam(
         )
 
     return exam
+
+
+def eligible_for_promotion(evaluation, criteria):
+    threshold = criteria["promotion_percentage"] if isinstance(criteria, dict) else criteria.promotion_percentage
+    return evaluation["result"] == "PASSED" and (
+        threshold is None or evaluation["percentage"] >= threshold
+    )
+
+
 def get_student_evaluation(
     db: Session,
     enrollment: StudentEnrollment,
     exam_id: int,
+    criteria,
 ):
     papers = (
         db.query(ExamPaper)
@@ -78,13 +90,13 @@ def get_student_evaluation(
             return None
 
         subjects.append({
-            "name": str(paper.id),
+            "name": paper.subject.name,
             "total": paper.total_marks,
             "obtained": result.obtained_marks,
             "pass": paper.pass_marks,
+            "is_compulsory": paper.subject.is_compulsory,
         })
-
-    return evaluate_result(subjects)
+    return evaluate_result(subjects, criteria, [s["name"] for s in subjects if s["is_compulsory"]])
 @router.get("/preview/{classroom_id}")
 def preview_promotion(
     classroom_id: int,
@@ -106,6 +118,9 @@ def preview_promotion(
     org_id=current_user.org_id,
     session_id=active_session.id,
 )
+    criteria = db.query(ResultCriteria).filter_by(tenant_id=current_user.org_id).first()
+    if criteria is None:
+        criteria = {"pass_percentage": 50, "promotion_percentage": 50, "allowed_failed_subjects": 0, "require_compulsory_subjects_pass": True}
 
     enrollments = db.query(StudentEnrollment).options(joinedload(StudentEnrollment.student)).filter(
         StudentEnrollment.classroom_id == classroom_id,
@@ -120,7 +135,7 @@ def preview_promotion(
     failed_students = []
     no_result_students = []
 
-    papers = db.query(ExamPaper).filter(
+    papers = db.query(ExamPaper).options(joinedload(ExamPaper.subject)).filter(
         ExamPaper.exam_id == exam_id,
         ExamPaper.classroom_id == classroom_id,
     ).all()
@@ -147,10 +162,10 @@ def preview_promotion(
 
        
 
-        subjects = [{"name": str(paper.id), "total": paper.total_marks,
+        subjects = [{"name": paper.subject.name, "total": paper.total_marks,
                      "obtained": marks.get((enrollment.id, paper.id)), "pass": paper.pass_marks}
                     for paper in papers]
-        evaluation = (evaluate_result(subjects) if subjects and
+        evaluation = (evaluate_result(subjects, criteria, [paper.subject.name for paper in papers if paper.subject.is_compulsory]) if subjects and
                       all(subject["obtained"] is not None for subject in subjects) else None)
 
         if  evaluation is None:
@@ -161,7 +176,7 @@ def preview_promotion(
         student_info["failed_count"] = evaluation["failed_count"]
         student_info["result"] = evaluation["result"]
 
-        if evaluation["result"] == "PASSED":
+        if eligible_for_promotion(evaluation, criteria):
             passed_students.append(student_info)
         else:
             failed_students.append(student_info)
@@ -190,11 +205,19 @@ def promote_students(
     active_session=Depends(get_active_session)
 ):
 
-    # 1️⃣ Check classroom
+    if current_user.org_role not in {"admin", "manager"}:
+        raise HTTPException(403, "School administrator or manager access is required for promotion")
+    if next_session_id == active_session.id or not db.query(AcademicSession.id).filter_by(
+        id=next_session_id, organization_id=current_user.org_id
+    ).first():
+        raise HTTPException(400, "Choose another academic session in this school")
+
+    # Serialize promotion requests for the same source class.
     classroom = db.query(Classroom).filter(
         Classroom.id == classroom_id,
+        Classroom.academic_year_id == active_session.id,
         Classroom.organization_id == current_user.org_id
-    ).first()
+    ).with_for_update().first()
 
     if not classroom:
         raise HTTPException(404, "Classroom not found")
@@ -205,9 +228,13 @@ def promote_students(
     session_id=active_session.id,
 )
 
+    criteria = db.query(ResultCriteria).filter_by(tenant_id=current_user.org_id).first()
+    if criteria is None:
+        criteria = {"pass_percentage": 50, "promotion_percentage": 50, "allowed_failed_subjects": 0, "require_compulsory_subjects_pass": True}
+
     # 2️⃣ Get current grade
     current_grade = db.query(Grade).filter(
-        Grade.id == classroom.grade_id
+        Grade.id == classroom.grade_id, Grade.organization_id == current_user.org_id
     ).first()
 
     # 3️⃣ Detect next grade using display_order
@@ -226,6 +253,7 @@ def promote_students(
     next_classroom = db.query(Classroom).filter(
         Classroom.grade_id == next_grade.id,
         Classroom.section == classroom.section,
+        Classroom.academic_year_id == next_session_id,
         Classroom.organization_id == current_user.org_id
     ).first()
 
@@ -247,34 +275,27 @@ def promote_students(
 
     promoted = 0
     failed = 0
-    last_roll = (
-    db.query(func.max(StudentEnrollment.roll_number))
-    .filter(
+    rolls = db.query(StudentEnrollment.roll_number).filter(
         StudentEnrollment.classroom_id == next_classroom.id,
         StudentEnrollment.session_id == next_session_id
     )
-    .scalar()
-)
-
-    next_roll = (last_roll or 0) + 1
+    next_roll = max((int(value) for value, in rolls if value and value.isascii() and value.isdigit()), default=0) + 1
 
     for enrollment in enrollments:
 
         # 6️⃣ Check pass / fail
-        evaluation = get_student_evaluation(db, enrollment, exam_id)
+        evaluation = get_student_evaluation(db, enrollment, exam_id, criteria)
         if evaluation is None:
             failed += 1
             continue
-        passed = evaluation["result"] == "PASSED"
-
-        if passed:
+        if eligible_for_promotion(evaluation, criteria):
 
             # 7️⃣ Create new enrollment
             new_enrollment = StudentEnrollment(
                 student_id=enrollment.student_id,
                 classroom_id=next_classroom.id,
                 session_id=next_session_id,
-                roll_number=next_roll,
+                roll_number=str(next_roll),
                 is_active=True
             )
 
