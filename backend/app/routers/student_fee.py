@@ -2,7 +2,7 @@
 import math
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
-from sqlalchemy import and_
+from sqlalchemy import and_, or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, contains_eager
 
@@ -77,7 +77,7 @@ def get_enrolled_students(class_id: int, org_id: int, db: Session,
         .join(StudentEnrollment, Student.id == StudentEnrollment.student_id)
         .filter(
             StudentEnrollment.classroom_id == class_id,
-            StudentEnrollment.is_active == True,
+            or_(StudentEnrollment.is_active.is_(True), StudentEnrollment.withdrawal_date.is_not(None)),
             StudentEnrollment.session_id == active_session.id,   
             Student.organization_id == org_id,
             Student.is_active == True,
@@ -125,6 +125,8 @@ def generate_monthly_fees(
             raise HTTPException(409, str(exc)) from exc
         created = 0
         for student, enrollment in enrolled:
+            if enrollment.withdrawal_date and period > enrollment.withdrawal_date:
+                continue
             _, is_new = get_or_create_monthly_fee(
                 db, org_id=org_id, student_id=student.id, session_id=session.id,
                 period=period, include_exam_fee=include_exam_fee,

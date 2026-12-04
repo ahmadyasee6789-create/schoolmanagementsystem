@@ -1,0 +1,69 @@
+
+> sms-frontend@0.1.0 build
+> next build
+
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of D:\Projects\School Managment System\package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * D:\Projects\School Managment System\sms-frontend\package-lock.json
+
+▲ Next.js 16.1.6 (Turbopack)
+- Environments: .env.local
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 9.6s
+  Running TypeScript ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/39) ...
+  Generating static pages using 7 workers (9/39) 
+  Generating static pages using 7 workers (19/39) 
+  Generating static pages using 7 workers (29/39) 
+✓ Generating static pages using 7 workers (39/39) in 1018.5ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /academics/add_subjects
+├ ○ /academics/assign_subjects
+├ ○ /academics/classes
+├ ○ /academics/promotion
+├ ○ /academics/sessions
+├ ○ /academics/terms
+├ ○ /dashboard
+├ ○ /exams
+├ ○ /exams/dmc_generator
+├ ○ /exams/exam_paper
+├ ○ /exams/exam_result
+├ ○ /exams/grade-scale
+├ ○ /exams/result-criteria
+├ ○ /finance/employees
+├ ○ /finance/expenses
+├ ○ /finance/fee-management
+├ ○ /finance/fee-structure
+├ ○ /finance/staff_payroll
+├ ○ /forgot-password
+├ ○ /icon.png
+├ ○ /organization/invitations
+├ ○ /organization/invitations/accept
+├ ○ /organization/profile
+├ ○ /organization/team
+├ ○ /reports/attendance
+├ ○ /reports/exams
+├ ○ /reports/fees
+├ ○ /reports/payroll
+├ ○ /reports/students
+├ ○ /signin
+├ ○ /signup
+├ ○ /students
+├ ƒ /students/[student_id]
+├ ○ /students/attendances
+├ ○ /students/withdrawals
+└ ○ /superadmin
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

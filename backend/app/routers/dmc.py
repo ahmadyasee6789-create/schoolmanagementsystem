@@ -1,4 +1,5 @@
 import io
+from sqlalchemy import or_, and_
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session, contains_eager, joinedload, undefer
@@ -65,9 +66,13 @@ def bulk_dmc(
         .filter(
             StudentEnrollment.classroom_id == classroom_id,
             StudentEnrollment.session_id == session_id,
-            StudentEnrollment.is_active.is_(True),
+            or_(StudentEnrollment.is_active.is_(True),
+                and_(StudentEnrollment.withdrawal_date.is_not(None),
+                     db.query(ExamResult.id).join(ExamPaper).filter(
+                         ExamResult.student_enrollment_id == StudentEnrollment.id,
+                         ExamPaper.exam_id == exam_id).exists())),
             Student.organization_id == org_id,
-            Student.is_active.is_(True),
+            or_(Student.is_active.is_(True), StudentEnrollment.withdrawal_date.is_not(None)),
         )
         .order_by(StudentEnrollment.roll_number)
         .all()

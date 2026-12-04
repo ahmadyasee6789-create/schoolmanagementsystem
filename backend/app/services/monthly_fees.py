@@ -76,10 +76,14 @@ def quote_missing_month(db, *, org_id, student_id, session_id, period, include_e
     if student is None or session is None:
         raise HTTPException(404, "Student or academic session not found")
     enrollment = read(db.query(StudentEnrollment).filter_by(
-        student_id=student_id, session_id=session_id, is_active=True,
+        student_id=student_id, session_id=session_id,
     ))
-    if enrollment is None or not student.is_active or enrollment.enrollment_date is None:
-        raise HTTPException(409, "An active student enrollment with dates is required")
+    if enrollment is None or enrollment.enrollment_date is None:
+        raise HTTPException(409, "A student enrollment with dates is required")
+    if not enrollment.is_active and not enrollment.withdrawal_date:
+        raise HTTPException(409, "An inactive enrollment without a withdrawal date cannot accrue fees")
+    if not student.is_active:
+        raise HTTPException(409, "An active student profile is required")
     try:
         validate_period(period, session.start_date, session.end_date,
                         enrollment.enrollment_date, enrollment.withdrawal_date)

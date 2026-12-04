@@ -334,7 +334,6 @@ def get_student_results(
     enrollment_ids = [
         e.id for e in db.query(StudentEnrollment).filter(
             StudentEnrollment.student_id == student.id,
-            StudentEnrollment.is_active == True,
             StudentEnrollment.session_id == active_session.id,
         ).all()
     ]

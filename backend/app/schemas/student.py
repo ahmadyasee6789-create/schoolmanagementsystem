@@ -160,10 +160,11 @@ class StudentEnrollmentOut(BaseModel):
     id: int
     student_id: int
     
-    classroom_id: int
+    classroom_id: Optional[int]
     session_id: int
     enrollment_date: date
-    roll_number: int
+    withdrawal_date: Optional[date] = None
+    roll_number: str | int | None = None
     discount_percent: float = 0.0
     is_active: bool = True
     created_at: Optional[datetime] = None

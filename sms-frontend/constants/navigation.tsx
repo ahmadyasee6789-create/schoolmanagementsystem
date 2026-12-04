@@ -50,6 +50,7 @@ export const navigation: NavigationItem[] = [
   // ── Students ─────────────────────────────
   { label: "Students", href: "/students", icon: Users2, section: "Students" },
   { label: "Attendance", href: "/students/attendances", icon: ClipboardList, section: "Students" },
+  { label: "Withdrawals", href: "/students/withdrawals", icon: UserCog, section: "Students" },
 
   // ── Examinations ─────────────────────────
   { label: "Exams", href: "/exams", icon: FileText, section: "Examinations" },

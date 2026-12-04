@@ -42,6 +42,18 @@ class DmcDownloadTests(unittest.TestCase):
     def download(self, layout, session=1):
         return dmc.bulk_dmc(1, 1, layout, self.db, self.actor, SimpleNamespace(id=session, name="2026-27"))
 
+    def test_withdrawn_student_saved_dmc_remains_available(self):
+        self.seed_complete_class()
+        enrollment = self.db.get(StudentEnrollment, self.enrollments[1])
+        enrollment.is_active = False
+        from datetime import date
+        enrollment.withdrawal_date = date(2026, 10, 15)
+        self.db.commit()
+        with patch.object(dmc, "generate_bulk_dmc") as render:
+            self.download(2)
+            students = render.call_args.args[2]
+            self.assertEqual(len(students), 3)
+
     def test_both_layouts_use_seven_queries_and_preserve_marks_grades_and_ranks(self):
         self.seed_complete_class()
         queries = []

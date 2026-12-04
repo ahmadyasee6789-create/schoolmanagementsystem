@@ -26,6 +26,7 @@ class StudentEnrollment(Base):
     exam_results = relationship("ExamResult", back_populates="student_enrollment")
 
     __table_args__ = (
+        UniqueConstraint("id", "student_id", name="uq_enrollment_id_student"),
         CheckConstraint("discount_percent IS NULL OR (discount_percent >= 0 AND discount_percent <= 100)", name="ck_enrollment_discount_percent"),
         UniqueConstraint(
             "student_id", 

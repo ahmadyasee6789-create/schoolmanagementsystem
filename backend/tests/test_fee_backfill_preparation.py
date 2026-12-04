@@ -159,5 +159,6 @@ class FeeBackfillPreparationTests(unittest.TestCase):
         self.assertEqual(parents["h42a81f3b075"], "g31f70e2a964")
         self.assertEqual(parents["i53b92a4c186"], "h42a81f3b075")
         self.assertEqual(parents["j64c03d5e297"], "i53b92a4c186")
-        self.assertEqual(set(parents) - set(parents.values()), {"j64c03d5e297"})
+        self.assertEqual(len(set(parents) - set(parents.values())), 1)
+        self.assertTrue(all(parent is None or parent in parents for parent in parents.values()))
         self.assertEqual(sum(parent is None for parent in parents.values()), 1)

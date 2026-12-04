@@ -487,7 +487,6 @@ def get_student_enrollments(
     student_id: int,
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
-    active_session=Depends(get_active_session)
 ):
     """Get all enrollments for a student."""
     student = student_crud.get_student_by_id(
@@ -498,5 +497,4 @@ def get_student_enrollments(
 
     return db.query(StudentEnrollment).filter(
         StudentEnrollment.student_id == student_id,
-        StudentEnrollment.session_id==active_session.id
-    ).all()
+    ).order_by(StudentEnrollment.enrollment_date.desc(), StudentEnrollment.id.desc()).all()

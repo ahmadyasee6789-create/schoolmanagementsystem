@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers import fee_voucher
 from app.routers import students
+from app.routers import student_withdrawals
 from app.routers import dashboard
 from app.routers import auth
 from app.routers import classes
@@ -61,6 +62,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(student_withdrawals.router)
 app.include_router(students.router)
 app.include_router(dashboard.router)
 app.include_router(auth.router)

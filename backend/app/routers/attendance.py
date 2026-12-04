@@ -59,35 +59,52 @@ def mark_attendance(
     active_session=Depends(get_active_session)
 ):
     if not data:
-        raise HTTPException(status_code=400, detail="No attendance data provided")
-
-    class_id = data[0].class_id
-    attendance_date = data[0].date if hasattr(data[0], "date") else date.today()
-
-    if current_user.org_role == "teacher":
-        validate_teacher_class(current_user.id, class_id, db)
-
-    for record in data:
-        existing = db.query(Attendance).filter(
-            Attendance.student_id == record.student_id,
-            Attendance.class_id == class_id,
-            Attendance.date == attendance_date,
-            Attendance.session_id==active_session.id
-        ).first()
-
-        if existing:
-            existing.status = record.status
-        else:
-            db.add(Attendance(
-                student_id=record.student_id,
-                session_id=active_session.id,
-                class_id=class_id,
-                date=attendance_date,
-                status=record.status,
-            ))
-
-    db.commit()
-    return {"message": "Attendance saved successfully"}
+        raise HTTPException(400, "No attendance data provided")
+    if current_user.org_role not in {"admin", "manager", "teacher"}:
+        raise HTTPException(403, "Attendance write access required")
+    from app.services.fee_locks import lock_financial_organization
+    try:
+        lock_financial_organization(db, current_user.org_id)
+        # Validate the whole batch before touching any records.
+        seen = set()
+        for record in data:
+            key = (record.student_id, record.class_id, record.date)
+            if key in seen:
+                raise HTTPException(422, "Duplicate student attendance in batch")
+            seen.add(key)
+            classroom = db.query(Classroom).filter_by(id=record.class_id, organization_id=current_user.org_id,
+                                                      academic_year_id=active_session.id).first()
+            if not classroom:
+                raise HTTPException(404, "Class not found")
+            if current_user.org_role == "teacher":
+                validate_teacher_class(current_user.id, record.class_id, db)
+            enrollment = db.query(StudentEnrollment).join(Student).filter(
+                Student.id == record.student_id, Student.organization_id == current_user.org_id,
+                StudentEnrollment.classroom_id == record.class_id, StudentEnrollment.session_id == active_session.id,
+            ).populate_existing().first()
+            if not enrollment:
+                raise HTTPException(404, "Student is not enrolled in this class and session")
+            if not enrollment.enrollment_date <= record.date <= active_session.end_date:
+                raise HTTPException(422, "Attendance date is outside enrollment")
+            if record.date < active_session.start_date:
+                raise HTTPException(422, "Attendance date is outside academic session")
+            if enrollment.withdrawal_date and record.date > enrollment.withdrawal_date:
+                raise HTTPException(409, "Attendance cannot be recorded after the student's withdrawal date")
+            if not enrollment.is_active and not enrollment.withdrawal_date:
+                raise HTTPException(409, "Attendance cannot be recorded for an inactive enrollment")
+        for record in data:
+            existing = db.query(Attendance).filter_by(student_id=record.student_id, class_id=record.class_id,
+                                                       date=record.date, session_id=active_session.id).first()
+            if existing:
+                existing.status = record.status
+            else:
+                db.add(Attendance(student_id=record.student_id, class_id=record.class_id,
+                                  date=record.date, session_id=active_session.id, status=record.status))
+        db.commit()
+        return {"message": "Attendance saved successfully"}
+    except Exception:
+        db.rollback()
+        raise
 
 
 # -------------------------------------------------------------------
@@ -101,6 +118,10 @@ def get_attendance(
     current_user=Depends(get_current_user),
     active_session=Depends(get_active_session)
 ):
+    classroom = db.query(Classroom).filter_by(id=class_id, organization_id=current_user.org_id,
+                                              academic_year_id=active_session.id).first()
+    if not classroom:
+        raise HTTPException(404, "Class not found")
     if current_user.org_role == "teacher" :
         validate_teacher_class(current_user.id, class_id, db)
 
@@ -127,7 +148,15 @@ def get_attendance(
         ]
 
     # No attendance recorded yet — return enrolled students with default status
-    students = get_enrolled_students(class_id, db)
+    from sqlalchemy import or_
+    students = db.query(Student).join(StudentEnrollment).filter(
+        Student.organization_id == current_user.org_id,
+        StudentEnrollment.classroom_id == class_id,
+        StudentEnrollment.session_id == active_session.id,
+        StudentEnrollment.enrollment_date <= attendance_date,
+        or_(StudentEnrollment.withdrawal_date.is_(None), StudentEnrollment.withdrawal_date >= attendance_date),
+        or_(StudentEnrollment.is_active.is_(True), StudentEnrollment.withdrawal_date.is_not(None)),
+    ).all()
     return [
         {
             "student_id": s.id,
