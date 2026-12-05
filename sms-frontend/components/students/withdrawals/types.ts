@@ -4,6 +4,7 @@ export type EligibleWithdrawalStudent = {
   student_id: number;
   student_name: string;
   admission_no: string;
+  roll_number: string | null;
   enrollment_id: number;
   session_id: number;
   session_name: string;

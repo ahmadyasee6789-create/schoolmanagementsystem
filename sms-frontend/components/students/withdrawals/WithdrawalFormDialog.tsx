@@ -235,7 +235,7 @@ export function WithdrawalFormDialog({
 
               <option key={student.enrollment_id} value={student.student_id}>
 
-                {student.student_name} · {student.admission_no}
+                {student.student_name} · Roll no. {student.roll_number || "—"} · {student.admission_no}
 
               </option>
 

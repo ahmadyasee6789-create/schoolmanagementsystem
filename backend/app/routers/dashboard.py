@@ -87,7 +87,9 @@ def get_dashboard_stats(
         class_ids=[c[0] for c in class_ids]
     total_students, active_students = db.query(
         func.count(StudentEnrollment.id),
-        func.coalesce(func.sum(case((Student.is_active.is_(True), 1), else_=0)), 0),
+        func.coalesce(func.sum(case((
+            Student.is_active.is_(True) & StudentEnrollment.is_active.is_(True), 1
+        ), else_=0)), 0),
     ).join(Student).filter(
         StudentEnrollment.classroom_id.in_(class_ids),
          StudentEnrollment.session_id == active_session.id,

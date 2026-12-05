@@ -132,6 +132,7 @@ def eligible_students(session_id: int | None = None, classroom_id: int | None = 
     records = q.order_by(Student.first_name, Student.last_name, StudentEnrollment.id).offset((page - 1) * limit).limit(limit).all()
     balances = balances_for(db, user.org_id, [s.id for s, *_ in records])
     return {"items": [{"student_id": s.id, "student_name": f"{s.first_name} {s.last_name or ''}".strip(), "admission_no": s.admission_no,
+        "roll_number": e.roll_number,
         "enrollment_id": e.id, "session_id": e.session_id, "session_name": sess.name, "classroom_id": c.id,
         "class_name": f"{g.name} {c.section}", "outstanding_balance": balances.get((s.id, e.session_id), 0)} for s, e, c, g, sess in records], "total": total, "page": page, "total_pages": max(1, (total + limit - 1) // limit)}
 
