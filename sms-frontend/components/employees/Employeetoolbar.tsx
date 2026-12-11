@@ -4,6 +4,7 @@ import { Plus, Search } from "lucide-react";
 import { inputClass } from "./types";
 
 export default function EmployeeToolbar({
+  canManage = true,
   count,
   search,
   onSearchChange,
@@ -12,6 +13,7 @@ export default function EmployeeToolbar({
   roles,
   onAdd,
 }: {
+  canManage?: boolean;
   count: number;
   search: string;
   onSearchChange: (value: string) => void;
@@ -33,6 +35,7 @@ export default function EmployeeToolbar({
         </div>
         <button
           type="button"
+          disabled={!canManage}
           onClick={onAdd}
           className="flex items-center gap-1.5 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-on-action transition-colors hover:bg-action-hover"
         >

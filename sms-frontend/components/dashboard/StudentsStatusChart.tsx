@@ -27,10 +27,10 @@ export interface AttendanceSummary {
   calendar_configured: boolean;
 }
 
-export default function AttendanceChart({ summary }: { summary?: AttendanceSummary }) {
+export default function AttendanceChart({ summary, action }: { summary?: AttendanceSummary; action?: React.ReactNode }) {
   const available = summary && [summary.total, summary.present, summary.absent, summary.leave,
     summary.not_marked, summary.late, summary.other, summary.percentage].every(Number.isFinite);
-  if (!available) return <ChartCard title="Today's Attendance" subtitle="Present, absent, leave and not marked">
+  if (!available) return <ChartCard title="Today's Attendance" subtitle="Present, absent, leave and not marked" action={action}>
     <p role="status" className="flex h-[240px] items-center justify-center text-sm text-secondary">
       Attendance summary unavailable. Refresh after the backend is updated.
     </p>
@@ -50,6 +50,7 @@ export default function AttendanceChart({ summary }: { summary?: AttendanceSumma
     <ChartCard
       title="Today's Attendance"
       subtitle={`${summary.date} · ${summary.timezone}`}
+      action={action}
     >
       {summary.is_school_day === false && <p role="status" className="mb-3 rounded-lg bg-muted p-2 text-xs text-secondary">
         No school scheduled today. Any recorded attendance is shown below.

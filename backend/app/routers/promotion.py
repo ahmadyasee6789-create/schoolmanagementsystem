@@ -236,31 +236,25 @@ def promote_students(
     current_grade = db.query(Grade).filter(
         Grade.id == classroom.grade_id, Grade.organization_id == current_user.org_id
     ).first()
+    if current_grade is None:
+        raise HTTPException(409, "The source class has no valid grade")
 
-    # 3️⃣ Detect next grade using display_order
-    next_grade = db.query(Grade).filter(
-        Grade.organization_id == current_user.org_id,
-        Grade.display_order == current_grade.display_order + 1
-    ).first()
-
-    if not next_grade:
-        raise HTTPException(
-            400,
-            "No next grade found. Students may already be in the final grade."
-        )
-
-    # 4️⃣ Find next classroom (same section)
-    next_classroom = db.query(Classroom).filter(
-        Classroom.grade_id == next_grade.id,
-        Classroom.section == classroom.section,
+    # Use the next grade that the school actually set up in the target session.
+    # Seeded grades may be unused, and custom grade sequences may have gaps.
+    next_classroom = db.query(Classroom).join(
+        Grade, Grade.id == Classroom.grade_id
+    ).filter(
+        Classroom.organization_id == current_user.org_id,
         Classroom.academic_year_id == next_session_id,
-        Classroom.organization_id == current_user.org_id
-    ).first()
+        Classroom.section == classroom.section,
+        Grade.organization_id == current_user.org_id,
+        Grade.display_order > current_grade.display_order,
+    ).order_by(Grade.display_order, Grade.id, Classroom.id).first()
 
     if not next_classroom:
         raise HTTPException(
             400,
-            "Next classroom not found. Please create next grade section first."
+            "No next grade found. Students may already be in the final grade."
         )
 
     # 5️⃣ Get students in current class

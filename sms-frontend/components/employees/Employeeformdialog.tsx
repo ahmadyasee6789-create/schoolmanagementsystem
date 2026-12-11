@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { api } from "@/app/lib/api";
 import { X } from "lucide-react";
 import { EmployeeFormData, inputClass, secondaryButtonClass } from "./types";
 
@@ -20,6 +22,15 @@ export default function EmployeeFormDialog({
   onClose: () => void;
   onSave: () => void;
 }) {
+  const [members, setMembers] = useState<{id: number; full_name: string; role: string}[]>([]);
+  const [memberError, setMemberError] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    setMemberError(false);
+    api.get("/employees/member-options").then(r => { if (active) setMembers(r.data); }).catch(() => { if (active) setMemberError(true); });
+    return () => { active = false; };
+  }, [open]);
   if (!open) return null;
 
   return (
@@ -47,6 +58,13 @@ export default function EmployeeFormDialog({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 sm:col-span-2">Linked organization member (optional)
+            <select value={form.organization_member_id} onChange={event => updateForm("organization_member_id", event.target.value)} className={`${inputClass} mt-1.5`}>
+              <option value="">No account link — employment only</option>
+              {members.map(member => <option key={member.id} value={member.id}>{member.full_name} · {member.role}</option>)}
+            </select>
+            {memberError && <span role="alert" className="text-red-600">Could not load member options. Close and reopen to retry.</span>}
+          </label>
           <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 sm:col-span-2">
             Full Name <span className="text-red-500">*</span>
             <input

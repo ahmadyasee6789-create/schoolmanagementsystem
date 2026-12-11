@@ -18,3 +18,11 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+api.interceptors.response.use(undefined, error => {
+  if (typeof window !== "undefined" && error.response?.status === 403 &&
+      error.response.data?.detail?.code === "SUBSCRIPTION_RESTRICTED") {
+    window.dispatchEvent(new Event("schoolix:subscription-restricted"));
+  }
+  return Promise.reject(error);
+});

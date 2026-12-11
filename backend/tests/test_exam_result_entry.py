@@ -124,3 +124,29 @@ class ExamResultEntryTests(unittest.TestCase):
         outcome = promote_students(1, 1, 3, self.db, self.actor, self.session)
         self.assertEqual(outcome["promoted_students"], 1)
         self.assertEqual(self.db.query(StudentEnrollment).filter_by(session_id=3).one().student_id, 2)
+
+    def test_school_with_five_seeded_grade_slots_promotes_to_next_configured_grade(self):
+        self.actor.org_role = "admin"
+        for paper in range(1, 5):
+            self.bulk(self.mark(paper, 2, 75))
+
+        self.db.query(Grade).filter_by(id=1, organization_id=1).update({"display_order": 1})
+        self.db.add(AcademicSession(id=3, name="Next year", start_date=date(2027, 4, 1),
+                                    end_date=date(2028, 3, 31), organization_id=1))
+        configured_grades = [
+            Grade(id=3, organization_id=1, name="Grade 3", display_order=3),
+            Grade(id=4, organization_id=1, name="Grade 4", display_order=5),
+            Grade(id=5, organization_id=1, name="Grade 5", display_order=7),
+            Grade(id=6, organization_id=1, name="Grade 6", display_order=9),
+        ]
+        self.db.add_all(configured_grades)
+        self.db.flush()
+        self.db.add_all(Classroom(organization_id=1, grade_id=grade.id, section="A", academic_year_id=3)
+                        for grade in configured_grades)
+        self.db.commit()
+
+        outcome = promote_students(1, 1, 3, self.db, self.actor, self.session)
+
+        promoted_enrollment = self.db.query(StudentEnrollment).filter_by(student_id=2, session_id=3).one()
+        self.assertEqual(outcome["promoted_students"], 1)
+        self.assertEqual(promoted_enrollment.classroom.grade_id, 3)

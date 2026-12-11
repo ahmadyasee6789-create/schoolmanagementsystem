@@ -7,19 +7,20 @@ import {
   ChevronDown,
   LogOut,
   UserRound,
-  Settings,
   LockKeyhole,
 } from "lucide-react";
 
 interface TopbarUserMenuProps {
   fullName?: string | null;
   email?: string | null;
+  role?: string | null;
   onLogout: () => void;
 }
 
 export default function TopbarUserMenu({
   fullName,
   email,
+  role,
   onLogout,
 }: TopbarUserMenuProps) {
   const [open, setOpen] = useState(false);
@@ -63,6 +64,7 @@ export default function TopbarUserMenu({
         aria-expanded={open}
         aria-haspopup="true"
         aria-label="Open user menu"
+        title="Profile menu"
         onClick={() => setOpen((v) => !v)}
         className={`flex items-center gap-1 rounded-[10px] border px-[10px] py-[6px] transition-colors duration-200 sm:gap-2 sm:px-3 ${
           open
@@ -93,6 +95,7 @@ export default function TopbarUserMenu({
             <p className="truncate text-[0.82rem] font-semibold text-foreground">
               {fullName ?? "User"}
             </p>
+            {role && <p className="mt-0.5 text-[0.72rem] capitalize text-subtle">{role}</p>}
             {email && (
               <p className="mt-0.5 truncate text-[0.72rem] text-subtle">
                 {email}
@@ -111,15 +114,6 @@ export default function TopbarUserMenu({
             >
               <UserRound size={17} />
               My Profile
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate("/settings")}
-              className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[0.84rem] text-secondary transition-colors hover:bg-hover"
-            >
-              <Settings size={17} />
-              Settings
             </button>
 
             <button

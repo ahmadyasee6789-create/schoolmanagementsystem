@@ -73,6 +73,9 @@ def remove_member(user_id: int, db: Session = Depends(get_db), current_user: Use
     if not member:
         raise HTTPException(status_code=404, detail="Member not found")
 
+    from app.models.employee import Employee
+    if db.query(Employee).filter_by(organization_member_id=member.id).first():
+        raise HTTPException(409, "This member is linked to employment history. Deactivate employment instead of deleting the account.")
     db.delete(member)
     # Delete the user from the users table
     user_to_delete = db.query(User).filter(User.id == user_id).first()

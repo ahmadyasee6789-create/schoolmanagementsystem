@@ -24,6 +24,10 @@ def create_classroom(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if current_user.org_role != "admin":
+        raise HTTPException(403, "Only school administrators can create classrooms")
+    if not payload.section.strip():
+        raise HTTPException(422, "Section name is required")
     # 1️⃣ Check grade exists
     grade = db.query(Grade).filter(
         Grade.id == grade_id,
@@ -42,7 +46,7 @@ def create_classroom(
     # 2️⃣ Prevent duplicate section
     existing = db.query(Classroom).filter(
         Classroom.grade_id == grade_id,
-        Classroom.section == payload.section.upper(),
+        Classroom.section == payload.section.strip().upper(),
         Classroom.organization_id == current_user.org_id,
         Classroom.academic_year_id == active_session.id
     ).first()
@@ -54,8 +58,11 @@ def create_classroom(
     classroom = Classroom(
         grade_id=grade_id,
         organization_id=current_user.org_id,
-        section=payload.section.upper(),
-        academic_year_id=active_session.id )
+        section=payload.section.strip().upper(),
+        academic_year_id=active_session.id,
+        capacity=payload.capacity,
+        is_active=True,
+    )
         
 
     db.add(classroom)

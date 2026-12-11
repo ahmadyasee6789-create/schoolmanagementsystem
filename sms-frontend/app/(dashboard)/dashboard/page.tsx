@@ -4,11 +4,12 @@ import React, { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useAuthStore } from "@/app/store/authStore";
 import { api } from "@/app/lib/api";
-import { Users,School, TrendingUp, TrendingDown, Wallet, Banknote, Receipt, GraduationCap, UserRound } from "lucide-react";
+import { Users, TrendingUp, TrendingDown, Banknote, Receipt, GraduationCap, UserRound, CalendarDays, ArrowUpRight, CircleDashed, CreditCard, CalendarClock, Activity } from "lucide-react";
 
-import StatCard from "@/components/dashboard/StatCard";
+import StatCard from "@/components/StatCard";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import DashboardLoading from "@/components/dashboard/DashboardLoading";
 import DashboardError from "@/components/dashboard/DashboardError";
@@ -20,7 +21,7 @@ import { fmt } from "@/components/dashboard/CustomTooltip";
 
 type DashboardStats = {
   overview: { students: { total: number; active: number; inactive: number }; faculty: number;
-    classes: number; studentsPerClass: { class: string; students: number }[] };
+    classes: number; upcomingExams: number; activeAcademicYear: string; studentsPerClass: { class: string; students: number }[] };
   attendance: AttendanceSummary;
   financials: { year: number; revenue: { yearTotal: number };
     expenses: { yearTotal: number; salaryYearTotal: number; pendingSalaryTotal: number; combinedYearTotal: number };
@@ -39,6 +40,11 @@ export default function HomePage() {
     queryFn: async ({ signal }) => (await api.get<DashboardStats>("/dashboard/stats", { signal })).data,
   });
   const stats = query.data;
+  const admissions = useQuery({
+    queryKey: ["dashboard", "recent-admissions", user?.org_id, user?.id],
+    enabled: !authLoading && Boolean(user && role === "admin"),
+    queryFn: async ({ signal }) => (await api.get<{ items: { id: number; first_name: string; last_name?: string; admission_no: string; grade_name?: string | null; section?: string | null }[] }>("/students", { params: { page: 1, limit: 5 }, signal })).data.items,
+  });
   const loading = query.isPending;
   let error: string | null = null;
   if (query.isError) {
@@ -90,104 +96,90 @@ export default function HomePage() {
     Expense: item.expense ?? 0,
     Net: item.net,
   }));
-  const netColor = fin.net.yearTotal >= 0 ? "#34D399" : "#F87171";
 
   return (
-    <div className="min-h-full bg-white p-4 dark:bg-[#0D1117] sm:p-6 md:p-8">
+    <div className="min-h-full bg-slate-50/70 p-4 dark:bg-[#0D1117] sm:p-6 md:p-8">
       <style>{`@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }`}</style>
 
       <DashboardHeader
         year={fin.year}
+        role={role}
         subtitle={role === "teacher" ? "Your classes and attendance" : "Students, faculty and financial performance"}
       />
 
-      {/* Row 1 — overview stat cards */}
-      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+      {/* Row 1 — school overview */}
+      <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {can.viewStudents && (
           <StatCard
-            title="Total Students" icon={Users}
+            label="Total Students" icon={Users} tone="blue"
             value={stats.overview.students.total}
-            colorHex="#F59E0B" dimBgClass="bg-amber-50 dark:bg-[#F59E0B]/10"
-            sub={`${stats.overview.students.active} active`} delay={0}
+            hint={`${stats.overview.students.active} active · ${stats.overview.classes} classes`}
+          />
+        )}
+        {(can.viewStudents || can.viewMyClasses) && (
+          <StatCard
+            label="Upcoming Exams" icon={CalendarDays} tone="amber"
+            value={stats.overview.upcomingExams}
+            hint={`Published · ${stats.overview.activeAcademicYear}`}
           />
         )}
         {can.viewTeachers && (
           <StatCard
-            title="Teachers" icon={GraduationCap}
+            label="Teachers" icon={GraduationCap} tone="cyan"
             value={stats.overview.faculty}
-            colorHex="#60A5FA" dimBgClass="bg-blue-50 dark:bg-[#60A5FA]/10"
-            sub="Active teaching staff" delay={60}
+            hint="Active teaching staff"
           />
         )}
         {can.viewFees && (
           <StatCard
-            title="Year Revenue" icon={TrendingUp}
+            label="Year Revenue" icon={TrendingUp} tone="green" variant="hero"
             value={fmt(fin.revenue.yearTotal)}
-            colorHex="#34D399" dimBgClass="bg-green-50 dark:bg-[#34D399]/10"
-            sub="Total fee collections" delay={120}
+            hint="Total fee collections"
           />
         )}
-        {can.viewStudents && (
-  <StatCard
-    title="Total Classes"
-    icon={School}
-    value={stats.overview.classes}
-    colorHex="#8B5CF6"
-    dimBgClass="bg-violet-50 dark:bg-[#8B5CF6]/10"
-    sub="Classes and sections"
-    delay={180}
-  />
-)}
         {can.viewMyClasses && role === "teacher" && (
           <StatCard
-            title="My Classes" icon={GraduationCap}
+            label="My Classes" icon={GraduationCap} tone="blue"
             value={stats.overview.classes}
-            colorHex="#60A5FA" dimBgClass="bg-blue-50 dark:bg-[#60A5FA]/10"
-            sub="Assigned to you" delay={0}
+            hint="Assigned to you"
           />
         )}
         {can.viewAttendance && role === "teacher" && (
           <StatCard
-            title="Today Attendance"
+            label="Today Attendance" tone="purple"
             value={
               stats.attendance?.marked
                 ? `Present:${stats.attendance.present} | Absent:${stats.attendance.absent}`
                 : "Not marked"
             }
-            sub={stats.attendance?.marked ? `${stats.attendance.percentage}%` : ""}
+            hint={stats.attendance?.marked ? `${stats.attendance.percentage}% present` : "Attendance not marked"}
             icon={UserRound}
-            colorHex="#A78BFA" dimBgClass="bg-violet-50 dark:bg-[#A78BFA]/10"
-            delay={60}
           />
         )}
       </div>
 
       {/* Row 2 — financial breakdown */}
       {role === "admin" && (
-        <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            title="Operational Expenses" icon={Receipt}
+            label="Operational Expenses" icon={Receipt} tone="red"
             value={fmt(fin.expenses.yearTotal)}
-            colorHex="#F87171" dimBgClass="bg-red-50 dark:bg-[#F87171]/10"
-            sub="Non-salary costs" delay={0}
+            hint="Non-salary costs"
           />
           <StatCard
-            title="Salaries Paid" icon={Banknote}
+            label="Salaries Paid" icon={Banknote} tone="purple"
             value={fmt(fin.expenses.salaryYearTotal)}
-            colorHex="#A78BFA" dimBgClass="bg-violet-50 dark:bg-[#A78BFA]/10"
-            sub="Teacher payroll disbursed" delay={60}
+            hint="Teacher payroll disbursed"
           />
           <StatCard
-            title="Pending Payroll" icon={Banknote}
+            label="Pending Payroll" icon={Banknote} tone="amber"
             value={fmt(fin.expenses.pendingSalaryTotal ?? 0)}
-            colorHex="#F59E0B" dimBgClass="bg-amber-50 dark:bg-[#F59E0B]/10"
-            sub="Generated but not yet paid" delay={120}
+            hint="Generated but not yet paid"
           />
           <StatCard
-            title="Total Outflow" icon={TrendingDown}
+            label="Total Outflow" icon={TrendingDown} tone="red"
             value={fmt(fin.expenses.combinedYearTotal)}
-            colorHex="#F87171" dimBgClass="bg-red-50 dark:bg-[#F87171]/10"
-            sub="Expenses + salaries combined" delay={180}
+            hint="Expenses + salaries combined"
           />
         </div>
       )}
@@ -197,7 +189,9 @@ export default function HomePage() {
 <div className="mb-6 grid grid-cols-1 gap-5 md:grid-cols-12">
   {can.viewAttendance && (
     <div className="md:col-span-4">
-      <AttendanceChart summary={stats.attendance} />
+      <AttendanceChart
+        summary={stats.attendance}
+      />
     </div>
   )}
 
@@ -213,6 +207,22 @@ export default function HomePage() {
     </div>
   )}
 </div>
+
+      {role === "admin" && <section className="mb-6 grid gap-5 xl:grid-cols-2" aria-label="School activity widgets">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#161D2B]">
+          <div className="mb-4 flex items-center justify-between"><div><h2 className="font-semibold text-slate-900 dark:text-white">Recent Admissions</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Latest student records</p></div><Link href="/students" className="text-sm font-semibold text-blue-600 hover:text-blue-700">View all</Link></div>
+          {admissions.isPending ? <div role="status" className="space-y-3">{[0,1,2].map(item => <div key={item} className="h-12 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />)}</div> : admissions.isError ? <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300">Admissions could not be loaded. <button className="font-semibold underline" onClick={() => void admissions.refetch()}>Retry</button></div> : !admissions.data?.length ? <div className="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center dark:border-slate-700"><Users className="mx-auto mb-2 text-slate-400" size={22}/><p className="text-sm font-medium text-slate-700 dark:text-slate-200">No student records yet</p><Link href="/students" className="mt-3 inline-flex rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white">Add student</Link></div> : <ul className="divide-y divide-slate-100 dark:divide-slate-800">{admissions.data.map(student => <li key={student.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{student.first_name} {student.last_name}</p><p className="text-xs text-slate-500">{student.admission_no}</p></div><span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">{[student.grade_name, student.section].filter(Boolean).join(" · ") || "Enrolled"}</span></li>)}</ul>}
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#161D2B]">
+          <div className="mb-4"><h2 className="font-semibold text-slate-900 dark:text-white">School at a glance</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Today’s activity and upcoming work</p></div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Link href="/exams/timetable" className="rounded-xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50/50 dark:border-slate-700 dark:hover:bg-slate-800"><div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-500/10"><CalendarClock size={18}/></div><p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Upcoming Exams</p><p className="mt-1 text-xs text-slate-500">{stats.overview.upcomingExams} scheduled</p></Link>
+            <Link href="/finance/fee-management" className="rounded-xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50/50 dark:border-slate-700 dark:hover:bg-slate-800"><div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10"><CreditCard size={18}/></div><p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Fee Collection</p><p className="mt-1 text-xs text-slate-500">Open fee management</p></Link>
+            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-500/10"><Activity size={18}/></div><p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Recent Activity</p><p className="mt-1 text-xs text-slate-500">Activity history is not available yet.</p></div>
+            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10"><CircleDashed size={18}/></div><p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Recent Fee Payments</p><p className="mt-1 text-xs text-slate-500">Payment feed is not available yet.</p></div>
+          </div>
+        </div>
+      </section>}
 
 
       {/* Charts row 2 — financials */}

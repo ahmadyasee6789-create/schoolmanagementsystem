@@ -17,11 +17,13 @@ const TABLE_HEADINGS = [
 ];
 
 export default function EmployeeTable({
+  canManage = true,
   employees,
   loading,
   onEdit,
   onDelete,
 }: {
+  canManage?: boolean;
   employees: Employee[];
   loading: boolean;
   onEdit: (emp: Employee) => void;
@@ -48,6 +50,7 @@ export default function EmployeeTable({
             <EmployeeCard
               key={emp.id}
               emp={emp}
+              canManage={canManage}
               onEdit={() => onEdit(emp)}
               onDelete={() => onDelete(emp.id)}
             />
@@ -100,10 +103,10 @@ export default function EmployeeTable({
                   <StatusBadge status={emp.status} />
                 </td>
                 <td className="px-4 py-3">
-                  <SourceBadge source={emp.source} />
+                  <SourceBadge source={emp.source} />{emp.organization_member_id && <span className="ml-2 text-xs">Linked member</span>}
                 </td>
                 <td className="px-4 py-3">
-                  {emp.source === "employee" ? (
+                  {emp.source === "employee" && canManage ? (
                     <div className="flex gap-1">
                       <button
                         type="button"
@@ -115,7 +118,7 @@ export default function EmployeeTable({
                       </button>
                       <button
                         type="button"
-                        title="Delete employee"
+                        title="Deactivate employee"
                         onClick={() => onDelete(emp.id)}
                         className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-500 dark:text-slate-500"
                       >
@@ -124,7 +127,7 @@ export default function EmployeeTable({
                     </div>
                   ) : (
                     <span className="text-xs text-slate-400 dark:text-slate-500">
-                      Via invitation
+                      Read only
                     </span>
                   )}
                 </td>

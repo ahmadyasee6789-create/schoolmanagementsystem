@@ -100,13 +100,13 @@ class FinancialValidationTests(unittest.TestCase):
                     StaffSalaryUpdate(base_salary=value)
                 for field in ["deductions", "bonus"]:
                     with self.assertRaises(ValidationError):
-                        SalaryPay(payment_method="cash", **{field: value})
+                        SalaryPay(payment_method="cash", payment_reference="TEST-CASH", **{field: value})
         with self.assertRaises(ValidationError):
             ExpenseCreate(category_id=1, description="Supplies", amount=0)
         with self.assertRaises(ValidationError):
             StaffSalaryUpdate(base_salary=None)
         self.assertEqual(StaffSalaryUpdate().model_dump(exclude_unset=True), {})
-        self.assertEqual(SalaryPay(payment_method="cash", bonus="12.50").bonus, Decimal("12.50"))
+        self.assertEqual(SalaryPay(payment_method="cash", payment_reference="TEST-CASH", bonus="12.50").bonus, Decimal("12.50"))
 
     def test_every_payroll_and_expense_endpoint_has_finance_dependency(self):
         for module, guard in [(payroll, payroll.require_payroll_access), (expenses, expenses.require_expense_access)]:
@@ -152,10 +152,10 @@ class FinancialValidationTests(unittest.TestCase):
             with self.subTest(gross=gross, deductions=deductions, bonus=bonus):
                 payment = SimpleNamespace(status="pending", gross_amount=gross)
                 db = Mock()
-                db.query.return_value.filter.return_value.first.return_value = payment
+                db.query.return_value.filter_by.return_value.populate_existing.return_value.with_for_update.return_value.first.return_value = payment
                 with self.assertRaises(HTTPException) as raised:
-                    payroll.pay_salary(1, SalaryPay(payment_method="cash", deductions=deductions, bonus=bonus),
-                                       db=db, current_user=actor(), active_session=SimpleNamespace(id=1))
+                    payroll.pay_salary(1, SalaryPay(payment_method="cash", payment_reference="TEST-CASH", deductions=deductions, bonus=bonus),
+                                       db=db, current_user=actor())
                 self.assertEqual(raised.exception.status_code, 422)
                 db.commit.assert_not_called()
                 self.assertEqual(payment.status, "pending")

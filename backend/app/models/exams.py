@@ -1,5 +1,5 @@
 from app.db.base import Base
-from sqlalchemy import Boolean, Column, Float, Index, Integer, String, Date, ForeignKey, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, Float, ForeignKey, ForeignKeyConstraint, Index, Integer, String, Date, Time, UniqueConstraint, func
 from sqlalchemy.orm import relationship
 class Term(Base):
     __tablename__ = "terms"
@@ -35,6 +35,7 @@ class Subject(Base):
     id=Column(Integer, primary_key=True, index=True)
     name=Column(String, nullable=False)
     code=Column(String(50), nullable=True)
+    timetable_priority = Column(String(6), nullable=False, server_default="medium")
     is_compulsory=Column(Boolean, nullable=False, default=False, server_default="false")
     organization_id=Column(Integer, ForeignKey("organizations.id"), nullable=False)
     session_id=Column(Integer,ForeignKey("academic_sessions.id"),nullable=False)
@@ -76,7 +77,40 @@ class ExamPaper(Base):
     results = relationship("ExamResult", back_populates="exam_paper")
     __table_args__ = (
     UniqueConstraint("exam_id", "classroom_id", "subject_id", name="unique_exam_paper"),
+    UniqueConstraint("id", "exam_id", name="uq_exam_paper_id_exam"),
 )
+
+
+class ExamTimetableEntry(Base):
+    __tablename__ = "exam_timetable_entries"
+
+    id = Column(Integer, primary_key=True)
+    organization_id = Column(Integer, ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False)
+    exam_id = Column(Integer, nullable=False)
+    exam_paper_id = Column(Integer, nullable=False)
+    exam_date = Column(Date, nullable=False)
+    start_time = Column(Time, nullable=False)
+    end_time = Column(Time, nullable=False)
+    duration_minutes = Column(Integer, nullable=False)
+    room = Column(String(120), nullable=True)
+    invigilator_member_id = Column(Integer, nullable=True)
+    instructions = Column(String(2000), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+
+    __table_args__ = (
+        ForeignKeyConstraint(["exam_id", "organization_id"], ["exams.id", "exams.organization_id"],
+                             name="fk_timetable_exam_owner", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["exam_paper_id", "exam_id"], ["exam_papers.id", "exam_papers.exam_id"],
+                             name="fk_timetable_paper_exam", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["invigilator_member_id", "organization_id"],
+                             ["organization_members.id", "organization_members.organization_id"],
+                             name="fk_timetable_invigilator_owner", ondelete="RESTRICT"),
+        UniqueConstraint("exam_paper_id", name="uq_timetable_entry_paper"),
+        CheckConstraint("end_time > start_time", name="ck_timetable_time_order"),
+        CheckConstraint("duration_minutes > 0", name="ck_timetable_duration_positive"),
+        Index("ix_timetable_org_exam_date", "organization_id", "exam_date", "start_time"),
+    )
 class ExamResult(Base):
     __tablename__ = "exam_results"
 
@@ -102,3 +136,25 @@ class GradeScale(Base):
 
     organization_id = Column(Integer, ForeignKey("organizations.id"))
     UniqueConstraint("organization_id", "min_percentage", "max_percentage")
+
+
+class ExamGenerationRules(Base):
+    __tablename__ = "exam_generation_rules"
+    id = Column(Integer, primary_key=True)
+    organization_id = Column(Integer, ForeignKey("organizations.id"), nullable=False, unique=True)
+    exams_per_day = Column(Integer, nullable=False)
+    start_time = Column(Time, nullable=False)
+    exam_duration_minutes = Column(Integer, nullable=False)
+    break_minutes = Column(Integer, nullable=False)
+    avoid_friday = Column(Boolean, nullable=False)
+    avoid_sunday = Column(Boolean, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+
+class SchoolHoliday(Base):
+    __tablename__ = "school_holidays"
+    id = Column(Integer, primary_key=True)
+    organization_id = Column(Integer, ForeignKey("organizations.id"), nullable=False)
+    day = Column(Date, nullable=False)
+    __table_args__ = (UniqueConstraint("organization_id", "day", name="uq_school_holiday_day"),)

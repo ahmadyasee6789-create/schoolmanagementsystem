@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, Column, Integer, String, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 from app.db.base import Base
@@ -28,6 +28,8 @@ class Classroom(Base):
 
     grade_id = Column(Integer, ForeignKey("grades.id"), nullable=False)       # e.g. "5"
     section = Column(String, nullable=False)     # e.g. "A"
+    capacity = Column(Integer, nullable=True)
+    is_active = Column(Boolean, nullable=False, default=True, server_default="true")
     academic_year_id = Column(Integer, ForeignKey("academic_sessions.id"), nullable=False)  # new field for academic session
 
     class_teacher_member_id = Column(
@@ -56,7 +58,8 @@ class Classroom(Base):
     academic_year = relationship("AcademicSession", back_populates="classrooms")
     
     __table_args__ = (
-    UniqueConstraint("grade_id", "organization_id", "section", name="unique_grade_section"),
+    UniqueConstraint("grade_id", "organization_id", "section", "academic_year_id", name="unique_grade_section"),
+    CheckConstraint("capacity IS NULL OR capacity > 0", name="ck_classroom_capacity_positive"),
 )
 
 

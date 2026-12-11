@@ -5,10 +5,12 @@ import { Employee, formatDate } from "./types";
 import { RoleBadge, SourceBadge, StatusBadge } from "./Badges";
 
 export default function EmployeeCard({
+  canManage = true,
   emp,
   onEdit,
   onDelete,
 }: {
+  canManage?: boolean;
   emp: Employee;
   onEdit: () => void;
   onDelete: () => void;
@@ -53,8 +55,8 @@ export default function EmployeeCard({
         </div>
       </div>
 
-      {isMember ? (
-        <p className="text-xs text-slate-400 dark:text-slate-500">Via invitation</p>
+      {isMember || !canManage ? (
+        <p className="text-xs text-slate-400 dark:text-slate-500">Read only</p>
       ) : (
         <div className="flex gap-2">
           <button
@@ -71,7 +73,7 @@ export default function EmployeeCard({
             className="flex items-center gap-1 rounded-md border border-red-400/30 px-2.5 py-1 text-xs font-semibold text-red-500 transition-colors hover:bg-red-500/10"
           >
             <Trash2 size={13} />
-            Delete
+            Deactivate
           </button>
         </div>
       )}

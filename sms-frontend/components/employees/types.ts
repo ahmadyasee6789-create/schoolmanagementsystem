@@ -6,10 +6,12 @@ export type Employee = {
   role: string;
   joining_date: string;
   status: string;
+  organization_member_id?: number | null;
   source: "employee" | "member";
 };
 
 export type EmployeeFormData = {
+  organization_member_id: string;
   full_name: string;
   email: string;
   phone: string;
@@ -19,6 +21,7 @@ export type EmployeeFormData = {
 };
 
 export const emptyEmployeeForm: EmployeeFormData = {
+  organization_member_id: "",
   full_name: "",
   email: "",
   phone: "",

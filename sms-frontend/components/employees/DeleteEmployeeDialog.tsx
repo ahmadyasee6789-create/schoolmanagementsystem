@@ -32,15 +32,15 @@ export default function DeleteEmployeeDialog({
             id="delete-employee-title"
             className="text-base font-bold text-slate-900 dark:text-slate-50"
           >
-            Delete Employee?
+            Deactivate Employee?
           </h2>
         </div>
         <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-          Are you sure you want to delete{" "}
+          Are you sure you want to deactivate{" "}
           <span className="font-bold text-slate-900 dark:text-slate-100">
             {employeeName ?? "this employee"}
           </span>
-          ? This cannot be undone.
+          ? Payroll history is preserved. You can reactivate this employee by editing their status.
         </p>
         <div className="mt-6 flex justify-end gap-2">
           <button type="button" onClick={onCancel} className={secondaryButtonClass}>
@@ -51,7 +51,7 @@ export default function DeleteEmployeeDialog({
             onClick={onConfirm}
             className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-400"
           >
-            Yes, Delete
+            Yes, Deactivate
           </button>
         </div>
       </div>

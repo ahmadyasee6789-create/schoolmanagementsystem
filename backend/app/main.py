@@ -25,6 +25,7 @@ from app.routers import grades
 from app.routers import subjects
 from app.routers import terms
 from app.routers import exams
+from app.routers import exam_timetable, class_timetable
 from app.routers import grade_scales
 from app.routers import result_criteria
 from app.routers import exam_papers
@@ -80,6 +81,8 @@ app.include_router(subjects.router)
 app.include_router(subjects.router, prefix="/api", include_in_schema=False)
 app.include_router(terms.router)
 app.include_router(exams.router)    
+app.include_router(exam_timetable.router)
+app.include_router(class_timetable.router)
 app.include_router(grade_scales.router)
 app.include_router(result_criteria.router)
 app.include_router(result_criteria.router, prefix="/api", include_in_schema=False)

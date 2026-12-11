@@ -17,6 +17,7 @@ from app.dependencies import get_active_session
 from app.financial_permissions import has_financial_permission
 from app.routers.classes import validate_teacher_class
 from app.models.attendance import Attendance
+from app.models.exams import Exam, ExamPaper, ExamTimetableEntry, Term
 from app.services.dashboard_attendance import dashboard_attendance_summary
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
@@ -99,6 +100,22 @@ def get_dashboard_stats(
         db, org_id=org_id, active_session=active_session, class_ids=class_ids,
     )
     total_classes = len(class_ids)
+
+    upcoming_exams_query = db.query(func.count(ExamTimetableEntry.id)).join(
+        Exam, ExamTimetableEntry.exam_id == Exam.id
+    ).join(Term, Exam.term_id == Term.id).filter(
+        ExamTimetableEntry.organization_id == org_id,
+        Exam.organization_id == org_id,
+        Term.organization_id == org_id,
+        Term.academic_year_id == active_session.id,
+        Exam.is_published.is_(True),
+        ExamTimetableEntry.exam_date >= date.today(),
+    )
+    if membership.role == "teacher":
+        upcoming_exams_query = upcoming_exams_query.join(
+            ExamPaper, ExamTimetableEntry.exam_paper_id == ExamPaper.id
+        ).filter(ExamPaper.classroom_id.in_(class_ids))
+    upcoming_exams = upcoming_exams_query.scalar() or 0
 
     spc_query = (
     db.query(
@@ -227,6 +244,8 @@ def get_dashboard_stats(
             },
             "faculty":  total_teachers,
             "classes":  total_classes,
+            "upcomingExams": upcoming_exams,
+            "activeAcademicYear": active_session.name,
             "studentsPerClass": [
                 # ✅ Combine them server-side before sending
 {"class": f"{row.grade_name} {row.class_name}", "students": row.student_count}

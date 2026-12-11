@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Box, Button, Typography } from "@mui/material";
@@ -68,6 +69,7 @@ export default function SuperAdminPage() {
         </Typography>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 2 }}>
           <ThemeToggle />
+          <Link href="/superadmin/sales-leads" className="rounded-lg border border-line px-4 py-2 text-sm text-accent">Sales Leads</Link>
           <Button onClick={handleLogout} startIcon={<LogoutIcon />}>
             Logout
           </Button>

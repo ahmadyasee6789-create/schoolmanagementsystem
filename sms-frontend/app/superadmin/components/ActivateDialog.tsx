@@ -23,15 +23,16 @@ export function ActivateDialog({
   onSuccess: () => void;
 }) {
   const [plan,   setPlan]   = useState("basic");
-  const [days,   setDays]   = useState(30);
+  const [startDate, setStartDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [endDate, setEndDate] = useState("");
   const [saving, setSaving] = useState(false);
 
   async function handleActivate() {
     if (!org) return;
     setSaving(true);
     try {
-      await api.post(`/superadmin/organizations/${org.id}/activate`, { plan, days });
-      toast.success(`${org.name} activated on ${plan} plan for ${days} days!`);
+      await api.post(`/superadmin/organizations/${org.id}/activate`, { plan, start_date: startDate, end_date: endDate });
+      toast.success(`${org.name} activated on the ${plan} plan`);
       onSuccess();
       onClose();
     } catch (err) {
@@ -107,17 +108,12 @@ export function ActivateDialog({
           </Grid>
 
           <Grid item xs={12}>
-            <TextField
-              fullWidth size="small"
-              type="number"
-              label="Active for (days)"
-              value={days}
-              onChange={(e) => setDays(Number(e.target.value))}
-              inputProps={{ min: 1, max: 365 }}
-              sx={dialogInputSx}
-              helperText={`Expires: ${new Date(Date.now() + days * 86400000).toLocaleDateString("en-PK", { day: "2-digit", month: "short", year: "numeric" })}`}
-              FormHelperTextProps={{ sx: { fontFamily: FONT, fontSize: "0.7rem", color: C.textSecondary } }}
-            />
+            <TextField fullWidth type="date" label="Start date (UTC)" value={startDate}
+              InputLabelProps={{ shrink: true }} onChange={(event) => setStartDate(event.target.value)} />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField fullWidth type="date" label="End date (inclusive, UTC)" value={endDate}
+              InputLabelProps={{ shrink: true }} onChange={(event) => setEndDate(event.target.value)} />
           </Grid>
         </Grid>
       </DialogContent>
@@ -132,7 +128,7 @@ export function ActivateDialog({
         <Button
           variant="contained"
           onClick={handleActivate}
-          disabled={saving || !org}
+          disabled={saving || !org || !startDate || !endDate || endDate < startDate}
           sx={{
             backgroundColor: "#047857",
             color:           "#fff",
@@ -145,7 +141,7 @@ export function ActivateDialog({
             "&.Mui-disabled": { backgroundColor: `color-mix(in srgb, ${C.green} 25%, transparent)`, color: "#fff6" },
           }}
         >
-          {saving ? "Activating…" : `Activate — ${plan} / ${days}d`}
+          {saving ? "Activating…" : "Activate Subscription"}
         </Button>
       </DialogActions>
     </Dialog>

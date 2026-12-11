@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useAuthStore } from "@/app/store/authStore";
 import { api } from "@/app/lib/api";
 import EmployeeToolbar from "@/components/employees/Employeetoolbar";
 import EmployeeTable from "@/components/employees/Employeetable";
@@ -10,6 +11,7 @@ import DeleteEmployeeDialog from "@/components/employees/DeleteEmployeeDialog";
 import { Employee, EmployeeFormData, emptyEmployeeForm } from "@/components/employees/types";
 
 export default function EmployeePage() {
+  const canManage = useAuthStore(state => state.user?.org_role === "admin");
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -54,6 +56,7 @@ export default function EmployeePage() {
   const openEditDialog = (emp: Employee) => {
     setEditingEmployee(emp);
     setForm({
+      organization_member_id: String(emp.organization_member_id ?? ""),
       full_name: emp.full_name,
       email: emp.email || "",
       phone: emp.phone || "",
@@ -77,6 +80,7 @@ export default function EmployeePage() {
 
     setSaving(true);
     const payload = {
+      organization_member_id: form.organization_member_id ? Number(form.organization_member_id) : null,
       full_name: form.full_name,
       email: form.email || null,
       phone: form.phone || null,
@@ -111,11 +115,11 @@ export default function EmployeePage() {
     setDeleting(true);
     try {
       await api.delete(`/employees/${deletingId}`);
-      toast.success("Employee deleted");
+      toast.success("Employee deactivated");
       setDeletingId(null);
       await loadEmployees();
     } catch {
-      toast.error("Failed to delete employee");
+      toast.error("Failed to deactivate employee");
     } finally {
       setDeleting(false);
     }
@@ -134,7 +138,7 @@ export default function EmployeePage() {
 
   return (
     <div className="min-h-full bg-white p-4 dark:bg-[#0D1117] sm:p-6 md:p-8">
-      <EmployeeToolbar
+      <EmployeeToolbar canManage={canManage}
         count={filteredEmployees.length}
         search={search}
         onSearchChange={setSearch}
@@ -144,7 +148,7 @@ export default function EmployeePage() {
         onAdd={openAddDialog}
       />
 
-      <EmployeeTable
+      <EmployeeTable canManage={canManage}
         employees={filteredEmployees}
         loading={loading}
         onEdit={openEditDialog}

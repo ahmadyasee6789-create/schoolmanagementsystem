@@ -24,6 +24,7 @@ export interface NavigationItem {
   href: string;
   icon: LucideIcon;
   section: string;
+  badge?: number | string;
 }
 
 export const sectionIcons: Record<string, LucideIcon> = {
@@ -38,13 +39,14 @@ export const sectionIcons: Record<string, LucideIcon> = {
 
 export const navigation: NavigationItem[] = [
     //overview
-  { label: "Dashboard", href: "/dashboard", icon: BarChart3, section: "Overview" },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, section: "Overview" },
   // ── Academics ────────────────────────────
   { label: "Academic Years", href: "/academics/sessions", icon: CalendarRange, section: "Academics" },
   { label: "Terms", href: "/academics/terms", icon: CalendarRange, section: "Academics" },
   { label: "Subjects", href: "/academics/add_subjects", icon: BookOpen, section: "Academics" },
   { label: "Assign Subjects", href: "/academics/assign_subjects", icon: Layers, section: "Academics" },
   { label: "Classrooms", href: "/academics/classes", icon: GraduationCap, section: "Academics" },
+  { label: "Class Timetable", href: "/academics/timetable", icon: CalendarRange, section: "Academics" },
   { label: "Student Promotion", href: "/academics/promotion", icon: Layers, section: "Academics" },
 
   // ── Students ─────────────────────────────
@@ -54,6 +56,8 @@ export const navigation: NavigationItem[] = [
 
   // ── Examinations ─────────────────────────
   { label: "Exams", href: "/exams", icon: FileText, section: "Examinations" },
+  { label: "Smart Timetable Generator", href: "/exams/generator", icon: CalendarRange, section: "Examinations" },
+  { label: "Exam Timetable", href: "/exams/timetable", icon: CalendarRange, section: "Examinations" },
   { label: "Exam Papers", href: "/exams/exam_paper", icon: FileText, section: "Examinations" },
   { label: "Exam Results", href: "/exams/exam_result", icon: ClipboardList, section: "Examinations" },
   { label: "Grade Scale", href: "/exams/grade-scale", icon: Layers, section: "Examinations" },

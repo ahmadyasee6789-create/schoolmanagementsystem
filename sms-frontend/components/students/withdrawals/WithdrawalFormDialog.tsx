@@ -107,7 +107,20 @@ export function WithdrawalFormDialog({
 
   });
 
-  const classStudents = roster.data ?? [];
+  const classStudents = [...(roster.data ?? [])].sort((left, right) => {
+    const leftRoll = left.roll_number?.trim();
+    const rightRoll = right.roll_number?.trim();
+
+    if (!leftRoll && rightRoll) return 1;
+    if (leftRoll && !rightRoll) return -1;
+
+    const rollOrder = (leftRoll ?? "").localeCompare(rightRoll ?? "", undefined, {
+      numeric: true,
+      sensitivity: "base",
+    });
+
+    return rollOrder || left.student_name.localeCompare(right.student_name);
+  });
 
   const selectedStudent = classStudents.find(
 

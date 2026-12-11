@@ -32,7 +32,6 @@ export default function DashboardLayout({
     ml-0 md:ml-[var(--sidebar-offset)]"
   style={{
     ["--sidebar-offset" as string]: `${collapsed ? COLLAPSED_WIDTH : SIDEBAR_WIDTH}px`,
-    marginTop: TOPBAR_HEIGHT,
     minHeight: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
     backgroundImage:
       "radial-gradient(ellipse 80% 50% at 50% -20%, rgba(245,158,11,0.04) 0%, transparent 60%)",

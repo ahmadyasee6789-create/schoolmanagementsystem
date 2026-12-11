@@ -1,6 +1,6 @@
 from datetime import datetime
 from sqlalchemy import (
-    String, Integer, DateTime, ForeignKey, Date, Numeric, Column, UniqueConstraint
+    String, Integer, DateTime, ForeignKey, Date, Numeric, Column, UniqueConstraint, Text
 )
 from sqlalchemy.orm import relationship
 from app.db.base import Base
@@ -32,9 +32,23 @@ class SalaryPayment(Base):
 
     created_at = Column(DateTime, default=datetime.utcnow)
 
+    payment_reference = Column(String(100), nullable=True)
+    payment_notes = Column(String(2000), nullable=True)
+    recorded_by = Column(Integer, ForeignKey("users.id", ondelete="RESTRICT"), nullable=True)
+    recorded_at = Column(DateTime(timezone=True), nullable=True)
+    __table_args__ = (UniqueConstraint("organization_id", "employee_id", "session_id", "month", "year", name="uq_payroll_employee_period"),)
+
     # relationships
     employee = relationship("Employee")
     salary = relationship("StaffSalary")
     session = relationship("AcademicSession", back_populates="salary_payments")
 
-   
+class PayrollAudit(Base):
+    __tablename__ = "payroll_audit"
+    id = Column(Integer, primary_key=True)
+    organization_id = Column(Integer, ForeignKey("organizations.id"), nullable=False)
+    payment_id = Column(Integer, ForeignKey("salary_payments.id", ondelete="RESTRICT"), nullable=False)
+    actor_id = Column(Integer, ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
+    action = Column(String(30), nullable=False)
+    details = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)

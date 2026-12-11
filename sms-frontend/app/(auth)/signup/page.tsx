@@ -7,8 +7,8 @@ import AuthPage, { authStyles as styles } from '@/components/auth/AuthPage';
 import AuthPasswordField from '@/components/auth/AuthPasswordField';
 
 type Policy = { enabled: boolean; trial_days: number; password_min_length: number; password_max_length: number };
-type Form = { organization_name: string; full_name: string; email: string; password: string; confirm_password: string };
-const emptyForm: Form = { organization_name: '', full_name: '', email: '', password: '', confirm_password: '' };
+type Form = { organization_name: string; phone: string; full_name: string; email: string; password: string; confirm_password: string };
+const emptyForm: Form = { organization_name: '', phone: '', full_name: '', email: '', password: '', confirm_password: '' };
 
 function errorMessage(error: unknown) {
   const detail = (error as { response?: { data?: { detail?: unknown } } }).response?.data?.detail;
@@ -97,6 +97,10 @@ export default function SignUpPage() {
                   onChange={event => update('email', event.target.value)} placeholder="you@school.edu" className={styles.input} />
               </div>
             </div>
+            <label htmlFor="school-phone">School phone (optional)</label>
+            <input id="school-phone" type="tel" autoComplete="tel" maxLength={40}
+              value={form.phone} onChange={event => update('phone', event.target.value)} className={styles.input} />
+
             <AuthPasswordField id="signup-password" label="Password" value={form.password} onChange={value => update('password', value)}
               autoComplete="new-password" placeholder="Create a password" minLength={policy?.password_min_length ?? 8} maxLength={policy?.password_max_length ?? 128} describedBy="password-policy" />
             <p id="password-policy" className={styles.fieldHint}>{policy?.password_min_length ?? 8}–{policy?.password_max_length ?? 128} characters. No spaces at the start or end.</p>

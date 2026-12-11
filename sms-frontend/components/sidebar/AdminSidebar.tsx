@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import SidebarHeader from "./SidebarHeader";
 import SidebarNav from "./SidebarNav";
+import SidebarFooter from "./SidebarFooter";
 const SIDEBAR_WIDTH = 272;
 const COLLAPSED_WIDTH = 64;
 
@@ -11,6 +12,7 @@ interface AdminSidebarProps {
   setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
   mobileOpen?: boolean;
   setMobileOpen?: (val: boolean) => void;
+  badges?: Partial<Record<string, number>>;
 }
 
 export default function AdminSidebar({
@@ -18,12 +20,9 @@ export default function AdminSidebar({
   setCollapsed,
   mobileOpen = false,
   setMobileOpen,
+  badges,
 }: AdminSidebarProps) {
   const pathname = usePathname();
-
-  const handleLogout = () => {
-    // wire up to your auth store / router
-  };
 
   const width = collapsed ? COLLAPSED_WIDTH : SIDEBAR_WIDTH;
 
@@ -44,8 +43,8 @@ export default function AdminSidebar({
         style={{ width, transition: "width 200ms cubic-bezier(0.4,0,0.2,1)" }}
       >
         <SidebarHeader collapsed={collapsed} onToggle={() => setCollapsed((v) => !v)} />
-        <SidebarNav pathname={pathname} collapsed={collapsed} />
-        
+        <SidebarNav pathname={pathname} collapsed={collapsed} badges={badges} />
+        <SidebarFooter collapsed={collapsed} />
       </div>
 
       <div
@@ -60,8 +59,8 @@ export default function AdminSidebar({
         }}
       >
         <SidebarHeader collapsed={false} onToggle={() => setMobileOpen?.(false)} />
-        <SidebarNav pathname="" collapsed={false} />
-        
+        <SidebarNav pathname={pathname} collapsed={false} badges={badges} />
+        <SidebarFooter collapsed={false} />
       </div>
     </>
   );

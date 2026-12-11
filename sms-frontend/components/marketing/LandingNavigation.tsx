@@ -8,8 +8,8 @@ import styles from "./LandingPage.module.css";
 
 const links = [
   { href: "#features", label: "Features" },
-  { href: "#how-it-works", label: "How It Works" },
-  { href: "#contact", label: "Contact" },
+  { href: "#pricing", label: "Pricing" },
+  { href: "#contact", label: "Contact Sales" },
 ];
 
 export default function LandingNavigation() {
@@ -43,14 +43,14 @@ export default function LandingNavigation() {
           ))}
         </div>
         <div className={styles.desktopActions}>
-          <Link prefetch={false} href="/signup" className={styles.login}>
-            Register Your School
+          <Link prefetch={false} href="/signup" className={styles.smallButton}>
+            Start Free Trial
           </Link>
           <Link prefetch={false} href="/signin" className={styles.login}>
             Login
           </Link>
-          <a href="#contact" className={styles.smallButton}>
-            Request a Demo <ArrowUpRight size={16} aria-hidden="true" />
+          <a href="#contact" className={styles.login}>
+            Book Demo <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </div>
         <button
@@ -76,7 +76,7 @@ export default function LandingNavigation() {
               </a>
             ))}
             <Link href="/signup" prefetch={false}>
-              Register Your School
+              Start Free Trial
             </Link>
             <Link href="/signin" prefetch={false}>
               Login
@@ -86,7 +86,7 @@ export default function LandingNavigation() {
               className={styles.smallButton}
               onClick={() => setOpen(false)}
             >
-              Request a Demo <ArrowUpRight size={16} aria-hidden="true" />
+              Book Demo <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           </div>
         )}

@@ -9,6 +9,7 @@ class UserCreate(BaseModel):
     full_name: str = Field(min_length=1, max_length=150)
     email: EmailStr
     password: SecretStr = Field(min_length=8, max_length=128)
+    phone: Optional[str] = Field(default=None, max_length=40)
     organization_name: str = Field(min_length=1, max_length=200)
     # Older clients did not send this field. New forms always confirm it.
     confirm_password: Optional[SecretStr] = Field(default=None, exclude=True)

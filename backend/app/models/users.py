@@ -42,6 +42,7 @@ class OrganizationMember(Base):
     __tablename__ = "organization_members"
     __table_args__ = (
     UniqueConstraint("user_id", "organization_id"),
+    UniqueConstraint("id", "organization_id", name="uq_member_id_org"),
 )
 
  
@@ -64,6 +65,9 @@ class Organization(Base):
     logo: Mapped[Optional[bytes]] = mapped_column(LargeBinary, nullable=True, deferred=True)
     status: Mapped[str] = mapped_column(String, default="trial")
     plan: Mapped[str] = mapped_column(String, default="trial")
+    trial_start_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+    subscription_start_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+    subscription_end_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
     trial_ends_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
 
     created_at:Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
@@ -132,4 +136,19 @@ class Invitation(Base):
     token: Mapped[str] = mapped_column(String, unique=True, index=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime)
     accepted: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class SalesLead(Base):
+    __tablename__ = "sales_leads"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tenant_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), unique=True)
+    school_name: Mapped[str] = mapped_column(String)
+    contact_person: Mapped[str] = mapped_column(String)
+    email: Mapped[str] = mapped_column(String)
+    phone: Mapped[Optional[str]] = mapped_column(String)
+    source: Mapped[str] = mapped_column(String, default="signup")
+    status: Mapped[str] = mapped_column(String, default="new")
+    notes: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Date
+from sqlalchemy import Column, Integer, String, ForeignKey, Date, ForeignKeyConstraint, UniqueConstraint, CheckConstraint
 from sqlalchemy.orm import relationship
 from app.db.base import Base
 
@@ -12,6 +12,15 @@ class Employee(Base):
         ForeignKey("organizations.id"),
         
         nullable=True
+    )
+
+    organization_member_id = Column(Integer, nullable=True)
+    __table_args__ = (
+        CheckConstraint("organization_member_id IS NULL OR organization_id IS NOT NULL", name="ck_employee_link_has_org"),
+        UniqueConstraint("organization_member_id", name="uq_employee_member"),
+        ForeignKeyConstraint(["organization_member_id", "organization_id"],
+                             ["organization_members.id", "organization_members.organization_id"],
+                             name="fk_employee_member_org", ondelete="RESTRICT"),
     )
 
     full_name = Column(String, nullable=False)

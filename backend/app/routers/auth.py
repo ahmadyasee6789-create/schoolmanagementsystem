@@ -6,9 +6,10 @@ import hashlib
 from jose import JWTError, ExpiredSignatureError
 
 from datetime import datetime, timedelta
+from math import ceil
 from app.crud.classroom import seed_grades
 from  app.db.session import get_db
-from  app.models.users import User, OrganizationMember, Organization
+from  app.models.users import User, OrganizationMember, Organization, SalesLead
 from app.schemas.user import UserCreate, UserLogin, UserOut
 from fastapi.security import OAuth2PasswordBearer 
 from  app.utils.hash import create_refresh_token, hash_password, verify_password, create_access_token
@@ -30,7 +31,14 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 # ---------------- AUTH DEPENDENCY ----------------
 from sqlalchemy.orm import joinedload
 
-def get_current_user(
+def subscription_status(org):
+    deadline = org.trial_ends_at if org.status == "trial" else org.subscription_end_at
+    if org.status in {"trial", "active"} and deadline and datetime.utcnow() >= deadline:
+        return "expired"
+    return org.status
+
+
+def get_identity(
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 
@@ -72,6 +80,19 @@ def get_current_user(
         raise HTTPException(status_code=401, detail="Invalid token")
 
 
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> CurrentUser:
+    identity = get_identity(token=token, db=db)
+    if identity.org_id:
+        org = db.get(Organization, identity.org_id)
+        state = subscription_status(org) if org else "suspended"
+        if state in {"expired", "suspended"}:
+            raise HTTPException(403, detail={"code": "SUBSCRIPTION_RESTRICTED", "status": state})
+    return identity
+
+
 @router.post("/login")
 def login(data: UserLogin, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == data.email).first()
@@ -95,27 +116,6 @@ def login(data: UserLogin, db: Session = Depends(get_db)):
         org      = db.query(Organization).filter(
             Organization.id == org_id
         ).first()
-
-        if org:
-            # ── Step 1: Auto-expire trial if time is up ──
-            if org.status == "trial" and org.trial_ends_at:
-                if datetime.utcnow() > org.trial_ends_at:
-                    org.status = "expired"
-                    db.commit()
-
-            # ── Step 2: Block if expired ──
-            if org.status == "expired":
-                raise HTTPException(
-                    status_code=403,
-                    detail="Your trial has expired. Please contact us to subscribe."
-                )
-
-            # ── Step 3: Block if suspended ──
-            if org.status == "suspended":
-                raise HTTPException(
-                    status_code=403,
-                    detail="Your account is suspended. Please contact support."
-                )
 
     # Superadmin check
     is_superadmin = getattr(user, "is_superadmin", False)
@@ -143,8 +143,8 @@ def login(data: UserLogin, db: Session = Depends(get_db)):
 
     # Calculate days left
     days_left = None
-    if org and org.trial_ends_at:
-        days_left = max(0, (org.trial_ends_at - datetime.utcnow()).days)
+    if org and subscription_status(org) == "trial" and org.trial_ends_at:
+        days_left = max(0, ceil((org.trial_ends_at - datetime.utcnow()).total_seconds() / 86400))
 
     # Redirect logic
     if is_superadmin:
@@ -168,7 +168,7 @@ def login(data: UserLogin, db: Session = Depends(get_db)):
         },
         "trial": {
             "days_left": days_left,
-            "is_trial":  org.status == "trial" if (org_member and org) else False,
+            "is_trial":  subscription_status(org) == "trial" if (org_member and org) else False,
         },
         "redirect": redirect,
     }
@@ -201,7 +201,16 @@ def me(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme)):
         Organization.id == org_member.organization_id
     ).first() if org_member else None
 
+    lead = db.query(SalesLead).filter_by(tenant_id=org_data.id).first() if org_data else None
     return {
+        "subscription": {
+            "status": subscription_status(org_data),
+            "plan": org_data.plan,
+            "trial_end_at": org_data.trial_ends_at.isoformat() + "Z" if org_data.trial_ends_at else None,
+            "school_name": org_data.name,
+            "email": lead.email if lead else user.email,
+            "phone": lead.phone if lead else None,
+        } if org_data and not user.is_superadmin else None,
         "id": user.id,
         "full_name": user.full_name,
         "email": user.email,
@@ -246,11 +255,13 @@ def signup(payload: UserCreate, db: Session = Depends(get_db)):
         db.flush()  # 👈 no commit yet
 
         # Create organization
+        now = datetime.utcnow()
         new_org = Organization(
             name=payload.organization_name,
             status=        "trial",          # instant access!
            plan=          "trial",
-           trial_ends_at= datetime.utcnow() + timedelta(days=3),
+           trial_start_at=now,
+           trial_ends_at=now + timedelta(days=3),
         )
         db.add(new_org)
         db.flush()
@@ -269,6 +280,9 @@ def signup(payload: UserCreate, db: Session = Depends(get_db)):
             role="admin"
         )
         db.add(org_member)
+        db.add(SalesLead(tenant_id=new_org.id, school_name=new_org.name,
+                         contact_person=new_user.full_name, email=new_user.email,
+                         phone=(payload.phone or "").strip() or None))
 
         # ✅ One commit only
         db.flush()

@@ -5,9 +5,37 @@
   background:#fff;
   color:var(--ink);
   font-family:var(--font-geist-sans),Arial,sans-serif;
-  color-scheme:light;
   overflow-x:clip
 }
+
+:global(.dark) .page {
+  background:#0d1117;
+  color:#f1f5f9;
+  color-scheme:dark
+}
+
+:global(.dark) .header {
+  border-color:#293447;
+  background:rgba(13,17,23,.96)
+}
+
+:global(.dark) .brand,:global(.dark) .hero h1,:global(.dark) .footer { color:#f1f5f9 }
+:global(.dark) .desktopLinks a,:global(.dark) .login,:global(.dark) .textButton,:global(.dark) .footer nav a,:global(.dark) .footerBottom { color:#cbd5e1 }
+:global(.dark) .menuToggle { border-color:#46536a; background:#161d2b; color:#f1f5f9 }
+:global(.dark) .heroEyebrow,:global(.dark) .heroDescription,:global(.dark) .footerTop p { color:#cbd5e1 }
+:global(.dark) .hero { background:radial-gradient(ellipse at 85% 42%,#292047 0%,transparent 53%) }
+:global(.dark) .hero h1>span { color:#b8a6f7 }
+:global(.dark) .introStrip { border-color:#293447; color:#cbd5e1 }
+:global(.dark) .introStrip>div span { color:#cbd5e1 }
+:global(.dark) .sectionHeading h2,:global(.dark) .centerHeading h2,:global(.dark) .howIntro h2,:global(.dark) .faqSection h2 { color:#f1f5f9 }
+:global(.dark) .sectionHeading>p,:global(.dark) .centerHeading>p,:global(.dark) .howIntro>p,:global(.dark) .steps p,:global(.dark) .faqSection>div>p { color:#cbd5e1 }
+:global(.dark) .feature,:global(.dark) .faqList details { border-color:#293447; background:#161d2b }
+:global(.dark) .feature h3,:global(.dark) .steps h3,:global(.dark) .faqList summary { color:#f1f5f9 }
+:global(.dark) .feature p,:global(.dark) .faqList details>p { color:#cbd5e1 }
+:global(.dark) .showcase { background:#17132a }
+:global(.dark) .contactCard { background:linear-gradient(120deg,#322657,#272044) }
+:global(.dark) .contactCard>div>p:last-child,:global(.dark) .contactEmail,:global(.dark) .contactAction>span { color:#e2dff0 }
+:global(.dark) .footer { border-color:#293447 }
 
 .page * {
   box-sizing:border-box

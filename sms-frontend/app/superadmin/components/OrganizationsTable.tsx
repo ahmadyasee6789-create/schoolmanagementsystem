@@ -177,7 +177,7 @@ function OrganizationRow({
             </Tooltip>
           )}
 
-          {(org.status === "suspended" || org.status === "expired") && (
+          {org.status === "suspended" && (
             <Tooltip title="Reactivate" arrow>
               <span>
                 <IconButton

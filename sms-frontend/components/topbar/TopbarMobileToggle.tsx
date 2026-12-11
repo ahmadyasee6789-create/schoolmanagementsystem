@@ -12,6 +12,7 @@ export default function TopbarMobileToggle({ open, onToggle }: TopbarMobileToggl
     <button
       onClick={onToggle}
       aria-label={open ? "Close menu" : "Open menu"}
+      title={open ? "Close sidebar" : "Open sidebar"}
       className={`flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] border transition-colors duration-200 md:hidden ${
         open
           ? "border-[#8B6DF2] bg-[#8B6DF2]/15 text-gray-900 dark:text-slate-50 "
