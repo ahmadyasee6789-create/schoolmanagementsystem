@@ -1,9 +1,11 @@
 const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-const fmt = (n: number) =>
-  n >= 1_000_000 ? `Rs ${(n / 1_000_000).toFixed(1)}M`
-  : n >= 1_000   ? `Rs ${(n / 1_000).toFixed(0)}k`
-  : `Rs ${n}`;
+const moneyFormat = new Intl.NumberFormat("en-PK", {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+const fmt = (n: number) => `Rs ${moneyFormat.format(n)}`;
 
 interface ChartTooltipProps {
   active?: boolean;

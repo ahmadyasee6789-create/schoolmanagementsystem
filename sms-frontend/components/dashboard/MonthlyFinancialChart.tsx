@@ -37,7 +37,8 @@ export default function MonthlyFinancialChart({ data, year }: MonthlyFinancialCh
             tick={axisStyle}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v)}
+            width={90}
+            tickFormatter={(v) => new Intl.NumberFormat("en-PK", { maximumFractionDigits: 2 }).format(v)}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(128,128,128,0.05)" }} />
           <Legend
