@@ -21,7 +21,20 @@ export function billingPeriods(type: PeriodType, start: string, custom: string[]
 export function collectionMoney(input: string): string | null {
   if (input === "") return "0.00";
   if (!/^\d{1,12}(\.\d{1,2})?$/.test(input)) return null;
-  return Number(input).toFixed(2);
+  const [whole, fraction = ""] = input.split(".");
+  return `${whole}.${fraction.padEnd(2, "0")}`;
+}
+
+export function moneyPaisa(value: string): bigint {
+  const normalized = collectionMoney(value);
+  if (normalized === null) throw new Error("Invalid monetary amount");
+  const [whole, fraction] = normalized.split(".");
+  return BigInt(whole) * BigInt(100) + BigInt(fraction);
+}
+
+export function formatPaisa(value: bigint): string {
+  const whole = (value / BigInt(100)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `Rs ${whole}.${(value % BigInt(100)).toString().padStart(2, "0")}`;
 }
 
 export function staleCollectionPreview(status: number | undefined, detail: unknown): boolean {

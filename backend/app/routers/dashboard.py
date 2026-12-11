@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import func, extract, cast, Date, case
-from datetime import date, datetime
+from datetime import date
 
 from app.db.session import get_db
 from app.models.users import User, OrganizationMember
@@ -19,6 +19,7 @@ from app.routers.classes import validate_teacher_class
 from app.models.attendance import Attendance
 from app.models.exams import Exam, ExamPaper, ExamTimetableEntry, Term
 from app.services.dashboard_attendance import dashboard_attendance_summary
+from app.services.business_time import business_today
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
 
@@ -64,7 +65,8 @@ def get_dashboard_stats(
     org_id = membership.organization_id
     # Cache was shared by every teacher and had no writer invalidation.
     # Read fresh scoped totals until a complete invalidation strategy exists.
-    current_year = datetime.utcnow().year
+    # Financial charts use the Karachi calendar year within the active academic session.
+    current_year = business_today().year
 
     # ── School overview ───────────────────────────────────────────────
 

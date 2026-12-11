@@ -20,7 +20,7 @@ class FeeTransaction(Base):
     amount = Column(Numeric(precision=14, scale=2), nullable=False)
     payment_date = Column(Date, default=date.today)
     receipt_no = Column(String, nullable=False)
-    created_by = Column(Integer, ForeignKey("users.id"))
+    created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
     # Legacy collections keep NULL keys/snapshots. New collections set all three.
     idempotency_key = Column(String(128), nullable=True)
     paid_amount_after = Column(Numeric(14, 2), nullable=True)

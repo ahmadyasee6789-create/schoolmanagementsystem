@@ -1,5 +1,4 @@
 """Atomic, single-fee collections. PDF rendering is deliberately outside this service."""
-from datetime import date, datetime
 from decimal import Decimal
 import hashlib
 import json
@@ -16,10 +15,11 @@ from app.models.students import Student
 from app.services.fee_locks import lock_financial_organization
 from app.services.fee_amounts import CENT, MAX_MONEY, money
 from app.services.fee_allocations import allocate_payment, reconciled_fee_balance
+from app.services.business_time import business_today
 
 def generate_receipt_number(db: Session, organization_id: int) -> str:
     """Call only while holding lock_financial_organization in this transaction."""
-    prefix = f"REC-{datetime.now().year}-"
+    prefix = f"REC-{business_today().year}-"
     # Existing references can contain gaps or have been imported out of ID order.
     numbers = db.query(FeeTransaction.receipt_no).filter(
         FeeTransaction.organization_id == organization_id,
@@ -37,13 +37,16 @@ def single_fee_fingerprint(fee_id, amount):
 
 def payment_response(transaction: FeeTransaction) -> dict:
     if transaction.response_snapshot is not None:
-        return dict(transaction.response_snapshot)
+        snapshot = dict(transaction.response_snapshot)
+        if snapshot.get("paid_amount") is not None:
+            snapshot["paid_amount"] = format(money(snapshot["paid_amount"]), ".2f")
+        return snapshot
     return {
         "fee_id": transaction.student_fee_id,
         "transaction_id": transaction.id,
         "receipt_no": transaction.receipt_no,
         "status": transaction.fee_status_after,
-        "paid_amount": float(transaction.paid_amount_after),
+        "paid_amount": str(transaction.paid_amount_after),
         # Keep the existing response key; documents are now fetched separately.
         "receipt_pdf": None,
         "receipt_url": f"/fees/payments/{transaction.id}/receipt",
@@ -60,6 +63,8 @@ def validate_idempotency_key(idempotency_key):
 def collect_fee_payment(db: Session, current_user, fee_id: int,
                         amount: Decimal, idempotency_key: str) -> dict:
     require_financial_permission(current_user, "collect_fees")
+    if not getattr(current_user, "id", None):
+        raise HTTPException(422, "A payment receiver is required")
     validate_idempotency_key(idempotency_key)
     try:
         amount = money(amount, positive=True)
@@ -106,7 +111,7 @@ def collect_fee_payment(db: Session, current_user, fee_id: int,
         transaction = FeeTransaction(
             student_fee_id=fee.id, organization_id=current_user.org_id,
             student_id=fee.student_id, session_id=fee.session_id,
-            amount=amount, payment_date=date.today(),
+            amount=amount, payment_date=business_today(),
             receipt_no=generate_receipt_number(db, current_user.org_id),
             created_by=current_user.id, idempotency_key=idempotency_key,
             paid_amount_after=paid_after, fee_status_after=status_after,

@@ -89,6 +89,15 @@ class FeeIntegrityTests(unittest.TestCase):
     def pay(self, amount="250.25", key="test-payment-key", fee_id=1):
         return collect_fee_payment(self.db, self.actor, fee_id, Decimal(amount), key)
 
+    def test_payments_use_business_date_at_year_boundary(self):
+        with patch("app.services.fee_collection.business_today", return_value=date(2026, 12, 31)):
+            first = self.pay("0.10", "year-end-payment")
+        with patch("app.services.fee_collection.business_today", return_value=date(2027, 1, 1)):
+            second = self.pay("0.20", "new-year-payment")
+        self.assertEqual(self.db.get(FeeTransaction, first["transaction_id"]).payment_date, date(2026, 12, 31))
+        self.assertEqual(self.db.get(FeeTransaction, second["transaction_id"]).payment_date, date(2027, 1, 1))
+        self.assertEqual(self.db.get(StudentFee, 1).paid_amount, Decimal("0.30"))
+
     def generate(self, month="May", actor=None, session=None, class_id=1):
         return routes.generate_monthly_fees(class_id, month, False, self.db, actor or self.actor, session or self.session)
 
@@ -129,7 +138,7 @@ class FeeIntegrityTests(unittest.TestCase):
         self.pay("250.25")
         result = self.pay("749.75", "final-payment-key")
         self.assertEqual(result["status"], "paid")
-        self.assertEqual(result["paid_amount"], 1000)
+        self.assertEqual(result["paid_amount"], "1000.00")
 
     def test_collect_roles_and_cross_tenant_reads_are_denied(self):
         for role in ("teacher", "student", "parent", None, "unknown"):
@@ -251,7 +260,7 @@ class FeeIntegrityTests(unittest.TestCase):
             headers = {"Idempotency-Key": "http-payment-key"}
             result = client.post("/fees/1/collect", json={"amount": "100.25"}, headers=headers)
             self.assertEqual(result.status_code, 200, result.text)
-            self.assertEqual(result.json()["paid_amount"], 100.25)
+            self.assertEqual(result.json()["paid_amount"], "100.25")
             self.assertEqual(client.post("/fees/1/collect", json={"amount": 100.25}, headers=headers).json(), result.json())
 
 

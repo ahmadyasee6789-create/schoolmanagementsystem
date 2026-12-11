@@ -26,6 +26,7 @@ from decimal import ROUND_HALF_UP
 from app.services.fee_collection import generate_receipt_number, validate_idempotency_key
 from app.services.fee_locks import lock_financial_organization
 from app.services.monthly_fees import quote_missing_month, get_or_create_monthly_fee
+from app.services.business_time import business_today
 
 ZERO = Decimal("0.00")
 AMOUNTS = ("admission_fee", "monthly_fee", "exam_fee", "total_amount", "discount_percent",
@@ -54,8 +55,8 @@ def fee_line(fee, *, generated=False, yearly_discount_amount=ZERO, yearly_discou
         **{name: money(values[name]) for name in AMOUNTS}, yearly_discount_amount=yearly_discount_amount,
         yearly_discount_percent=yearly_discount_percent, outstanding=final-paid-yearly_discount_amount,
         status="paid" if paid + yearly_discount_amount == final else "partial" if paid else "unpaid",
-        future=period > date.today().replace(day=1),
-        overdue=period < date.today().replace(day=1) and paid + yearly_discount_amount < final,
+        future=period > business_today().replace(day=1),
+        overdue=period < business_today().replace(day=1) and paid + yearly_discount_amount < final,
     ).model_dump(mode="json")
 
 
@@ -156,7 +157,7 @@ def _build_preview(db, org_id, request, *, lock=False):
                                         transaction_id=source[1], source=source[0], amount=amount))
                 source[2] -= amount
                 outstanding -= amount
-    previous = [fee_line(f) for f in fees if f.billing_period < (periods[0] if periods else date.today().replace(day=1))
+    previous = [fee_line(f) for f in fees if f.billing_period < (periods[0] if periods else business_today().replace(day=1))
                 and balances[f.id] > ZERO]
     result = dict(student_id=student.id, student_name=f"{student.first_name} {student.last_name or ''}".strip(),
                   session_id=session.id, session_name=session.name, billing_periods=request.billing_periods,
@@ -169,7 +170,7 @@ def _build_preview(db, org_id, request, *, lock=False):
                    session=[session.start_date, session.end_date],
                    enrollment=[enrollment.id, enrollment.classroom_id, enrollment.enrollment_date,
                                enrollment.withdrawal_date, enrollment.is_active, enrollment.discount_percent],
-                   student_active=student.is_active, today=date.today(), result=result)
+                   student_active=student.is_active, today=business_today(), result=result)
     result["preview_id"] = digest(context)
     return CollectionPreviewResponse(**result).model_dump(mode="json")
 
@@ -184,6 +185,8 @@ def preview_collection(db, current_user, request):
 
 def collect_multi(db, current_user, request, idempotency_key):
     require_financial_permission(current_user, "collect_fees")
+    if not getattr(current_user, "id", None):
+        raise HTTPException(422, "A payment receiver is required")
     if request.yearly_discount_percent:
         require_discount_access(current_user, request.yearly_discount_percent)
     validate_idempotency_key(idempotency_key)
@@ -234,7 +237,7 @@ def collect_multi(db, current_user, request, idempotency_key):
         if request.amount:
             payment = FeeTransaction(
                 organization_id=org_id, student_id=request.student_id, session_id=request.session_id,
-                amount=request.amount, payment_date=date.today(), receipt_no=generate_receipt_number(db, org_id),
+                amount=request.amount, payment_date=business_today(), receipt_no=generate_receipt_number(db, org_id),
                 created_by=current_user.id, idempotency_key=idempotency_key,
                 request_fingerprint=fingerprint, response_snapshot={},
             )

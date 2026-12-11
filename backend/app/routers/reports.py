@@ -20,6 +20,7 @@ from app.models.fee_yearly_discount import FeeYearlyDiscount
 from app.models.fee_allocation import FeeAllocation
 from app.models.fee_transection import FeeTransaction
 from app.services.fee_allocations import reconciled_fee_balance, remaining_credit
+from app.services.business_time import business_today
 from app.models.students import Student
 from app.schemas.reports import FeeReportItem, FeeReportResponse
 from app.services.billing_periods import resolve_legacy_month
@@ -241,7 +242,7 @@ def get_fee_report(
 
     items = []
     total_billed = total_paid = total_overdue = Decimal("0.00")
-    current_period = date.today().replace(day=1)
+    current_period = business_today().replace(day=1)
     for fee, student, grade, classroom in rows:
         balance = reconciled_fee_balance(db, fee, allocations=allocations[fee.id], yearly_discounts=adjustments[fee.id])
         yearly_discount = sum((a.amount for a in adjustments[fee.id]), Decimal("0.00"))

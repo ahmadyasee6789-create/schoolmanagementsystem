@@ -263,7 +263,10 @@ export default function FeeManagementPage() {
       const response = await api.get("/fees/ledger", {
         params: { class_id: classId, month, page: targetPage, limit },
       });
-      setFees(response.data.items ?? []);
+      setFees((response.data.items ?? []).map((item: Fee) => ({ ...item, ...Object.fromEntries(
+        ["admission_fee", "monthly_fee", "exam_fee", "discount_percent", "discount_amount", "yearly_discount_amount", "total_amount", "final_amount", "paid_amount", "due_amount"]
+          .map((key) => [key, Number(item[key as keyof Fee] ?? 0)])
+      ) })));
       setTotalPages(response.data.total_pages ?? 1);
     } catch {
       toast.error("Failed to load fee ledger");

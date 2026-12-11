@@ -197,7 +197,7 @@ class MultiFeeTests(unittest.TestCase):
         self.assertEqual(
             (row["total_amount"], row["discount_amount"], row["yearly_discount_amount"],
              row["final_amount"], row["paid_amount"], row["due_amount"], row["status"]),
-            (720, 87.50, 61.25, 571.25, 571.25, 0, "paid"),
+            ("720.00", "87.50", "61.25", "571.25", "571.25", "0.00", "paid"),
         )
         stored_fee = self.db.get(StudentFee, row["id"])
         self.assertEqual(stored_fee.final_amount, Decimal("632.50"))
@@ -209,7 +209,7 @@ class MultiFeeTests(unittest.TestCase):
         row = legacy.routes.get_fee_ledger(1, "April", 1, 10, self.db, self.actor, self.session)["items"][0]
         self.assertEqual(
             (row["yearly_discount_amount"], row["final_amount"], row["paid_amount"], row["due_amount"], row["status"]),
-            (0, 1000, 40.25, 959.75, "partial"),
+            ("0", "1000.00", "40.25", "959.75", "partial"),
         )
 
         self.actor.org_role = "admin"
@@ -219,7 +219,7 @@ class MultiFeeTests(unittest.TestCase):
         row = legacy.routes.get_fee_ledger(1, "June", 1, 10, self.db, self.actor, self.session)["items"][0]
         self.assertEqual(
             (row["yearly_discount_amount"], row["final_amount"], row["paid_amount"], row["due_amount"], row["status"]),
-            (700, 0, 0, 0, "paid"),
+            ("700.00", "0.00", "0.00", "0.00", "paid"),
         )
         self.assert_integrity()
 

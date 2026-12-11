@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import toast from "react-hot-toast";
 import { api } from "@/app/lib/api";
-import { billingPeriods, collectionMoney, staleCollectionPreview, type PeriodType } from "@/app/lib/feeCollection";
+import { billingPeriods, collectionMoney, formatPaisa, moneyPaisa, staleCollectionPreview, type PeriodType } from "@/app/lib/feeCollection";
 import { openFeeReceipt } from "@/app/lib/feeReceipt";
 import { Modal, inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/exams/ExamUi";
-import { LabeledField, Money } from "@/components/finance/FinanceUi";
+import { LabeledField } from "@/components/finance/FinanceUi";
 
 type Session = { id: number; name: string; start_date: string; end_date?: string };
 type FeeLine = { billing_period: string; monthly_fee: string; admission_fee: string; exam_fee: string; discount_amount: string; yearly_discount_amount?: string; yearly_discount_percent?: string; paid_amount: string; outstanding: string; status: string };
@@ -68,21 +68,21 @@ export default function MultiFeeCollectionDialog({ studentId, studentName, class
   const cash = collectionMoney(amount);
   const credit = periodType === "advance_only" ? "0.00" : collectionMoney(creditAmount);
   const discount = periodType === "yearly" ? collectionMoney(yearlyDiscountPercent) : "0.00";
-  const quoteOnly = Number(cash) === 0 && Number(credit) === 0 && Number(discount) > 0;
+  const quoteOnly = cash !== null && credit !== null && discount !== null && moneyPaisa(cash) === BigInt(0) && moneyPaisa(credit) === BigInt(0) && moneyPaisa(discount) > BigInt(0);
 
   const requestPreview = async () => {
-    if (!sessionId || !selectedPeriods || cash === null || credit === null || discount === null || Number(discount) > 100) {
+    if (!sessionId || !selectedPeriods || cash === null || credit === null || discount === null || moneyPaisa(discount) > BigInt(10000)) {
       return toast.error("Select a session, valid unique months, and amounts with at most two decimal places.");
     }
-    if (periodType === "advance_only" ? Number(cash) <= 0 || !retainCredit : !quoteOnly && Number(cash) + Number(credit) === 0) {
+    if (periodType === "advance_only" ? moneyPaisa(cash) <= BigInt(0) || !retainCredit : !quoteOnly && moneyPaisa(cash) + moneyPaisa(credit) === BigInt(0)) {
       return toast.error(periodType === "advance_only" ? "Enter a positive advance and confirm it will remain credit." : "Enter an amount or existing credit.");
     }
     const body = {
       student_id: studentId, session_id: Number(sessionId), period_type: periodType, billing_periods: periods,
       admission_period: includeAdmission ? periods[0] ?? null : null, exam_periods: includeExam ? periods : [],
       amount: cash, credit_amount: credit, retain_excess_as_credit: retainCredit,
-      payment_method: Number(cash) > 0 ? paymentMethod : null,
-      ...(Number(discount) > 0 ? { yearly_discount_percent: discount } : {}),
+      payment_method: moneyPaisa(cash) > BigInt(0) ? paymentMethod : null,
+      ...(moneyPaisa(discount) > BigInt(0) ? { yearly_discount_percent: discount } : {}),
     };
     setLoading(true);
     try {
@@ -151,11 +151,11 @@ export default function MultiFeeCollectionDialog({ studentId, studentName, class
     {periodType !== "advance_only" && <><LabeledField label={periodType === "custom" ? "Months (YYYY-MM, comma-separated)" : "Starting month"} required>{periodType === "custom" ? <input className={inputClass} value={customMonths} onChange={(event) => { setCustomMonths(event.target.value); setReview(null); }} placeholder="2026-10, 2026-11" /> : <input className={inputClass} type="month" value={start} onChange={(event) => { setStart(event.target.value); setReview(null); }} />}</LabeledField><p className="text-xs text-slate-500">Selected: {periods.length ? periods.join(", ") : "None"}. The backend validates enrollment and academic-session dates.</p><div className="flex flex-wrap gap-4 text-sm"><label><input type="checkbox" checked={includeAdmission} disabled={!periods.length} onChange={(event) => { setIncludeAdmission(event.target.checked); setReview(null); }} /> Admission fee</label><label><input type="checkbox" checked={includeExam} disabled={!periods.length} onChange={(event) => { setIncludeExam(event.target.checked); setReview(null); }} /> Exam fee</label></div></>}
     {periodType === "yearly" && <LabeledField label="Optional yearly discount (%)"><input type="number" min="0" max="100" step="0.01" className={inputClass} value={yearlyDiscountPercent} onChange={(event) => { setYearlyDiscountPercent(event.target.value); setReview(null); }} /><p className="mt-1 text-xs text-slate-500">Requires administrator or manager approval and full settlement. The backend applies it only to tuition after the enrollment discount.</p></LabeledField>}
     <div className="grid gap-3 sm:grid-cols-2"><LabeledField label="Amount received (PKR)"><input type="number" min="0" step="0.01" className={inputClass} value={amount} onChange={(event) => { setAmount(event.target.value); setReview(null); }} /></LabeledField>{periodType !== "advance_only" && <LabeledField label="Existing credit to use (PKR)"><input type="number" min="0" step="0.01" className={inputClass} value={creditAmount} onChange={(event) => { setCreditAmount(event.target.value); setReview(null); }} /></LabeledField>}</div>
-    {Number(amount) > 0 && <LabeledField label="Payment method"><select className={inputClass} value={paymentMethod} onChange={(event) => { setPaymentMethod(event.target.value); setReview(null); }}><option value="cash">Cash</option><option value="bank_transfer">Bank transfer</option><option value="cheque">Cheque</option><option value="other">Other</option></select></LabeledField>}
+    {cash !== null && moneyPaisa(cash) > BigInt(0) && <LabeledField label="Payment method"><select className={inputClass} value={paymentMethod} onChange={(event) => { setPaymentMethod(event.target.value); setReview(null); }}><option value="cash">Cash</option><option value="bank_transfer">Bank transfer</option><option value="cheque">Cheque</option><option value="other">Other</option></select></LabeledField>}
     <label className="block text-sm"><input type="checkbox" checked={retainCredit} onChange={(event) => { setRetainCredit(event.target.checked); setReview(null); }} /> I consent to retain any excess as advance credit</label>
     </fieldset>
     {review?.quoteOnly && <p className="text-sm text-slate-600 dark:text-slate-300">Enter the quoted settlement amount, then preview again to confirm.</p>}
-    {preview && <section className="space-y-2 rounded-xl border border-slate-200 p-3 text-sm dark:border-white/10"><p><strong>{preview.student_name}</strong> · {preview.session_name}</p><div className="grid grid-cols-2 gap-2"><span>Payable <Money fractionDigits={2} value={Number(preview.total_payable)} /></span><span>Previous dues <Money fractionDigits={2} value={preview.previous_dues.reduce((sum, fee) => sum + Number(fee.outstanding), 0)} /></span><span>Available credit <Money fractionDigits={2} value={Number(preview.available_credit)} /></span><span>Credit used <Money fractionDigits={2} value={Number(preview.credit_used)} /></span><span>Cash received <Money fractionDigits={2} value={Number(preview.cash_received)} /></span><span>Remaining due <Money fractionDigits={2} value={Number(preview.remaining_due)} /></span><span>New advance <Money fractionDigits={2} value={Number(preview.new_advance_credit)} /></span><span>Credit remaining <Money fractionDigits={2} value={Number(preview.remaining_advance_credit)} /></span></div><div className="border-t pt-2 dark:border-white/10">{preview.obligations.map((fee) => <p key={fee.billing_period}>{fee.billing_period}: tuition {fee.monthly_fee}, enrollment discount {fee.discount_amount}{Number(fee.yearly_discount_amount ?? 0) > 0 ? `, yearly discount ${fee.yearly_discount_amount}` : ""}, paid {fee.paid_amount}, balance {fee.outstanding}</p>)}</div></section>}
+    {preview && <section className="space-y-2 rounded-xl border border-slate-200 p-3 text-sm dark:border-white/10"><p><strong>{preview.student_name}</strong> · {preview.session_name}</p><div className="grid grid-cols-2 gap-2"><span>Payable {formatPaisa(moneyPaisa(preview.total_payable))}</span><span>Previous dues {formatPaisa(preview.previous_dues.reduce((sum, fee) => sum + moneyPaisa(fee.outstanding), BigInt(0)))}</span><span>Available credit {formatPaisa(moneyPaisa(preview.available_credit))}</span><span>Credit used {formatPaisa(moneyPaisa(preview.credit_used))}</span><span>Cash received {formatPaisa(moneyPaisa(preview.cash_received))}</span><span>Remaining due {formatPaisa(moneyPaisa(preview.remaining_due))}</span><span>New advance {formatPaisa(moneyPaisa(preview.new_advance_credit))}</span><span>Credit remaining {formatPaisa(moneyPaisa(preview.remaining_advance_credit))}</span></div><div className="border-t pt-2 dark:border-white/10">{preview.obligations.map((fee) => <p key={fee.billing_period}>{fee.billing_period}: tuition {fee.monthly_fee}, enrollment discount {fee.discount_amount}{moneyPaisa(fee.yearly_discount_amount ?? "0") > BigInt(0) ? `, yearly discount ${fee.yearly_discount_amount}` : ""}, paid {fee.paid_amount}, balance {fee.outstanding}</p>)}</div></section>}
     <div className="flex flex-wrap justify-end gap-2 border-t pt-4 dark:border-white/10">
       <button type="button" className={secondaryButtonClass} disabled={submitting} onClick={onClose}>Cancel</button>
       {pending ? (
