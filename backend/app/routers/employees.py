@@ -78,7 +78,7 @@ def describe(row, account, member=None):
         created_at=row.created_at,
         updated_at=row.updated_at,
         last_login=account.last_login if account else None,
-        has_login=bool(account and account.hashed_password),
+        has_login=bool(row.login_enabled and account and account.hashed_password and account.is_active),
     )
 
 
@@ -146,7 +146,12 @@ def get_employee(employee_id: int, response: Response, db: Session = Depends(get
 
 def save_employee(db, actor, payload, row):
     if db.get(Role, payload.role) is None:
-        raise HTTPException(422, "This employee role is unavailable")
+        if payload.role != "staff":
+            raise HTTPException(422, "This employee role is unavailable")
+    if payload.login_enabled and payload.role == "staff":
+        raise HTTPException(422, "Payroll-only staff cannot have login access")
+    if payload.login_enabled and not payload.email:
+        raise HTTPException(422, "Email is required when login access is enabled")
     member, account = account_for(db, row, lock=True)
     if row.id and member is None:
         existing = db.query(OrganizationMember).join(User).filter(
@@ -160,8 +165,21 @@ def save_employee(db, actor, payload, row):
             account = db.query(User).filter_by(id=existing.user_id).with_for_update().one()
     password = None
     values = payload.model_dump(exclude={"temporary_password"})
-    reject_duplicate_email(db, Employee, payload.email, row.id, actor.org_id)
-    reject_duplicate_email(db, User, payload.email, account.id if account else None)
+    if payload.email:
+        reject_duplicate_email(db, Employee, payload.email, row.id, actor.org_id)
+        reject_duplicate_email(db, User, payload.email, account.id if account else None)
+    if not payload.login_enabled:
+        if account:
+            account.is_active = False
+            account.credential_version = (account.credential_version or 0) + 1
+        values = payload.model_dump(exclude={"temporary_password"})
+        for key, value in values.items():
+            setattr(row, key, value)
+        db.add(row)
+        db.flush()
+        result = EmployeeSaved(employee=describe(row, account, member), temporary_password=None)
+        commit(db)
+        return result
     if account:
         require_manageable_account(db, actor, account, payload.role, payload.status)
         if payload.temporary_password and account.hashed_password and row.organization_member_id:

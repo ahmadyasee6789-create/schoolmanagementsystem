@@ -7,26 +7,27 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.services.employee_passwords import Password
 
-EmployeeRole = Literal["admin", "manager", "accountant", "teacher"]
+EmployeeRole = Literal["admin", "manager", "accountant", "teacher", "staff"]
 EmployeeStatus = Literal["active", "inactive"]
 
 
 class EmployeeProfile(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     full_name: str = Field(min_length=1, max_length=200)
-    email: EmailStr
-    phone: str = Field(min_length=3, max_length=40, pattern=r"^[0-9+(). -]+$")
-    government_id: str = Field(min_length=3, max_length=40, pattern=r"^[a-zA-Z0-9 -]+$")
-    address: str = Field(min_length=1, max_length=500)
+    email: EmailStr | None = None
+    phone: str | None = Field(default=None, min_length=3, max_length=40, pattern=r"^[0-9+(). -]+$")
+    government_id: str | None = Field(default=None, min_length=3, max_length=40, pattern=r"^[a-zA-Z0-9 -]+$")
+    address: str | None = Field(default=None, max_length=500)
     role: EmployeeRole
     joining_date: date
     status: EmployeeStatus = "active"
     profile_photo: str | None = Field(default=None, max_length=350_000)
+    login_enabled: bool = True
 
     @field_validator("email")
     @classmethod
     def normalize_email(cls, value):
-        return value.lower()
+        return value.lower() if value else value
 
     @field_validator("profile_photo")
     @classmethod
@@ -66,6 +67,7 @@ class EmployeeResponse(BaseModel):
     status: str | None
     organization_member_id: int | None
     source: str = "employee"
+    login_enabled: bool
 
 
 class EmployeeDetail(EmployeeResponse):

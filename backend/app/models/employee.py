@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Date, DateTime, Text, ForeignKeyConstraint, UniqueConstraint, CheckConstraint, func
+from sqlalchemy import Boolean, Column, Integer, String, ForeignKey, Date, DateTime, Text, ForeignKeyConstraint, UniqueConstraint, CheckConstraint, func
 from sqlalchemy.orm import deferred, relationship
 from app.db.base import Base
 
@@ -27,6 +27,8 @@ class Employee(Base):
     phone = Column(String, nullable=True)
     email = Column(String, nullable=True)
     role= Column(String,nullable=False)
+    # Payroll-only staff (for example guards and cleaners) do not need a user account.
+    login_enabled = Column(Boolean, nullable=False, server_default="true")
     joining_date = Column(Date, nullable=True)
     status = Column(String, default="active")
     government_id = Column(String(40))
