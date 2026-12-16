@@ -1,0 +1,59 @@
+test_bulk_duplicate_and_scope (test_payroll_integrity.PayrollTests.test_bulk_duplicate_and_scope) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_concurrent_generation (test_payroll_integrity.PayrollTests.test_concurrent_generation) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_concurrent_payment (test_payroll_integrity.PayrollTests.test_concurrent_payment) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_cross_tenant_all_writes_and_reads (test_payroll_integrity.PayrollTests.test_cross_tenant_all_writes_and_reads) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_deactivation_does_not_hide_prior_session_debt (test_payroll_integrity.PayrollTests.test_deactivation_does_not_hide_prior_session_debt) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_effective_selection_and_full_month_policy (test_payroll_integrity.PayrollTests.test_effective_selection_and_full_month_policy) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_employee_lifecycle_preserves_history (test_payroll_integrity.PayrollTests.test_employee_lifecycle_preserves_history) ... FAIL
+test_future_expired_and_midmonth_rates_rejected (test_payroll_integrity.PayrollTests.test_future_expired_and_midmonth_rates_rejected) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_invalid_payment_leaves_pending (test_payroll_integrity.PayrollTests.test_invalid_payment_leaves_pending) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_member_link_scope_and_unique (test_payroll_integrity.PayrollTests.test_member_link_scope_and_unique) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_payment_record_audit_and_correction (test_payroll_integrity.PayrollTests.test_payment_record_audit_and_correction) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_populated_migration_and_duplicate_preflight (test_payroll_integrity.PayrollTests.test_populated_migration_and_duplicate_preflight) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_structure_validation_and_update (test_payroll_integrity.PayrollTests.test_structure_validation_and_update) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_teacher_and_finance_employee_permissions (test_payroll_integrity.PayrollTests.test_teacher_and_finance_employee_permissions) ... ok
+
+======================================================================
+FAIL: test_employee_lifecycle_preserves_history (test_payroll_integrity.PayrollTests.test_employee_lifecycle_preserves_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_payroll_integrity.py", line 69, in test_employee_lifecycle_preserves_history
+    self.assertEqual(created.status_code, 201, created.text)
+AssertionError: 409 != 201 : {"detail":"Employee conflicts with an existing record"}
+
+----------------------------------------------------------------------
+Ran 14 tests in 17.138s
+
+FAILED (failures=1)

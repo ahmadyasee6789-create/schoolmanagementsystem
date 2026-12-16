@@ -1,0 +1,197 @@
+✔ loads assigned subjects on demand, preserves blank marks, and supports selection controls (1245.7612ms)
+✔ previews and creates seven papers with one bulk request, then refreshes the table (1112.6006ms)
+✔ existing papers keep their marks and are reported as skipped (845.9667ms)
+✔ invalid or missing marks do not reach preview or the API (997.6499ms)
+✔ returning from preview preserves drafts and sends no request (601.236ms)
+✔ switching classroom resets subjects and avoids retargeting old drafts (735.5608ms)
+✔ locked and published exams cannot be chosen for bulk creation (464.4109ms)
+✔ unauthorized users do not receive the bulk-create action (334.431ms)
+✔ a failed save retains the subject marks and shows the server message (689.8551ms)
+✔ assignment-load failures block saving and offer retry (480.8666ms)
+✔ the bulk table fits a mobile dark viewport with horizontal scrolling (489.662ms)
+✔ existing single-paper creation and editing remain available (681.8252ms)
+✔ seven subjects are previewed and created with one request (1200.1277ms)
+✔ preview distinguishes duplicates and existing names without changing them (610.0046ms)
+✔ bulk assignment preserves existing teachers and supports selection controls (701.2238ms)
+✔ assignment selection includes subjects beyond the old first page (561.3555ms)
+✔ invalid names block preview and failed saves retain entered names (646.0845ms)
+✔ manager retains single workflows but has no administrator bulk actions (492.5623ms)
+✔ existing single subject creation and editing still work (652.2535ms)
+✔ removal confirms and sends assignment ID 32 rather than subject ID 1, then refreshes (532.6216ms)
+✔ failed removal keeps the assignment and confirmation open without claiming success (502.2931ms)
+✔ managers can remove on mobile while teachers have no removal controls (885.4672ms)
+✔ existing single assignment still works (477.9812ms)
+✔ bulk subject previews fit a mobile dark viewport (512.7644ms)
+/exams/exam_paper {"/auth/me":1,"/exam-papers":1,"/exams":1,"/classes":1,"/subjects":1}
+✔ initial Exam Papers load makes one request for each data source (911.2206ms)
+/exams/exam_result {"/auth/me":1,"/exams":1,"/exam-papers":1}
+✔ initial Exam Results load makes one request for each data source (980.1147ms)
+/exams/dmc_generator {"/auth/me":1,"/exams":1,"/exam-papers":1,"/classes":1,"/exam-results/sheet?classroom_id=1":1,"/exam-results/sheet?classroom_id=2":1}
+✔ DMC loads each setup list once and fetches only the selected class saved sheet (1043.287ms)
+✔ reopen requires a reason and confirmation, then supports relock and republish (1664.0201ms)
+✔ canceling the reopening dialog makes no write request (1410.964ms)
+✔ teachers do not receive reopening or lifecycle controls (1082.6822ms)
+✔ missing migration shows the API message and retains the entered reason (1687.5389ms)
+✔ published exams remain read-only even when is_locked is false (978.6218ms)
+✔ reopening remains available in the existing mobile exam card (1191.467ms)
+✔ a student below the promotion threshold still sees the passing exam result (919.7743ms)
+✔ class and subject entry share saved marks and keep failed or invalid drafts (1258.5563ms)
+✔ a locked exam shows saved and missing marks without edit controls (593.7649ms)
+✔ marks entry no longer displays export controls (506.2629ms)
+✔ roll numbers use numeric order in both views and marks stay with their enrollment (747.3057ms)
+✔ 42 marks save in one request and the saving state clears (1133.5884ms)
+✔ a hanging save stops waiting, preserves every draft, and never retries automatically (692.8435ms)
+✔ checking after a lost response confirms saved marks without a second write (653.7437ms)
+✔ a failed save and a read-only check retain marks that are not saved (659.11ms)
+✔ profile confirmation submits the reviewed request, refreshes history and authenticates reprinting (2022.4433ms)
+✔ stale preview needs another review and malformed custom months are rejected (913.5248ms)
+✔ fee structure shows and saves explicit confirmation and ledger keeps the legacy collection (825.4283ms)
+✔ yearly quote is reviewable before payment and credit-only confirmation has no receipt action (857.575ms)
+✔ failed history fetch presents a retry rather than an empty ledger (452.6578ms)
+✔ class ledger renders a yearly-settled row and its exact balances on desktop and mobile (519.9724ms)
+✔ administrator can add, edit, and confirm deletion using scoped payloads (1518.958ms)
+✔ teachers can view grading rules without modification controls (857.1566ms)
+✔ historical grading protection disables admin edits and explains why (867.9451ms)
+✔ invalid ranges stay in the dialog and server conflicts retain edits (1396.4086ms)
+✔ empty and failed-load states offer useful actions (2300.9745ms)
+✔ Grade Scale is in Examinations and its table fits a dark mobile viewport (1852.1355ms)
+✔ public content and SEO are present in server HTML without authentication (337.2521ms)
+✔ anonymous visitors see all public sections without school API requests (598.6828ms)
+✔ persisted private data and dark preference do not enter the public page (971.0075ms)
+✔ anonymous dashboard access redirects to signin without requesting dashboard data (493.9273ms)
+✔ signin normalizes the existing API root redirect to dashboard (797.7433ms)
+✔ signin follows the split layout and fits narrow screens without changing the saved theme (2410.0167ms)
+✔ signin keeps validation, accessible password controls, and existing account links (845.0621ms)
+✔ signin shows a busy state and preserves entered values after a rejected login (535.0306ms)
+✔ superadmins keep their own home and never load school dashboard statistics (528.3624ms)
+✔ product tabs support keyboard navigation and FAQ works without API calls (526.8402ms)
+✔ responsive light presentation respects reduced motion and mobile navigation (1322.6365ms)
+Dashboard requests {"/auth/me":1,"/dashboard/stats":1}
+✔ Dashboard fetches once and ignores an unscoped legacy financial cache (1714.8434ms)
+Examinations requests {"/auth/me":1,"/sessions/active":1,"/terms":1,"/exams":1}
+✔ Examinations loads each setup source once (1199.365ms)
+Refresh requests {"/auth/me":1,"/sessions/active":1,"/terms":1,"/exams":1,"/auth/refresh":1}
+✔ A scheduled access-token refresh sends one request (7270.8149ms)
+Expense requests {"/auth/me":1,"/expenses/categories":1,"/expenses":1}
+✔ The paginated expenses list makes one initial request (1583.2684ms)
+✔ Expense search is debounced and resets pagination in one request (2011.9774ms)
+✔ result criteria cannot be saved until the school settings load (884.3357ms)
+✔ exam report shows a pass at 55 percent when promotion requires 60 (454.6204ms)
+✔ Student Report renders and refetches the selected academic session (441.8008ms)
+✔ Exam Report renders and refetches the selected academic session (419.3021ms)
+✔ Attendance Report renders and refetches the selected academic session (424.4669ms)
+✔ Fee Report renders and refetches the selected academic session (418.5674ms)
+✔ Payroll Report renders and refetches the selected academic session (451.125ms)
+✔ an old filter response cannot overwrite the latest report (403.7695ms)
+✔ print export escapes student text and includes school and selected session (564.2979ms)
+✔ report failures show an error, stop loading and recover on Refresh (552.367ms)
+✔ session failures show an error instead of an endless report spinner (403.4037ms)
+✔ large report tables paginate while exports retain every filtered row (683.5177ms)
+✔ exam report has one student row and exports PDF only with the selected filters (548.2974ms)
+✔ signup succeeds once, sends only registration fields, and continues through Sign In (1001.0459ms)
+✔ password mismatch and invalid email never submit, and password controls are accessible (668.357ms)
+✔ duplicate email errors preserve form values and stop the loading state (503.2157ms)
+✔ backend validation errors render clearly and retain the entered administrator details (499.1222ms)
+✔ disabled registration cannot submit and policy failures can be retried (993.6018ms)
+✔ signup shares the sign-in design, fits all widths, and preserves the dashboard theme (1693.4515ms)
+✔ existing enrollment values appear in the same Edit Student dialog (904.6391ms)
+✔ personal edits preserve the discount and refresh the profile without confirmation (646.582ms)
+✔ discount 0% to 10% needs confirmation and saves the selected enrollment (698.5201ms)
+✔ discount 10% to 5% needs confirmation and saves the selected enrollment (690.6821ms)
+✔ discount 10% to 0% needs confirmation and saves the selected enrollment (667.4454ms)
+✔ canceling discount confirmation preserves edits and makes no request (565.9738ms)
+✔ teacher can edit personal details while the enrollment discount stays read-only (558.9541ms)
+✔ manager can edit personal details while the enrollment discount stays read-only (603.8313ms)
+✔ invalid discounts cannot be saved or confirmed (682.2784ms)
+✔ a stale-discount conflict keeps the personal and discount drafts (765.5738ms)
+✔ saving a confirmed discount refreshes the open Fees tab (993.4789ms)
+✔ without an enrollment personal editing still works on mobile (848.7822ms)
+✔ light 1440px: dashboard, menu, focus and persistent theme switch (2135.19ms)
+✔ light 1440px: exam dialog, native date and disabled button (740.1173ms)
+✔ light 390px: dashboard, menu, focus and persistent theme switch (1667.5664ms)
+✔ light 390px: exam dialog, native date and disabled button (613.6465ms)
+✔ light: MUI promotion menu, selected option, table hover and confirmation portal (2493.9279ms)
+✔ light: superadmin MUI select portal and activation dialog (2062.3127ms)
+✔ light: auth forms and validation errors use shared surfaces (858.1338ms)
+✔ light: charts have readable axes and themed tooltips (789.1387ms)
+✔ light: attendance replaces the old donut, shows saved counts and backend percentage without another request (832.2171ms)
+✔ dark 1440px: dashboard, menu, focus and persistent theme switch (1527.0114ms)
+✔ dark 1440px: exam dialog, native date and disabled button (654.8285ms)
+✔ dark 390px: dashboard, menu, focus and persistent theme switch (1464.1529ms)
+✔ dark 390px: exam dialog, native date and disabled button (611.5199ms)
+✔ dark: MUI promotion menu, selected option, table hover and confirmation portal (2400.3482ms)
+✔ dark: superadmin MUI select portal and activation dialog (1940.7415ms)
+✔ dark: auth forms and validation errors use shared surfaces (825.3812ms)
+✔ dark: charts have readable axes and themed tooltips (793.6971ms)
+✔ dark: attendance replaces the old donut, shows saved counts and backend percentage without another request (763.6439ms)
+✔ attendance handles empty, unmarked, non-school days and additional recorded statuses (2462.7841ms)
+✔ attendance uses existing dashboard loading and error states (2385.4487ms)
+✔ theme applies before delayed auth hydration, invalid/storage-blocked preferences remain usable (1526.6424ms)
+✖ class selection, withdrawal, details, clearance and reversal use real APIs (2657.4266ms)
+ℹ tests 123
+ℹ suites 0
+ℹ pass 122
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132923.0728
+
+✖ failing tests:
+
+test at tests\withdrawals.test.mjs:10:1
+✖ class selection, withdrawal, details, clearance and reversal use real APIs (2657.4266ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'SPAN.text-accent',
+  +   'DIV.ml-auto flex items-center gap-2 sm:gap-3',
+  +   'BUTTON.flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-[#8B6DF2] hover:text-[#8B6DF2] dark:border-white/10 dark:text-slate-400 dark:hover:border-[#8B6DF2] dark:hover:text-[#8B6DF2]',
+  +   'svg.[object SVGAnimatedString]',
+  +   'path.[object SVGAnimatedString]',
+  +   'path.[object SVGAnimatedString]',
+  +   'path.[object SVGAnimatedString]',
+  +   'DIV.relative shrink-0',
+  +   'BUTTON.flex items-center gap-1 rounded-[10px] border px-[10px] py-[6px] transition-colors duration-200 sm:gap-2 sm:px-3 border-line hover:border-accent hover:bg-hover',
+  +   'DIV.flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-[#8B6DF2] text-[0.72rem] font-bold text-white',
+  +   'DIV.',
+  +   'DIV.mb-1 flex items-center gap-2 text-xs font-medium text-slate-400',
+  +   'SPAN.text-slate-500 dark:text-slate-300',
+  +   'H1.text-[1.45rem] font-bold text-slate-900 dark:text-slate-50',
+  +   'P.mt-0.5 text-sm text-slate-500 dark:text-slate-400',
+  +   'SPAN.relative min-w-[170px] flex-1 sm:flex-none',
+  +   'SELECT.w-full rounded-lg border border-line bg-input px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 appearance-none pr-9',
+  +   'svg.[object SVGAnimatedString]',
+  +   'path.[object SVGAnimatedString]',
+  +   'BUTTON.flex flex-1 items-center justify-center gap-2 rounded-lg bg-action px-4 py-2.5 text-sm font-semibold text-on-action hover:bg-action-hover sm:flex-none',
+  +   'SELECT.w-full rounded-lg border border-line bg-input px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent disabled:cursor-not-allowed disabled:opacity-50',
+  +   'SELECT.w-full rounded-lg border border-line bg-input px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent disabled:cursor-not-allowed disabled:opacity-50',
+  +   'INPUT.w-full rounded-lg border border-line bg-input px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent disabled:cursor-not-allowed disabled:opacity-50',
+  +   'INPUT.w-full rounded-lg border border-line bg-input px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent disabled:cursor-not-allowed disabled:opacity-50',
+  +   'BUTTON.flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5',
+  +   'ARTICLE.rounded-xl border border-slate-200 p-4 dark:border-white/10',
+  +   'DIV.flex items-start justify-between gap-2',
+  +   'SPAN.inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300',
+  +   'svg.[object SVGAnimatedString]',
+  +   'DL.mt-3 grid grid-cols-2 gap-2 text-xs',
+  +   'DIV.',
+  +   'DT.text-slate-400',
+  +   'DD.mt-0.5 font-medium text-slate-700 dark:text-slate-200',
+  +   'BUTTON.mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-violet-600 dark:text-violet-300',
+  +   'DIV.flex items-center gap-2',
+  +   'SPAN.',
+  +   'BUTTON.rounded-md border border-slate-200 px-2 py-1 disabled:opacity-40 dark:border-white/10'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///D:/Projects/School%20Managment%20System/sms-frontend/tests/withdrawals.test.mjs:74:12)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'SPAN.text-accent', 'DIV.ml-auto flex items-center gap-2 sm:gap-3', 'BUTTON.flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-colors hover:border-[#8B6DF2] hover:text-[#8B6DF2] dark:border-white/10 dark:text-slate-400 dark:hover:border-[#8B6DF2] dark:hover:text-[#8B6DF2]', 'svg.[object SVGAnimatedString]', 'path.[object SVGAnimatedString]', 'path.[object SVGAnimatedString]', 'path.[object SVGAnimatedString]', 'DIV.relative shrink-0', 'BUTTON.flex items-center gap-1 rounded-[10px] border px-[10px] py-[6px] transition-colors duration-200 sm:gap-2 sm:px-3 border-line hover:border-accent hover:bg-hover', 'DIV.flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-[#8B6DF2] text-[0.72rem] font-bold text-white', 'DIV.', 'DIV.mb-1 flex items-center gap-2 text-xs font-medium text-slate-400', 'SPAN.text-slate-500 dark:text-slate-300', 'H1.text-[1.45rem] font-bold text-slate-900 dark:text-slate-50', 'P.mt-0.5 text-sm text-slate-500 dark:text-slate-400', 'SPAN.relative min-w-[170px] flex-1 sm:flex-none', 'SELECT.w-full rounded-lg border border-line bg-input px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 appearance-none pr-9', 'svg.[object SVGAnimatedString]', 'path.[object SVGAnimatedString]', 'BUTTON.flex flex-1 items-center justify-center gap-2 rounded-lg bg-action px-4 py-2.5 text-sm font-semibold text-on-action hover:bg-action-hover sm:flex-none', 'SELECT.w-full rounded-lg border border-line bg-input px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent disabled:cursor-not-allowed disabled:opacity-50', 'SELECT.w-full rounded-lg border border-line bg-input px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent disabled:cursor-not-allowed disabled:opacity-50', 'INPUT.w-full rounded-lg border border-line bg-input px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent disabled:cursor-not-allowed disabled:opacity-50', 'INPUT.w-full rounded-lg border border-line bg-input px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent disabled:cursor-not-allowed disabled:opacity-50', 'BUTTON.flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5', 'ARTICLE.rounded-xl border border-slate-200 p-4 dark:border-white/10', 'DIV.flex items-start justify-between gap-2', 'SPAN.inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300', 'svg.[object SVGAnimatedString]', 'DL.mt-3 grid grid-cols-2 gap-2 text-xs', 'DIV.', 'DT.text-slate-400', 'DD.mt-0.5 font-medium text-slate-700 dark:text-slate-200', 'BUTTON.mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-violet-600 dark:text-violet-300', 'DIV.flex items-center gap-2', 'SPAN.', 'BUTTON.rounded-md border border-slate-200 px-2 py-1 disabled:opacity-40 dark:border-white/10' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

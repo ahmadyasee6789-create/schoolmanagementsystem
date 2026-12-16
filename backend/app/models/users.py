@@ -20,6 +20,9 @@ class User(Base):
     is_superadmin:   Mapped[bool]     = mapped_column(Boolean, default=False)
     
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    last_login: Mapped[Optional[datetime]] = mapped_column(DateTime)
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    credential_version: Mapped[int] = mapped_column(default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow
     )
@@ -31,6 +34,12 @@ class User(Base):
     back_populates="user",
     cascade="all, delete-orphan",
 )
+
+
+class Role(Base):
+    __tablename__ = "employee_roles"
+
+    name: Mapped[str] = mapped_column(String(20), primary_key=True)
 
 
     

@@ -22,7 +22,7 @@ export default function SchoolixLogo({ variant = "full", size = 32 }: SchoolixLo
         />
       </span>
       {variant === "full" && (
-        <span className="whitespace-nowrap">School<span className="text-[color:var(--schoolix-wordmark-accent,#8B6DF2)]">ix</span></span>
+        <span className="whitespace-nowrap">School<span className="text-[color:var(--schoolix-wordmark-accent,var(--brand-decor))]">ix</span></span>
       )}
     </span>
   );

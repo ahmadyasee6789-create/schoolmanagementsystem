@@ -4,6 +4,7 @@ from datetime import date
 from types import SimpleNamespace
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
+from unittest.mock import patch
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event, text
@@ -11,16 +12,17 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 import app.models
 from app.db.base import Base
-from app.models.users import Organization, OrganizationMember, User
+from app.models.users import Organization, OrganizationMember, Role, User
 from app.models.employee import Employee
 from app.models.staff_salary import StaffSalary
 from app.models.salary_payments import SalaryPayment, PayrollAudit
 from app.models.academic_session import AcademicSession
-from app.routers import employees, payroll
+from app.routers import auth, employees, payroll
 from app.routers.auth import get_current_user
 from app.db.session import get_db
 from app.dependencies import get_active_session
 from app.schemas.payroll import SalaryGenerate, SalaryPay
+from app.utils.hash import hash_password
 
 
 class PayrollTests(unittest.TestCase):
@@ -33,18 +35,23 @@ class PayrollTests(unittest.TestCase):
             event.listen(self.engine, "connect", lambda c, _: c.execute("PRAGMA foreign_keys=ON"))
         Base.metadata.create_all(self.engine)
         self.db = Session(self.engine)
+        self.db.add_all(Role(name=name) for name in ("admin", "manager", "accountant", "teacher"))
         self.addCleanup(self.engine.dispose); self.addCleanup(self.db.close)
         self.db.add_all([Organization(id=1, name="School"), Organization(id=2, name="Other"),
-            User(id=1, full_name="Admin", email="admin@fixture.local"), User(id=2, full_name="Teacher", email="teacher@fixture.local")])
+            User(id=1, full_name="Admin", email="admin@example.com"), User(id=2, full_name="Teacher", email="teacher@example.com"),
+            User(id=3, full_name="Other Teacher", email="other@example.com")])
         self.db.flush()
         self.db.add_all([OrganizationMember(id=11, user_id=2, organization_id=1, role="teacher"),
-            OrganizationMember(id=22, user_id=1, organization_id=2, role="teacher"),
+            OrganizationMember(id=22, user_id=3, organization_id=2, role="teacher"),
+            OrganizationMember(id=23, user_id=1, organization_id=1, role="admin"),
             AcademicSession(id=1, organization_id=1, name="2026", start_date=date(2026,1,1), end_date=date(2026,12,31), is_active=True),
             Employee(id=1, organization_id=1, full_name="Staff", role="teacher", status="active"),
             Employee(id=2, organization_id=2, full_name="Other staff", role="teacher", status="active")])
         self.db.commit()
         if self.engine.dialect.name == "postgresql":
             self.db.execute(text("SELECT setval(pg_get_serial_sequence('employees', 'id'), (SELECT max(id) FROM employees))"))
+            self.db.execute(text("SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT max(id) FROM users))"))
+            self.db.execute(text("SELECT setval(pg_get_serial_sequence('organization_members', 'id'), (SELECT max(id) FROM organization_members))"))
             self.db.commit()
         self.actor = SimpleNamespace(id=1, org_id=1, org_role="admin")
         self.session = self.db.get(AcademicSession, 1)
@@ -67,26 +74,76 @@ class PayrollTests(unittest.TestCase):
         payload.update(changes)
         return self.client.post(f"/payroll/pay/{payment_id}", json=payload)
 
+    def employee_profile(self, **changes):
+        return dict(full_name="School Staff", role="teacher", phone="03000000000",
+                    government_id="TEST-001", address="Sample address", joining_date="2026-01-01",
+                    email="staff@example.com") | changes
+
+    def test_employee_credentials_and_directory_permissions(self):
+        app = FastAPI()
+        app.include_router(auth.router)
+        app.include_router(employees.router)
+        app.dependency_overrides[get_db] = lambda: self.db
+        admin_password = "School directory admin password"
+        self.db.get(User, 1).hashed_password = hash_password(admin_password)
+        self.db.commit()
+
+        with patch.dict(os.environ, {"SECRET_KEY": "test-key-for-employee-management-1234567890"}), TestClient(app) as client:
+            def login(email, password):
+                result = client.post("/auth/login", json={"email": email, "password": password})
+                self.assertEqual(result.status_code, 200, result.text)
+                data = result.json()
+                return data, {"Authorization": "Bearer " + data["access_token"]}
+
+            _, admin = login("admin@example.com", admin_password)
+            response = client.post("/employees", json=self.employee_profile(role="accountant"), headers=admin)
+            self.assertEqual(response.status_code, 201, response.text)
+            created = response.json()
+            employee_id = created["employee"]["id"]
+            temporary = created["temporary_password"]
+            credentials, initial = login("staff@example.com", temporary)
+            self.assertTrue(credentials["user"]["must_change_password"])
+            self.assertEqual(client.get("/employees/access", headers=initial).status_code, 403)
+            permanent = "New password for office account"
+            change = client.post("/auth/change-password", headers=initial, json={
+                "current_password": temporary, "new_password": permanent,
+            })
+            self.assertEqual(change.status_code, 204, change.text)
+            self.assertEqual(client.post("/auth/refresh", json={"refresh_token": credentials["refresh_token"]}).status_code, 401)
+            _, accountant = login("staff@example.com", permanent)
+            self.assertEqual(client.get("/employees/directory", headers=accountant).status_code, 403)
+            directory = client.get("/employees/directory?search=school&role=accountant&status=active", headers=admin)
+            self.assertEqual(directory.json()["total"], 1)
+            reset = client.post(f"/employees/{employee_id}/reset-password", headers=admin, json={
+                "current_password": admin_password,
+            })
+            self.assertEqual(reset.status_code, 200, reset.text)
+            self.assertEqual(client.get("/auth/me", headers=accountant).status_code, 401)
+            self.assertEqual(client.delete(f"/employees/{employee_id}", headers=admin).status_code, 204)
+            self.assertEqual(client.post("/auth/login", json={
+                "email": "staff@example.com", "password": reset.json()["temporary_password"],
+            }).status_code, 401)
+
     def test_employee_lifecycle_preserves_history(self):
-        created = self.client.post("/employees", json=dict(full_name="Support", role="cleaner"))
+        created = self.client.post("/employees", json=self.employee_profile())
         self.assertEqual(created.status_code, 201, created.text)
-        eid = created.json()["id"]
+        eid = created.json()["employee"]["id"]
         self.assertEqual(self.client.get(f"/employees/{eid}").status_code, 200)
         self.assertEqual(self.client.get("/employees/9999").status_code, 404)
         self.structure(); payment = self.generate().json()
         self.assertEqual(self.client.delete("/employees/1").status_code, 204)
         self.assertEqual(self.generate(month=2).status_code, 409)
         self.assertEqual(len(self.client.get("/payroll/staff/1").json()), 1)
-        self.assertEqual(self.client.put("/employees/1", json={"status":"active"}).status_code, 200)
+        self.assertEqual(self.client.put("/employees/1", json=self.employee_profile(email="returning@example.com")).status_code, 200)
         self.assertEqual(self.generate(month=2).status_code, 200)
         self.assertIsNotNone(self.db.get(SalaryPayment, payment["id"]))
 
     def test_member_link_scope_and_unique(self):
-        self.assertEqual(self.client.put("/employees/1", json={"organization_member_id":11}).status_code, 200)
+        self.assertEqual(self.client.put("/employees/1", json=self.employee_profile(email="other@example.com")).status_code, 409)
+        self.assertEqual(self.client.put("/employees/1", json=self.employee_profile(email="teacher@example.com")).status_code, 200)
         self.assertEqual(self.db.get(OrganizationMember,11).role, "teacher")
-        duplicate = self.client.post("/employees", json=dict(full_name="Duplicate", role="teacher", organization_member_id=11))
+        duplicate = self.client.post("/employees", json=self.employee_profile(email="teacher@example.com"))
         self.assertEqual(duplicate.status_code, 409)
-        self.assertEqual(self.client.put("/employees/1", json={"organization_member_id":22}).status_code, 404)
         from app.models.classroom import Classroom, Grade
         grade = Grade(organization_id=1, name="Grade 5")
         self.db.add(grade)
@@ -115,7 +172,7 @@ class PayrollTests(unittest.TestCase):
 
     def test_cross_tenant_all_writes_and_reads(self):
         self.assertEqual(self.client.get("/employees/2").status_code,404)
-        self.assertEqual(self.client.put("/employees/2",json={"status":"inactive"}).status_code,404)
+        self.assertEqual(self.client.put("/employees/2", json=self.employee_profile(status="inactive")).status_code, 404)
         self.assertEqual(self.client.delete("/employees/2").status_code,404)
         self.assertEqual(self.structure(employee_id=2).status_code,404)
         self.assertEqual(self.generate(employee_id=2).status_code,404)

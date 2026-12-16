@@ -1,36 +1,92 @@
-from pydantic import BaseModel, ConfigDict, Field, field_validator
-from typing import Optional, Literal
-from datetime import date
+import base64
+import binascii
+from datetime import date, datetime
+from typing import Literal
 
-class EmployeeCreate(BaseModel):
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+from app.services.employee_passwords import Password
+
+EmployeeRole = Literal["admin", "manager", "accountant", "teacher"]
+EmployeeStatus = Literal["active", "inactive"]
+
+
+class EmployeeProfile(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     full_name: str = Field(min_length=1, max_length=200)
-    email: Optional[str] = Field(default=None, max_length=254)
-    phone: Optional[str] = Field(default=None, max_length=40)
-    role: str = Field(min_length=1, max_length=80)
-    joining_date: Optional[date] = None
-    status: Literal["active", "inactive"] = "active"
-    organization_member_id: Optional[int] = Field(default=None, gt=0)
+    email: EmailStr
+    phone: str = Field(min_length=3, max_length=40, pattern=r"^[0-9+(). -]+$")
+    government_id: str = Field(min_length=3, max_length=40, pattern=r"^[a-zA-Z0-9 -]+$")
+    address: str = Field(min_length=1, max_length=500)
+    role: EmployeeRole
+    joining_date: date
+    status: EmployeeStatus = "active"
+    profile_photo: str | None = Field(default=None, max_length=350_000)
 
-class EmployeeUpdate(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
-    full_name: Optional[str] = Field(default=None, min_length=1, max_length=200)
-    email: Optional[str] = Field(default=None, max_length=254)
-    phone: Optional[str] = Field(default=None, max_length=40)
-    role: Optional[str] = Field(default=None, min_length=1, max_length=80)
-    joining_date: Optional[date] = None
-    status: Optional[Literal["active", "inactive"]] = None
-    organization_member_id: Optional[int] = Field(default=None, gt=0)
-
-    @field_validator("full_name", "role", "status")
+    @field_validator("email")
     @classmethod
-    def nonnull(cls, value):
+    def normalize_email(cls, value):
+        return value.lower()
+
+    @field_validator("profile_photo")
+    @classmethod
+    def validate_photo(cls, value):
         if value is None:
-            raise ValueError("This field cannot be null")
+            return value
+        header, _, encoded = value.partition(",")
+        signatures = {
+            "data:image/jpeg;base64": b"\xff\xd8\xff",
+            "data:image/png;base64": b"\x89PNG\r\n\x1a\n",
+        }
+        try:
+            decoded = base64.b64decode(encoded, validate=True)
+        except (ValueError, binascii.Error):
+            raise ValueError("Invalid profile photo encoding") from None
+        if header not in signatures or not decoded.startswith(signatures[header]) or len(decoded) > 256_000:
+            raise ValueError("Choose a JPEG or PNG image under 250 KB")
         return value
 
-class EmployeeResponse(EmployeeCreate):
+
+class EmployeeCreate(EmployeeProfile):
+    temporary_password: Password | None = None
+
+
+class EmployeeUpdate(EmployeeProfile):
+    temporary_password: Password | None = None
+
+
+class EmployeeResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
-    status: Optional[str] = None
+    full_name: str
+    email: str | None
+    phone: str | None
+    role: str
+    joining_date: date | None
+    status: str | None
+    organization_member_id: int | None
     source: str = "employee"
+
+
+class EmployeeDetail(EmployeeResponse):
+    government_id: str | None
+    address: str | None
+    profile_photo: str | None
+    created_at: datetime
+    updated_at: datetime
+    last_login: datetime | None
+    has_login: bool
+
+
+class EmployeePage(BaseModel):
+    items: list[EmployeeResponse]
+    total: int
+
+
+class EmployeeSaved(BaseModel):
+    employee: EmployeeDetail
+    temporary_password: str | None = None
+
+
+class EmployeeReset(BaseModel):
+    current_password: str = Field(min_length=1, max_length=1024, repr=False)

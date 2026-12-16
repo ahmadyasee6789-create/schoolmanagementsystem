@@ -1,0 +1,4 @@
+import { FileBlob, SpreadsheetFile } from 'file:///C:/Program%20Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1215-218-0_26.1215.218.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/@oai/artifact-tool/dist/artifact_tool.mjs';
+const path='D:/Projects/School Managment System/Job_Search_Pakistan_Dec_2026.xlsx'; const wb=await SpreadsheetFile.importXlsx(await FileBlob.load(path));
+wb.worksheets.getItem('Roles').getRange('I16').values=[['Draft prepared; Islamabad entered; CV upload unavailable in current browser, not submitted']];
+const out=await SpreadsheetFile.exportXlsx(wb); await out.save(path); const c=await SpreadsheetFile.importXlsx(await FileBlob.load(path)); console.log(JSON.stringify({devsinc:c.worksheets.getItem('Roles').getRange('I16').values,submitted:c.worksheets.getItem('Daily Tracker').getRange('C9:C10').values}));

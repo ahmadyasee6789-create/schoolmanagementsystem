@@ -14,7 +14,7 @@ const dashboard = {
     net: { yearTotal: 0 }, monthlyComparison: [] },
 };
 
-async function fixturePage(t, { refreshSoon = false, oldCache = false } = {}) {
+async function fixturePage(t, { refreshSoon = false, oldCache = false, subscriptionStatus = "active" } = {}) {
   const browser = await chromium.launch({ executablePath: process.env.EXAM_TEST_CHROMIUM });
   t.after(() => browser.close());
   const context = await browser.newContext();
@@ -38,7 +38,7 @@ async function fixturePage(t, { refreshSoon = false, oldCache = false } = {}) {
     counts[pathname] = (counts[pathname] || 0) + 1;
     if (pathname === "/auth/refresh") return route.fulfill({ json: { access_token: "refreshed-fixture", refresh_token: "rotated-fixture", expires_in: 3600 }, headers: cors });
     assert.equal(request.method(), "GET");
-    if (pathname === "/auth/me") return route.fulfill({ json: actor, headers: cors });
+    if (pathname === "/auth/me") return route.fulfill({ json: { ...actor, subscription: { status: subscriptionStatus, plan: "standard", trial_end_at: null, school_name: "Fixture School", email: actor.email, phone: null } }, headers: cors });
     if (pathname === "/dashboard/stats") {
       await new Promise((resolve) => setTimeout(resolve, 500));
       return route.fulfill({ json: dashboard, headers: cors });
@@ -66,6 +66,15 @@ test("Dashboard fetches once and ignores an unscoped legacy financial cache", as
   assert.equal(await page.getByText("987654", { exact: true }).count(), 0);
   console.log("Dashboard requests", JSON.stringify(counts));
   assert.equal(counts["/dashboard/stats"], 1);
+  assert.equal(counts["/auth/me"], 1);
+});
+
+test("Expired workspace is blocked using the restored account response", async (t) => {
+  const { page, counts } = await fixturePage(t, { subscriptionStatus: "expired" });
+  await page.goto(frontend + "/dashboard");
+  await page.getByRole("heading", { name: "Your Subscription Has Expired" }).waitFor();
+  assert.equal(counts["/auth/me"], 1);
+  assert.equal(counts["/dashboard/stats"] || 0, 0);
 });
 
 test("Examinations loads each setup source once", async (t) => {

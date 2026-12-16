@@ -24,8 +24,8 @@ def create_classroom(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    if current_user.org_role != "admin":
-        raise HTTPException(403, "Only school administrators can create classrooms")
+    if current_user.org_role not in {"admin", "manager"}:
+        raise HTTPException(403, "Classroom management permission required")
     if not payload.section.strip():
         raise HTTPException(422, "Section name is required")
     # 1️⃣ Check grade exists

@@ -34,10 +34,10 @@ export default function SidebarHeader({ collapsed, onToggle }: SidebarHeaderProp
         aria-label={toggleLabel}
         aria-expanded={!collapsed}
         title={toggleLabel}
-        className={`flex shrink-0 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+        className={`flex shrink-0 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-focus ${
           collapsed
             ? "size-11"
-            : "absolute right-4 size-8 border border-slate-200 text-slate-500 transition-colors hover:border-[#8B6DF2] hover:text-[#8B6DF2] dark:border-white/10 dark:text-slate-400"
+            : "absolute right-4 size-8 border border-slate-200 text-slate-500 transition-colors hover:border-brand-decor hover:text-brand-decor dark:border-white/10 dark:text-slate-400"
         }`}
       >
         {collapsed ? <SchoolixLogo variant="icon" size={LOGO_SIZE} /> : <ChevronLeft size={16} aria-hidden="true" />}

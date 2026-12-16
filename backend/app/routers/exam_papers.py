@@ -16,6 +16,7 @@ from app.dependencies import get_active_session
 from app.services.exam_editing import lock_exam_record, require_editable
 from app.services.bulk_exam_papers import create_bulk_exam_papers
 from app.services.exam_paper_management import delete_paper_with_results, deletion_preview
+from app.services.staff_permissions import require_teacher_class, teacher_class_scope
 
 router = APIRouter(prefix="/exam-papers", tags=["Exam Papers"])
 
@@ -38,7 +39,7 @@ def get_exam_papers(
     current_user: OrganizationMember = Depends(get_current_user),
     active_session=Depends(get_active_session)
 ):
-    papers = (
+    query = (
         db.query(ExamPaper)
         .join(Exam)
         .join(Classroom)
@@ -51,8 +52,10 @@ def get_exam_papers(
         )
         .filter(Exam.organization_id == current_user.org_id,
                 Term.academic_year_id==active_session.id)
-        .all()
     )
+    if current_user.org_role == "teacher":
+        query = query.filter(Classroom.organization_id == current_user.org_id, teacher_class_scope(current_user))
+    papers = query.all()
 
     result = []
     for p in papers:
@@ -87,6 +90,7 @@ def get_exam_paper(
     ).first()
     if not paper:
         raise HTTPException(status_code=404, detail="Exam paper not found")
+    require_teacher_class(db, current_user, paper.classroom_id)
     return paper
 
 # -------------------------

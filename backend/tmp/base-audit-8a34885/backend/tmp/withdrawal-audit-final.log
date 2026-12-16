@@ -1,0 +1,743 @@
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\pydantic\_internal\_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\pydantic\_internal\_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+test_access_token_cannot_be_exchanged_as_refresh_token (test_auth_security.AuthRouteSecurityTests.test_access_token_cannot_be_exchanged_as_refresh_token) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_authorization_uses_live_database_role (test_auth_security.AuthRouteSecurityTests.test_authorization_uses_live_database_role) ... ok
+test_deleted_or_unknown_users_cannot_access_or_refresh (test_auth_security.AuthRouteSecurityTests.test_deleted_or_unknown_users_cannot_access_or_refresh) ... ok
+test_inactive_users_cannot_login_access_me_or_refresh (test_auth_security.AuthRouteSecurityTests.test_inactive_users_cannot_login_access_me_or_refresh) ... ok
+test_login_tokens_work_for_existing_response_contract (test_auth_security.AuthRouteSecurityTests.test_login_tokens_work_for_existing_response_contract) ... ok
+test_refresh_returns_usable_typed_access_and_refresh_tokens (test_auth_security.AuthRouteSecurityTests.test_refresh_returns_usable_typed_access_and_refresh_tokens) ... ok
+test_refresh_token_cannot_access_protected_user_endpoints (test_auth_security.AuthRouteSecurityTests.test_refresh_token_cannot_access_protected_user_endpoints) ... ok
+test_typeless_legacy_tokens_are_rejected (test_auth_security.AuthRouteSecurityTests.test_typeless_legacy_tokens_are_rejected) ... ok
+test_application_startup_validates_configuration (test_auth_security.TokenConfigurationTests.test_application_startup_validates_configuration) ... D:\Projects\School Managment System\backend\app\schemas\academic_session.py:15: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+  class AcademicSessionOut(AcademicSessionBase):
+D:\Projects\School Managment System\backend\app\schemas\terms.py:17: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+  class TermOut(TermBase):
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\pydantic\_internal\_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+D:\Projects\School Managment System\backend\app\schemas\employee.py:19: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+  class EmployeeResponse(BaseModel):
+ok
+test_both_token_creators_use_the_mandatory_key_and_force_type (test_auth_security.TokenConfigurationTests.test_both_token_creators_use_the_mandatory_key_and_force_type) ... ok
+test_different_key_and_algorithm_are_rejected (test_auth_security.TokenConfigurationTests.test_different_key_and_algorithm_are_rejected) ... ok
+test_expiration_type_and_positive_integer_user_are_required (test_auth_security.TokenConfigurationTests.test_expiration_type_and_positive_integer_user_are_required) ... ok
+test_invitation_compatible_helper_adds_access_type (test_auth_security.TokenConfigurationTests.test_invitation_compatible_helper_adds_access_type) ... ok
+test_missing_key_fails_closed_for_signing_and_verification (test_auth_security.TokenConfigurationTests.test_missing_key_fails_closed_for_signing_and_verification) ... ok
+test_weak_and_placeholder_keys_are_rejected_without_disclosing_them (test_auth_security.TokenConfigurationTests.test_weak_and_placeholder_keys_are_rejected_without_disclosing_them) ... ok
+test_assignments_exclude_wrong_session_and_foreign_subjects (test_bulk_exam_papers.BulkExamPaperTests.test_assignments_exclude_wrong_session_and_foreign_subjects) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_assignments_follow_authenticated_school_not_first_membership (test_bulk_exam_papers.BulkExamPaperTests.test_assignments_follow_authenticated_school_not_first_membership) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_concurrent_submissions_skip_the_winning_batch (test_bulk_exam_papers.BulkExamPaperTests.test_concurrent_submissions_skip_the_winning_batch) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_duplicate_subjects_empty_and_excessive_batches_are_rejected (test_bulk_exam_papers.BulkExamPaperTests.test_duplicate_subjects_empty_and_excessive_batches_are_rejected) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_existing_database_constraint_rejects_duplicate_papers (test_bulk_exam_papers.BulkExamPaperTests.test_existing_database_constraint_rejects_duplicate_papers) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_existing_papers_are_skipped_without_modification (test_bulk_exam_papers.BulkExamPaperTests.test_existing_papers_are_skipped_without_modification) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_failed_commit_rolls_back_every_paper (test_bulk_exam_papers.BulkExamPaperTests.test_failed_commit_rolls_back_every_paper) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_failure_after_insert_rolls_back_every_paper (test_bulk_exam_papers.BulkExamPaperTests.test_failure_after_insert_rolls_back_every_paper) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_foreign_or_wrong_session_assignments_do_not_authorize_a_subject (test_bulk_exam_papers.BulkExamPaperTests.test_foreign_or_wrong_session_assignments_do_not_authorize_a_subject) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_invalid_marks_in_any_row_reject_the_entire_batch (test_bulk_exam_papers.BulkExamPaperTests.test_invalid_marks_in_any_row_reject_the_entire_batch) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_legacy_incomplete_paper_cannot_cause_a_response_failure_after_commit (test_bulk_exam_papers.BulkExamPaperTests.test_legacy_incomplete_paper_cannot_cause_a_response_failure_after_commit) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_locked_and_published_exams_cannot_receive_papers (test_bulk_exam_papers.BulkExamPaperTests.test_locked_and_published_exams_cannot_receive_papers) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_only_administrators_can_create_multiple_papers (test_bulk_exam_papers.BulkExamPaperTests.test_only_administrators_can_create_multiple_papers) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_repeated_submission_creates_no_duplicates (test_bulk_exam_papers.BulkExamPaperTests.test_repeated_submission_creates_no_duplicates) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_school_and_session_ownership (test_bulk_exam_papers.BulkExamPaperTests.test_school_and_session_ownership) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_seven_papers_are_created_in_one_request (test_bulk_exam_papers.BulkExamPaperTests.test_seven_papers_are_created_in_one_request) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_single_paper_also_rejects_invalid_combined_marks (test_bulk_exam_papers.BulkExamPaperTests.test_single_paper_also_rejects_invalid_combined_marks) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_single_paper_creation_and_editing_still_work (test_bulk_exam_papers.BulkExamPaperTests.test_single_paper_creation_and_editing_still_work) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_unassigned_or_foreign_subject_rolls_back_the_entire_batch (test_bulk_exam_papers.BulkExamPaperTests.test_unassigned_or_foreign_subject_rolls_back_the_entire_batch) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_unauthenticated_request_is_rejected (test_bulk_exam_papers.BulkExamPaperTests.test_unauthenticated_request_is_rejected) ... skipped 'Requires a disposable loopback PostgreSQL test database'
+test_assign_seven_to_grade_five_a_and_repeating_skips_all (test_bulk_subject_operations.BulkSubjectOperationsTests.test_assign_seven_to_grade_five_a_and_repeating_skips_all) ... skipped 'Requires guarded disposable PostgreSQL'
+test_classroom_list_can_be_scoped_to_the_selected_session (test_bulk_subject_operations.BulkSubjectOperationsTests.test_classroom_list_can_be_scoped_to_the_selected_session) ... skipped 'Requires guarded disposable PostgreSQL'
+test_commit_failures_roll_back_both_bulk_operations (test_bulk_subject_operations.BulkSubjectOperationsTests.test_commit_failures_roll_back_both_bulk_operations) ... skipped 'Requires guarded disposable PostgreSQL'
+test_concurrent_assignments_create_one_set (test_bulk_subject_operations.BulkSubjectOperationsTests.test_concurrent_assignments_create_one_set) ... skipped 'Requires guarded disposable PostgreSQL'
+test_concurrent_single_and_bulk_subject_creation_share_the_same_lock (test_bulk_subject_operations.BulkSubjectOperationsTests.test_concurrent_single_and_bulk_subject_creation_share_the_same_lock) ... skipped 'Requires guarded disposable PostgreSQL'
+test_concurrent_subject_requests_create_one_set (test_bulk_subject_operations.BulkSubjectOperationsTests.test_concurrent_subject_requests_create_one_set) ... skipped 'Requires guarded disposable PostgreSQL'
+test_database_unique_constraint_remains_the_assignment_backstop (test_bulk_subject_operations.BulkSubjectOperationsTests.test_database_unique_constraint_remains_the_assignment_backstop) ... skipped 'Requires guarded disposable PostgreSQL'
+test_duplicate_ids_and_existing_teachers_are_preserved (test_bulk_subject_operations.BulkSubjectOperationsTests.test_duplicate_ids_and_existing_teachers_are_preserved) ... skipped 'Requires guarded disposable PostgreSQL'
+test_existing_papers_and_results_remain_unchanged (test_bulk_subject_operations.BulkSubjectOperationsTests.test_existing_papers_and_results_remain_unchanged) ... skipped 'Requires guarded disposable PostgreSQL'
+test_existing_subject_keeps_its_original_name_and_id (test_bulk_subject_operations.BulkSubjectOperationsTests.test_existing_subject_keeps_its_original_name_and_id) ... skipped 'Requires guarded disposable PostgreSQL'
+test_foreign_or_wrong_session_subjects_and_classes_reject_all_assignments (test_bulk_subject_operations.BulkSubjectOperationsTests.test_foreign_or_wrong_session_subjects_and_classes_reject_all_assignments) ... skipped 'Requires guarded disposable PostgreSQL'
+test_invalid_assignment_payload_makes_no_changes (test_bulk_subject_operations.BulkSubjectOperationsTests.test_invalid_assignment_payload_makes_no_changes) ... skipped 'Requires guarded disposable PostgreSQL'
+test_invalid_name_or_extra_ownership_input_rejects_entire_request (test_bulk_subject_operations.BulkSubjectOperationsTests.test_invalid_name_or_extra_ownership_input_rejects_entire_request) ... skipped 'Requires guarded disposable PostgreSQL'
+test_legacy_whitespace_names_are_not_rewritten_or_hidden (test_bulk_subject_operations.BulkSubjectOperationsTests.test_legacy_whitespace_names_are_not_rewritten_or_hidden) ... skipped 'Requires guarded disposable PostgreSQL'
+test_only_admin_can_use_bulk_operations_and_login_is_required (test_bulk_subject_operations.BulkSubjectOperationsTests.test_only_admin_can_use_bulk_operations_and_login_is_required) ... skipped 'Requires guarded disposable PostgreSQL'
+test_seven_subjects_in_one_request_and_repeated_request_is_safe (test_bulk_subject_operations.BulkSubjectOperationsTests.test_seven_subjects_in_one_request_and_repeated_request_is_safe) ... skipped 'Requires guarded disposable PostgreSQL'
+test_single_rename_cannot_create_a_case_insensitive_duplicate (test_bulk_subject_operations.BulkSubjectOperationsTests.test_single_rename_cannot_create_a_case_insensitive_duplicate) ... skipped 'Requires guarded disposable PostgreSQL'
+test_single_subject_crud_and_assignment_remain_compatible (test_bulk_subject_operations.BulkSubjectOperationsTests.test_single_subject_crud_and_assignment_remain_compatible) ... skipped 'Requires guarded disposable PostgreSQL'
+test_subject_names_remain_scoped_to_school_and_active_session (test_bulk_subject_operations.BulkSubjectOperationsTests.test_subject_names_remain_scoped_to_school_and_active_session) ... skipped 'Requires guarded disposable PostgreSQL'
+test_whitespace_and_case_insensitive_duplicates_inside_request (test_bulk_subject_operations.BulkSubjectOperationsTests.test_whitespace_and_case_insensitive_duplicates_inside_request) ... skipped 'Requires guarded disposable PostgreSQL'
+test_dashboard_teacher_only_sees_assigned_classes (test_dashboard_attendance.DashboardAttendanceTests.test_dashboard_teacher_only_sees_assigned_classes) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\app\routers\dashboard.py:66: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  current_year = datetime.utcnow().year
+ok
+test_exact_counts_missing_records_are_not_absence (test_dashboard_attendance.DashboardAttendanceTests.test_exact_counts_missing_records_are_not_absence) ... ok
+test_existing_dashboard_response_reuses_summary_and_membership_guard (test_dashboard_attendance.DashboardAttendanceTests.test_existing_dashboard_response_reuses_summary_and_membership_guard) ... ok
+test_no_marks_means_all_eligible_students_are_not_marked (test_dashboard_attendance.DashboardAttendanceTests.test_no_marks_means_all_eligible_students_are_not_marked) ... ok
+test_non_school_days_preserve_recorded_counts (test_dashboard_attendance.DashboardAttendanceTests.test_non_school_days_preserve_recorded_counts) ... ok
+test_other_organization_and_session_are_isolated (test_dashboard_attendance.DashboardAttendanceTests.test_other_organization_and_session_are_isolated) ... ok
+test_school_timezone_crosses_utc_midnight_and_falls_back_safely (test_dashboard_attendance.DashboardAttendanceTests.test_school_timezone_crosses_utc_midnight_and_falls_back_safely) ... ok
+test_single_read_only_query_and_no_attendance_mutation (test_dashboard_attendance.DashboardAttendanceTests.test_single_read_only_query_and_no_attendance_mutation) ... ok
+test_status_whitespace_and_case_do_not_invent_absence (test_dashboard_attendance.DashboardAttendanceTests.test_status_whitespace_and_case_do_not_invent_absence) ... ok
+test_teacher_class_scope_cannot_include_other_classes (test_dashboard_attendance.DashboardAttendanceTests.test_teacher_class_scope_cannot_include_other_classes) ... ok
+test_both_layouts_use_seven_queries_and_preserve_marks_grades_and_ranks (test_dmc_download.DmcDownloadTests.test_both_layouts_use_seven_queries_and_preserve_marks_grades_and_ranks) ... ok
+test_http_downloads_render_both_layouts_with_up_to_twelve_subjects (test_dmc_download.DmcDownloadTests.test_http_downloads_render_both_layouts_with_up_to_twelve_subjects) ... ok
+test_missing_marks_report_the_subject_before_rendering (test_dmc_download.DmcDownloadTests.test_missing_marks_report_the_subject_before_rendering) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_other_session_is_rejected (test_dmc_download.DmcDownloadTests.test_other_session_is_rejected) ... ok
+test_withdrawn_student_saved_dmc_remains_available (test_dmc_download.DmcDownloadTests.test_withdrawn_student_saved_dmc_remains_available) ... ok
+test_concurrent_confirmations_cannot_overwrite_a_newer_discount (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_concurrent_confirmations_cannot_overwrite_a_newer_discount) ... skipped 'Requires disposable PostgreSQL'
+test_enrollment_classroom_must_match_school_and_session (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_enrollment_classroom_must_match_school_and_session) ... ok
+test_exact_enrollment_session_and_organization_are_checked (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_exact_enrollment_session_and_organization_are_checked) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_existing_paid_partial_future_fees_payments_allocations_and_credit_are_unchanged (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_existing_paid_partial_future_fees_payments_allocations_and_credit_are_unchanged) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_explicit_confirmation_and_allowlisted_fields_are_required (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_explicit_confirmation_and_allowlisted_fields_are_required) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_failed_commit_rolls_back_profile_and_discount (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_failed_commit_rolls_back_profile_and_discount) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_new_future_tuition_uses_the_updated_precise_discount (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_new_future_tuition_uses_the_updated_precise_discount) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_only_administrators_can_submit_discount_changes_even_to_zero (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_only_administrators_can_submit_discount_changes_even_to_zero) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_percentage_bounds_and_decimal_precision (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_percentage_bounds_and_decimal_precision) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_personal_edit_without_discount_keeps_actual_enrollment (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_personal_edit_without_discount_keeps_actual_enrollment) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_selected_session_does_not_fall_back_to_active_enrollment (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_selected_session_does_not_fall_back_to_active_enrollment) ... ok
+test_stale_confirmation_rejects_the_entire_save (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_stale_confirmation_rejects_the_entire_save) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_ten_to_five (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_ten_to_five) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_ten_to_zero (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_ten_to_zero) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_zero_to_ten_with_profile_changes (test_enrollment_discount_edit.EnrollmentDiscountEditTests.test_zero_to_ten_with_profile_changes) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_42_marks_have_a_bounded_query_budget_for_insert_and_update (test_exam_bulk_performance.BulkMarksPerformanceTests.test_42_marks_have_a_bounded_query_budget_for_insert_and_update) ... skipped 'Requires disposable loopback PostgreSQL'
+test_another_classroom_enrollment_is_not_accepted (test_exam_bulk_performance.BulkMarksPerformanceTests.test_another_classroom_enrollment_is_not_accepted) ... skipped 'Requires disposable loopback PostgreSQL'
+test_commit_failure_rolls_back_every_mark (test_exam_bulk_performance.BulkMarksPerformanceTests.test_commit_failure_rolls_back_every_mark) ... skipped 'Requires disposable loopback PostgreSQL'
+test_concurrent_submissions_do_not_duplicate_results (test_exam_bulk_performance.BulkMarksPerformanceTests.test_concurrent_submissions_do_not_duplicate_results) ... skipped 'Requires disposable loopback PostgreSQL'
+test_duplicate_cells_reuse_one_result_and_keep_the_last_valid_value (test_exam_bulk_performance.BulkMarksPerformanceTests.test_duplicate_cells_reuse_one_result_and_keep_the_last_valid_value) ... skipped 'Requires disposable loopback PostgreSQL'
+test_existing_and_null_results_are_reused_and_zero_marks_get_school_grade (test_exam_bulk_performance.BulkMarksPerformanceTests.test_existing_and_null_results_are_reused_and_zero_marks_get_school_grade) ... skipped 'Requires disposable loopback PostgreSQL'
+test_foreign_school_or_session_and_inactive_enrollment_are_rejected (test_exam_bulk_performance.BulkMarksPerformanceTests.test_foreign_school_or_session_and_inactive_enrollment_are_rejected) ... skipped 'Requires disposable loopback PostgreSQL'
+test_invalid_cells_fail_individually_and_valid_marks_are_saved (test_exam_bulk_performance.BulkMarksPerformanceTests.test_invalid_cells_fail_individually_and_valid_marks_are_saved) ... skipped 'Requires disposable loopback PostgreSQL'
+test_locked_or_published_exams_never_save_marks (test_exam_bulk_performance.BulkMarksPerformanceTests.test_locked_or_published_exams_never_save_marks) ... skipped 'Requires disposable loopback PostgreSQL'
+test_only_admins_can_change_criteria_and_values_are_validated (test_exam_evaluation_criteria.ResultCriteriaApiTests.test_only_admins_can_change_criteria_and_values_are_validated) ... ok
+test_read_creates_one_tenant_default_and_update_is_scoped (test_exam_evaluation_criteria.ResultCriteriaApiTests.test_read_creates_one_tenant_default_and_update_is_scoped) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_subject_compulsory_flag_and_code_are_saved_with_tenant_scope (test_exam_evaluation_criteria.ResultCriteriaApiTests.test_subject_compulsory_flag_and_code_are_saved_with_tenant_scope) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_failed_compulsory_subject_fails_despite_high_overall (test_exam_evaluation_criteria.ResultCriteriaCalculationTests.test_failed_compulsory_subject_fails_despite_high_overall) ... ok
+test_result_is_incomplete_when_marks_are_missing (test_exam_evaluation_criteria.ResultCriteriaCalculationTests.test_result_is_incomplete_when_marks_are_missing) ... ok
+test_school_can_allow_failed_subjects_and_disable_compulsory_rule (test_exam_evaluation_criteria.ResultCriteriaCalculationTests.test_school_can_allow_failed_subjects_and_disable_compulsory_rule) ... ok
+test_classes_load_teacher_names_in_one_query (test_exam_list_queries.ExamListQueryTests.test_classes_load_teacher_names_in_one_query) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_classes_refuses_auth_without_an_organization (test_exam_list_queries.ExamListQueryTests.test_classes_refuses_auth_without_an_organization) ... ok
+test_papers_load_exam_class_grade_and_subject_in_one_query (test_exam_list_queries.ExamListQueryTests.test_papers_load_exam_class_grade_and_subject_in_one_query) ... ok
+test_admin_deletes_paper_and_its_marks_only (test_exam_paper_deletion.ExamPaperDeletionTests.test_admin_deletes_paper_and_its_marks_only) ... ok
+test_authentication_is_required (test_exam_paper_deletion.ExamPaperDeletionTests.test_authentication_is_required) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_database_failure_rolls_back_paper_and_marks (test_exam_paper_deletion.ExamPaperDeletionTests.test_database_failure_rolls_back_paper_and_marks) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_foreign_and_historical_papers_are_not_visible_to_current_session_deletion (test_exam_paper_deletion.ExamPaperDeletionTests.test_foreign_and_historical_papers_are_not_visible_to_current_session_deletion) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_locked_and_published_exams_are_rejected_without_removing_marks (test_exam_paper_deletion.ExamPaperDeletionTests.test_locked_and_published_exams_are_rejected_without_removing_marks) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_non_admins_and_users_without_school_membership_cannot_delete_or_preview (test_exam_paper_deletion.ExamPaperDeletionTests.test_non_admins_and_users_without_school_membership_cannot_delete_or_preview) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_all_result_and_paper_writers_reject_both_protected_states (test_exam_reopen.ExamReopenTests.test_all_result_and_paper_writers_reject_both_protected_states) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_commit_failure_rolls_back_snapshot_and_both_flags (test_exam_reopen.ExamReopenTests.test_commit_failure_rolls_back_snapshot_and_both_flags) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_concurrent_reopen_creates_one_snapshot (test_exam_reopen.ExamReopenTests.test_concurrent_reopen_creates_one_snapshot) ... skipped 'Requires disposable PostgreSQL'
+test_correction_relock_republish_preserves_first_snapshot_and_scale_guard (test_exam_reopen.ExamReopenTests.test_correction_relock_republish_preserves_first_snapshot_and_scale_guard) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_database_prevents_update_delete_and_truncate_of_snapshots (test_exam_reopen.ExamReopenTests.test_database_prevents_update_delete_and_truncate_of_snapshots) ... skipped 'Requires disposable PostgreSQL'
+test_legacy_exam_without_grade_coverage_can_be_corrected_and_finalized_again (test_exam_reopen.ExamReopenTests.test_legacy_exam_without_grade_coverage_can_be_corrected_and_finalized_again) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_missing_snapshot_migration_fails_closed_without_touching_exam (test_exam_reopen.ExamReopenTests.test_missing_snapshot_migration_fails_closed_without_touching_exam) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_null_marks_are_preserved_and_not_evaluated_as_passed (test_exam_reopen.ExamReopenTests.test_null_marks_are_preserved_and_not_evaluated_as_passed) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_only_school_admins_can_reopen_or_read_snapshots (test_exam_reopen.ExamReopenTests.test_only_school_admins_can_reopen_or_read_snapshots) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_reason_confirmation_cannot_supply_identity_status_or_timestamp (test_exam_reopen.ExamReopenTests.test_reason_confirmation_cannot_supply_identity_status_or_timestamp) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_reopen_saves_every_original_value_and_only_changes_status (test_exam_reopen.ExamReopenTests.test_reopen_saves_every_original_value_and_only_changes_status) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_repeated_request_cannot_replace_original_snapshot (test_exam_reopen.ExamReopenTests.test_repeated_request_cannot_replace_original_snapshot) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_snapshot_and_report_apply_same_school_rules (test_exam_reopen.ExamReopenTests.test_snapshot_and_report_apply_same_school_rules) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_snapshot_and_status_are_only_visible_together_at_commit (test_exam_reopen.ExamReopenTests.test_snapshot_and_status_are_only_visible_together_at_commit) ... skipped 'Requires disposable PostgreSQL'
+test_snapshot_history_is_scoped_to_its_school (test_exam_reopen.ExamReopenTests.test_snapshot_history_is_scoped_to_its_school) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_snapshot_insert_failure_does_not_unlock_the_exam (test_exam_reopen.ExamReopenTests.test_snapshot_insert_failure_does_not_unlock_the_exam) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_snapshot_is_read_only_in_orm_and_exam_cannot_be_deleted (test_exam_reopen.ExamReopenTests.test_snapshot_is_read_only_in_orm_and_exam_cannot_be_deleted) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_snapshot_owner_foreign_key_rejects_other_school (test_exam_reopen.ExamReopenTests.test_snapshot_owner_foreign_key_rejects_other_school) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_waiting_mark_save_cannot_cross_a_publication (test_exam_reopen.ExamReopenTests.test_waiting_mark_save_cannot_cross_a_publication) ... skipped 'Requires disposable PostgreSQL'
+test_bulk_reuses_result_and_reports_only_the_invalid_cell_as_failed (test_exam_result_entry.ExamResultEntryTests.test_bulk_reuses_result_and_reports_only_the_invalid_cell_as_failed) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_exam_results_loads_papers_and_tenant_grades_in_two_queries (test_exam_result_entry.ExamResultEntryTests.test_exam_results_loads_papers_and_tenant_grades_in_two_queries) ... ok
+test_existing_promotion_preview_returns_shared_overall_evaluation (test_exam_result_entry.ExamResultEntryTests.test_existing_promotion_preview_returns_shared_overall_evaluation) ... ok
+test_locked_exam_rejects_bulk_and_single_writes (test_exam_result_entry.ExamResultEntryTests.test_locked_exam_rejects_bulk_and_single_writes) ... ok
+test_student_can_pass_exam_below_promotion_cutoff (test_exam_result_entry.ExamResultEntryTests.test_student_can_pass_exam_below_promotion_cutoff) ... ok
+test_exam_result_sheet_export_route_is_removed (test_exam_result_exports.ExamExportTests.test_exam_result_sheet_export_route_is_removed) ... skipped 'Requires disposable PostgreSQL'
+test_exports_are_read_only_and_allowed_for_locked_or_published_exam (test_exam_result_exports.ExamExportTests.test_exports_are_read_only_and_allowed_for_locked_or_published_exam) ... skipped 'Requires disposable PostgreSQL'
+test_exports_ignore_unsaved_session_state_and_include_all_students (test_exam_result_exports.ExamExportTests.test_exports_ignore_unsaved_session_state_and_include_all_students) ... skipped 'Requires disposable PostgreSQL'
+test_exports_require_authentication (test_exam_result_exports.ExamExportTests.test_exports_require_authentication) ... skipped 'Requires disposable PostgreSQL'
+test_grouped_summary_and_sheet_share_saved_zero_and_incomplete_marks (test_exam_result_exports.ExamExportTests.test_grouped_summary_and_sheet_share_saved_zero_and_incomplete_marks) ... skipped 'Requires disposable PostgreSQL'
+test_only_assigned_class_teacher_can_export_and_cannot_read_schoolwide_reports (test_exam_result_exports.ExamExportTests.test_only_assigned_class_teacher_can_export_and_cannot_read_schoolwide_reports) ... skipped 'Requires disposable PostgreSQL'
+test_report_pdf_contains_totals_and_missing_status (test_exam_result_exports.ExamExportTests.test_report_pdf_contains_totals_and_missing_status) ... skipped 'Requires disposable PostgreSQL'
+test_tenant_session_filters_and_formats_are_enforced (test_exam_result_exports.ExamExportTests.test_tenant_session_filters_and_formats_are_enforced) ... skipped 'Requires disposable PostgreSQL'
+test_wide_reports_include_every_subject_and_preserve_school_logo (test_exam_result_exports.ExamExportTests.test_wide_reports_include_every_subject_and_preserve_school_logo) ... skipped 'Requires disposable PostgreSQL'
+test_another_school_cannot_edit_the_exam (test_exam_update_validation.ExamUpdateValidationTests.test_another_school_cannot_edit_the_exam) ... ok
+test_create_also_accepts_the_form_without_lifecycle_fields (test_exam_update_validation.ExamUpdateValidationTests.test_create_also_accepts_the_form_without_lifecycle_fields) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_edit_accepts_the_form_without_lifecycle_fields (test_exam_update_validation.ExamUpdateValidationTests.test_edit_accepts_the_form_without_lifecycle_fields) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_edit_cannot_publish_or_lock_using_legacy_status_fields (test_exam_update_validation.ExamUpdateValidationTests.test_edit_cannot_publish_or_lock_using_legacy_status_fields) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_partial_edit_preserves_omitted_fields (test_exam_update_validation.ExamUpdateValidationTests.test_partial_edit_preserves_omitted_fields) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_status_fields_cannot_bypass_locked_or_published_protection (test_exam_update_validation.ExamUpdateValidationTests.test_status_fields_cannot_bypass_locked_or_published_protection) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_ambiguous_missing_and_invalid_periods_are_rejected (test_fee_architecture.BillingPeriodTests.test_ambiguous_missing_and_invalid_periods_are_rejected) ... ok
+test_discount_only_reduces_tuition_and_rounds_each_month_half_up (test_fee_architecture.BillingPeriodTests.test_discount_only_reduces_tuition_and_rounds_each_month_half_up) ... ok
+test_enrollment_month_overlap_is_inclusive_without_proration (test_fee_architecture.BillingPeriodTests.test_enrollment_month_overlap_is_inclusive_without_proration) ... ok
+test_session_rollover_uses_session_year_not_current_year (test_fee_architecture.BillingPeriodTests.test_session_rollover_uses_session_year_not_current_year) ... ok
+test_advance_only_student_history_cannot_be_deleted (test_fee_architecture.FeeArchitectureTests.test_advance_only_student_history_cannot_be_deleted) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_allocation_caps_both_payment_credit_and_fee_outstanding (test_fee_architecture.FeeArchitectureTests.test_allocation_caps_both_payment_credit_and_fee_outstanding) ... ok
+test_cross_tenant_and_cross_student_allocation_is_denied (test_fee_architecture.FeeArchitectureTests.test_cross_tenant_and_cross_student_allocation_is_denied) ... ok
+test_dashboard_counts_cash_once_including_unallocated_credit (test_fee_architecture.FeeArchitectureTests.test_dashboard_counts_cash_once_including_unallocated_credit) ... D:\Projects\School Managment System\backend\app\routers\dashboard.py:66: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  current_year = datetime.utcnow().year
+ok
+test_database_rejects_cross_organization_payment_ownership (test_fee_architecture.FeeArchitectureTests.test_database_rejects_cross_organization_payment_ownership) ... ok
+test_database_rejects_duplicate_period_even_if_display_label_differs (test_fee_architecture.FeeArchitectureTests.test_database_rejects_duplicate_period_even_if_display_label_differs) ... ok
+test_database_requires_normalized_period (test_fee_architecture.FeeArchitectureTests.test_database_requires_normalized_period) ... ok
+test_existing_collection_rolls_back_when_allocation_insert_fails (test_fee_architecture.FeeArchitectureTests.test_existing_collection_rolls_back_when_allocation_insert_fails) ... ok
+test_existing_obligation_keeps_snapshots_after_structure_and_discount_changes (test_fee_architecture.FeeArchitectureTests.test_existing_obligation_keeps_snapshots_after_structure_and_discount_changes) ... ok
+test_failure_after_first_allocation_rolls_back_whole_unit_of_work (test_fee_architecture.FeeArchitectureTests.test_failure_after_first_allocation_rolls_back_whole_unit_of_work) ... ok
+test_generation_flushes_once_only_admission_with_autoflush_disabled (test_fee_architecture.FeeArchitectureTests.test_generation_flushes_once_only_admission_with_autoflush_disabled) ... ok
+test_generation_rejects_outside_enrollment_without_leaving_rows (test_fee_architecture.FeeArchitectureTests.test_generation_rejects_outside_enrollment_without_leaving_rows) ... ok
+test_legacy_replay_without_new_snapshot_fields_and_receipt_still_work (test_fee_architecture.FeeArchitectureTests.test_legacy_replay_without_new_snapshot_fields_and_receipt_still_work) ... ok
+test_mismatched_paid_projection_blocks_new_collection (test_fee_architecture.FeeArchitectureTests.test_mismatched_paid_projection_blocks_new_collection) ... ok
+test_one_payment_multiple_allocations_and_later_credit_use (test_fee_architecture.FeeArchitectureTests.test_one_payment_multiple_allocations_and_later_credit_use) ... ok
+test_pure_advance_has_credit_without_a_fake_monthly_charge (test_fee_architecture.FeeArchitectureTests.test_pure_advance_has_credit_without_a_fake_monthly_charge) ... ok
+test_same_named_month_in_different_years_has_distinct_identity (test_fee_architecture.FeeArchitectureTests.test_same_named_month_in_different_years_has_distinct_identity) ... ok
+test_ambiguous_year_reports_fee_ids_instead_of_using_enrollment_to_guess (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_ambiguous_year_reports_fee_ids_instead_of_using_enrollment_to_guess) ... ok
+test_backfill_uses_original_relationship_and_preserves_all_original_values (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_backfill_uses_original_relationship_and_preserves_all_original_values) ... ok
+test_cross_tenant_payment_is_not_reassigned (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_cross_tenant_payment_is_not_reassigned) ... ok
+test_duplicate_monthly_charges_report_both_ids (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_duplicate_monthly_charges_report_both_ids) ... ok
+test_duplicate_receipts_and_request_keys_are_reported (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_duplicate_receipts_and_request_keys_are_reported) ... ok
+test_existing_key_requires_an_original_valid_snapshot (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_existing_key_requires_an_original_valid_snapshot) ... ok
+test_fee_class_session_ownership_is_checked (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_fee_class_session_ownership_is_checked) ... ok
+test_invalid_fee_and_payment_money_is_refused (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_invalid_fee_and_payment_money_is_refused) ... ok
+test_missing_enrollment_is_not_fabricated (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_missing_enrollment_is_not_fabricated) ... ok
+test_missing_payment_is_not_fabricated (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_missing_payment_is_not_fabricated) ... ok
+test_period_outside_enrollment_is_not_reassigned (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_period_outside_enrollment_is_not_reassigned) ... ok
+test_revision_chain_is_single_and_new_revision_follows_integrity_revision (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_revision_chain_is_single_and_new_revision_follows_integrity_revision) ... ok
+test_unsupported_legacy_month_is_not_normalized_silently (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_unsupported_legacy_month_is_not_normalized_silently) ... ok
+test_zero_net_obligation_without_payment_maps_without_a_fake_transaction (test_fee_backfill_preparation.FeeBackfillPreparationTests.test_zero_net_obligation_without_payment_maps_without_a_fake_transaction) ... ok
+test_bad_keys_are_rejected_without_writes (test_fee_integrity.FeeIntegrityTests.test_bad_keys_are_rejected_without_writes) ... ok
+test_collect_roles_and_cross_tenant_reads_are_denied (test_fee_integrity.FeeIntegrityTests.test_collect_roles_and_cross_tenant_reads_are_denied) ... ok
+test_collection_accepts_exact_remaining_balance (test_fee_integrity.FeeIntegrityTests.test_collection_accepts_exact_remaining_balance) ... ok
+test_collection_cannot_overpay (test_fee_integrity.FeeIntegrityTests.test_collection_cannot_overpay) ... ok
+test_collection_does_not_render_pdf (test_fee_integrity.FeeIntegrityTests.test_collection_does_not_render_pdf) ... ok
+test_database_restricts_student_and_fee_history_deletion (test_fee_integrity.FeeIntegrityTests.test_database_restricts_student_and_fee_history_deletion) ... ok
+test_generation_and_ledger_reject_nonfinance_roles (test_fee_integrity.FeeIntegrityTests.test_generation_and_ledger_reject_nonfinance_roles) ... ok
+test_generation_rejects_foreign_session (test_fee_integrity.FeeIntegrityTests.test_generation_rejects_foreign_session) ... ok
+test_generation_rejects_legacy_invalid_discount_atomically (test_fee_integrity.FeeIntegrityTests.test_generation_rejects_legacy_invalid_discount_atomically) ... ok
+test_generation_rounds_once_and_is_idempotent (test_fee_integrity.FeeIntegrityTests.test_generation_rounds_once_and_is_idempotent) ... ok
+test_http_requires_key_and_preserves_numeric_response (test_fee_integrity.FeeIntegrityTests.test_http_requires_key_and_preserves_numeric_response) ... ok
+test_key_conflict_does_not_mutate_balance (test_fee_integrity.FeeIntegrityTests.test_key_conflict_does_not_mutate_balance) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_legacy_bad_breakdown_rejected_even_before_database_migration (test_fee_integrity.FeeIntegrityTests.test_legacy_bad_breakdown_rejected_even_before_database_migration) ... ok
+test_legacy_paid_balance_must_reconcile_before_collection (test_fee_integrity.FeeIntegrityTests.test_legacy_paid_balance_must_reconcile_before_collection) ... ok
+test_pdf_failure_does_not_change_payment_and_can_be_retried (test_fee_integrity.FeeIntegrityTests.test_pdf_failure_does_not_change_payment_and_can_be_retried) ... ok
+test_receipt_requires_finance_role_and_matching_tenant (test_fee_integrity.FeeIntegrityTests.test_receipt_requires_finance_role_and_matching_tenant) ... ok
+test_replay_keeps_original_snapshot_after_later_payment (test_fee_integrity.FeeIntegrityTests.test_replay_keeps_original_snapshot_after_later_payment) ... ok
+test_same_key_replays_exact_response_and_never_duplicates (test_fee_integrity.FeeIntegrityTests.test_same_key_replays_exact_response_and_never_duplicates) ... ok
+test_zero_net_generation_has_paid_status (test_fee_integrity.FeeIntegrityTests.test_zero_net_generation_has_paid_status) ... ok
+test_accepts_exact_cents_and_legacy_integer_inputs (test_fee_integrity.PaymentValidationTests.test_accepts_exact_cents_and_legacy_integer_inputs) ... ok
+test_rejects_invalid_financial_amounts (test_fee_integrity.PaymentValidationTests.test_rejects_invalid_financial_amounts) ... ok
+test_stored_money_guard_rejects_inconsistent_precision (test_fee_integrity.PaymentValidationTests.test_stored_money_guard_rejects_inconsistent_precision) ... ok
+test_advance_credit_creation_and_credit_only_consumption (test_fee_multi.MultiFeeTests.test_advance_credit_creation_and_credit_only_consumption) ... ok
+test_advance_only_works_without_structure_and_creates_no_fees (test_fee_multi.MultiFeeTests.test_advance_only_works_without_structure_and_creates_no_fees) ... ok
+test_api_contract_and_pdf_paths (test_fee_multi.MultiFeeTests.test_api_contract_and_pdf_paths) ... ok
+test_approved_yearly_discount_is_tuition_only_full_settlement_and_audited (test_fee_multi.MultiFeeTests.test_approved_yearly_discount_is_tuition_only_full_settlement_and_audited) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_cash_replay_and_conflict (test_fee_multi.MultiFeeTests.test_cash_replay_and_conflict) ... ok
+test_credit_is_used_oldest_first_and_cash_only_for_remaining (test_fee_multi.MultiFeeTests.test_credit_is_used_oldest_first_and_cash_only_for_remaining) ... ok
+test_cross_session_credit_is_never_consumed_and_previous_history_remains_available (test_fee_multi.MultiFeeTests.test_cross_session_credit_is_never_consumed_and_previous_history_remains_available) ... ok
+test_custom_nonconsecutive_does_not_generate_gaps (test_fee_multi.MultiFeeTests.test_custom_nonconsecutive_does_not_generate_gaps) ... ok
+test_dashboard_counts_new_cash_once_after_existing_credit_application (test_fee_multi.MultiFeeTests.test_dashboard_counts_new_cash_once_after_existing_credit_application) ... D:\Projects\School Managment System\backend\app\routers\dashboard.py:66: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  current_year = datetime.utcnow().year
+ok
+test_discount_rounding_and_optional_heads (test_fee_multi.MultiFeeTests.test_discount_rounding_and_optional_heads) ... ok
+test_excess_cash_credit_overuse_and_zero_collection_rejected (test_fee_multi.MultiFeeTests.test_excess_cash_credit_overuse_and_zero_collection_rejected) ... ok
+test_existing_partial_and_paid_fees_are_not_repriced_or_overpaid (test_fee_multi.MultiFeeTests.test_existing_partial_and_paid_fees_are_not_repriced_or_overpaid) ... ok
+test_future_provisional_rates_reject_generation_allow_advance (test_fee_multi.MultiFeeTests.test_future_provisional_rates_reject_generation_allow_advance) ... ok
+test_half_year_full_then_generation_does_not_duplicate (test_fee_multi.MultiFeeTests.test_half_year_full_then_generation_does_not_duplicate) ... ok
+test_half_year_partial_spanning_december_january (test_fee_multi.MultiFeeTests.test_half_year_partial_spanning_december_january) ... ok
+test_history_future_prepaid_not_overdue_and_credit_not_revenue (test_fee_multi.MultiFeeTests.test_history_future_prepaid_not_overdue_and_credit_not_revenue) ... ok
+test_issued_fee_heads_cannot_be_silently_added (test_fee_multi.MultiFeeTests.test_issued_fee_heads_cannot_be_silently_added) ... ok
+test_keys_cannot_be_reused_across_single_multi_or_credit_commands (test_fee_multi.MultiFeeTests.test_keys_cannot_be_reused_across_single_multi_or_credit_commands) ... ok
+test_ledger_keeps_monthly_partial_balance_and_displays_zero_cash_yearly_months (test_fee_multi.MultiFeeTests.test_ledger_keeps_monthly_partial_balance_and_displays_zero_cash_yearly_months) ... ok
+test_ledger_projects_yearly_adjustments_from_unchanged_fee_snapshots (test_fee_multi.MultiFeeTests.test_ledger_projects_yearly_adjustments_from_unchanged_fee_snapshots) ... ok
+test_old_phase2_confirmation_fingerprint_remains_replayable (test_fee_multi.MultiFeeTests.test_old_phase2_confirmation_fingerprint_remains_replayable) ... ok
+test_organization_and_role_isolation_on_preview_collection_and_reads (test_fee_multi.MultiFeeTests.test_organization_and_role_isolation_on_preview_collection_and_reads) ... ok
+test_preview_is_read_only_even_with_autoflush_enabled (test_fee_multi.MultiFeeTests.test_preview_is_read_only_even_with_autoflush_enabled) ... ok
+test_quarterly_creates_three_fees_one_payment (test_fee_multi.MultiFeeTests.test_quarterly_creates_three_fees_one_payment) ... ok
+test_rate_confirmation_authorization_and_issued_obligation (test_fee_multi.MultiFeeTests.test_rate_confirmation_authorization_and_issued_obligation) ... ok
+test_receipt_is_frozen_after_later_credit_consumption (test_fee_multi.MultiFeeTests.test_receipt_is_frozen_after_later_credit_consumption) ... ok
+test_receipt_logo_is_organization_scoped_and_legacy_pdf_is_unchanged (test_fee_multi.MultiFeeTests.test_receipt_logo_is_organization_scoped_and_legacy_pdf_is_unchanged) ... ok
+test_report_retains_withdrawn_students_and_marks_future_balances (test_fee_multi.MultiFeeTests.test_report_retains_withdrawn_students_and_marks_future_balances) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_rollback_after_second_allocation_failure (test_fee_multi.MultiFeeTests.test_rollback_after_second_allocation_failure) ... ok
+test_session_and_enrollment_boundaries_are_not_truncated (test_fee_multi.MultiFeeTests.test_session_and_enrollment_boundaries_are_not_truncated) ... ok
+test_stale_balance_requires_fresh_preview_without_creating_fees (test_fee_multi.MultiFeeTests.test_stale_balance_requires_fresh_preview_without_creating_fees) ... ok
+test_stale_price_discount_or_enrollment_requires_fresh_preview (test_fee_multi.MultiFeeTests.test_stale_price_discount_or_enrollment_requires_fresh_preview) ... ok
+test_voucher_does_not_include_settled_yearly_discounts_as_arrears (test_fee_multi.MultiFeeTests.test_voucher_does_not_include_settled_yearly_discounts_as_arrears) ... ok
+test_yearly_quote_layers_discounts_and_preserves_paid_month_and_optional_heads (test_fee_multi.MultiFeeTests.test_yearly_quote_layers_discounts_and_preserves_paid_month_and_optional_heads) ... ok
+test_yearly_uses_existing_snapshot_and_only_missing_months (test_fee_multi.MultiFeeTests.test_yearly_uses_existing_snapshot_and_only_missing_months) ... ok
+test_zero_discount_free_month_and_paid_month_need_no_allocation (test_fee_multi.MultiFeeTests.test_zero_discount_free_month_and_paid_month_need_no_allocation) ... ok
+test_bad_selections_and_money_fail_before_any_database_access (test_fee_multi.SelectionValidationTests.test_bad_selections_and_money_fail_before_any_database_access) ... ok
+test_allocation_foreign_keys_block_tenant_mismatch_and_history_deletion (test_fee_postgres.PostgreSQLFeeAllocationTests.test_allocation_foreign_keys_block_tenant_mismatch_and_history_deletion) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_competing_allocations_cannot_spend_the_same_credit_twice (test_fee_postgres.PostgreSQLFeeAllocationTests.test_competing_allocations_cannot_spend_the_same_credit_twice) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_concurrent_generation_reuses_one_obligation_and_one_admission_charge (test_fee_postgres.PostgreSQLFeeAllocationTests.test_concurrent_generation_reuses_one_obligation_and_one_admission_charge) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_postgres_amount_constraints_and_fractional_input_guard (test_fee_postgres.PostgreSQLFeeAllocationTests.test_postgres_amount_constraints_and_fractional_input_guard) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_rls_hides_allocations_and_rejects_public_role_writes_despite_table_grants (test_fee_postgres.PostgreSQLFeeAllocationTests.test_rls_hides_allocations_and_rejects_public_role_writes_despite_table_grants) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_concurrent_different_fees_get_unique_receipts (test_fee_postgres.PostgreSQLFeeCollectionTests.test_concurrent_different_fees_get_unique_receipts) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_concurrent_duplicate_period_inserts_only_one_charge (test_fee_postgres.PostgreSQLFeeCollectionTests.test_concurrent_duplicate_period_inserts_only_one_charge) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_database_insert_failure_rolls_back_balance_and_transaction (test_fee_postgres.PostgreSQLFeeCollectionTests.test_database_insert_failure_rolls_back_balance_and_transaction) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_database_unique_constraint_rejects_duplicate_period (test_fee_postgres.PostgreSQLFeeCollectionTests.test_database_unique_constraint_rejects_duplicate_period) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_distinct_concurrent_partial_payments_refresh_cached_balance (test_fee_postgres.PostgreSQLFeeCollectionTests.test_distinct_concurrent_partial_payments_refresh_cached_balance) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_overpayment_race_only_one_collection_commits (test_fee_postgres.PostgreSQLFeeCollectionTests.test_overpayment_race_only_one_collection_commits) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_replay_returns_original_balance_snapshot_after_later_payment (test_fee_postgres.PostgreSQLFeeCollectionTests.test_replay_returns_original_balance_snapshot_after_later_payment) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_same_key_cannot_move_to_a_different_fee (test_fee_postgres.PostgreSQLFeeCollectionTests.test_same_key_cannot_move_to_a_different_fee) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_simultaneous_same_key_different_amount_conflicts (test_fee_postgres.PostgreSQLFeeCollectionTests.test_simultaneous_same_key_different_amount_conflicts) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_simultaneous_same_key_records_one_collection (test_fee_postgres.PostgreSQLFeeCollectionTests.test_simultaneous_same_key_records_one_collection) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_accepts_explicit_disposable_loopback_database (test_fee_postgres.PostgreSQLTargetSafetyTests.test_accepts_explicit_disposable_loopback_database) ... ok
+test_refuses_remote_or_ambiguous_targets (test_fee_postgres.PostgreSQLTargetSafetyTests.test_refuses_remote_or_ambiguous_targets) ... ok
+test_automatic_downgrade_refuses_preserving_history_and_schema (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_automatic_downgrade_refuses_preserving_history_and_schema) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_duplicate_legacy_period_refuses_and_rolls_back (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_duplicate_legacy_period_refuses_and_rolls_back) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_fractional_legacy_precision_refuses_without_rounding (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_fractional_legacy_precision_refuses_without_rounding) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_invalid_legacy_discount_refuses_without_rounding (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_invalid_legacy_discount_refuses_without_rounding) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_legacy_tenant_mismatch_refuses_without_reassigning_history (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_legacy_tenant_mismatch_refuses_without_reassigning_history) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_migrated_checks_reject_nan_negative_and_invalid_discount (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_migrated_checks_reject_nan_negative_and_invalid_discount) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_migrated_foreign_keys_block_raw_deletion_of_financial_history (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_migrated_foreign_keys_block_raw_deletion_of_financial_history) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_unreconciled_legacy_balance_refuses_without_inventing_payments (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_unreconciled_legacy_balance_refuses_without_inventing_payments) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_upgrade_preserves_legacy_values_and_supports_exact_cent_collection (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_upgrade_preserves_legacy_values_and_supports_exact_cent_collection) ... skipped 'Set TEST_POSTGRES_URL to an explicit disposable local PostgreSQL database'
+test_ambiguous_source_shaped_sessions_abort_without_schema_or_financial_changes (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_ambiguous_source_shaped_sessions_abort_without_schema_or_financial_changes) ... skipped 'Requires an explicitly disposable local PostgreSQL database'
+test_credit_and_multiple_allocations_work_on_migrated_schema (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_credit_and_multiple_allocations_work_on_migrated_schema) ... skipped 'Requires an explicitly disposable local PostgreSQL database'
+test_legacy_replay_and_receipt_and_new_collection_work_after_actual_migration (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_legacy_replay_and_receipt_and_new_collection_work_after_actual_migration) ... skipped 'Requires an explicitly disposable local PostgreSQL database'
+test_migration_enables_rls_and_revokes_inherited_public_api_grants (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_migration_enables_rls_and_revokes_inherited_public_api_grants) ... skipped 'Requires an explicitly disposable local PostgreSQL database'
+test_new_constraints_enforce_period_owner_amount_and_restrict_history_deletion (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_new_constraints_enforce_period_owner_amount_and_restrict_history_deletion) ... skipped 'Requires an explicitly disposable local PostgreSQL database'
+test_old_writers_fail_closed_and_automatic_downgrade_is_refused (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_old_writers_fail_closed_and_automatic_downgrade_is_refused) ... skipped 'Requires an explicitly disposable local PostgreSQL database'
+test_outside_enrollment_is_not_repaired_by_migration (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_outside_enrollment_is_not_repaired_by_migration) ... skipped 'Requires an explicitly disposable local PostgreSQL database'
+test_post_backfill_failure_rolls_back_ddl_backfill_constraints_and_revision (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_post_backfill_failure_rolls_back_ddl_backfill_constraints_and_revision) ... skipped 'Requires an explicitly disposable local PostgreSQL database'
+test_real_upgrade_preserves_every_original_field_and_reconciles_allocations (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_real_upgrade_preserves_every_original_field_and_reconciles_allocations) ... skipped 'Requires an explicitly disposable local PostgreSQL database'
+test_unreconciled_historical_balance_aborts_without_fabricating_payment (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_unreconciled_historical_balance_aborts_without_fabricating_payment) ... skipped 'Requires an explicitly disposable local PostgreSQL database'
+test_command_rls_blocks_untrusted_reads_and_writes (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_command_rls_blocks_untrusted_reads_and_writes) ... skipped 'Requires disposable local PostgreSQL'
+test_command_uniqueness_and_restrictive_foreign_keys (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_command_uniqueness_and_restrictive_foreign_keys) ... skipped 'Requires disposable local PostgreSQL'
+test_concurrent_credit_consumption_cannot_spend_same_credit_twice (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_concurrent_credit_consumption_cannot_spend_same_credit_twice) ... skipped 'Requires disposable local PostgreSQL'
+test_concurrent_generate_and_collect_preserve_one_month_and_admission (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_concurrent_generate_and_collect_preserve_one_month_and_admission) ... skipped 'Requires disposable local PostgreSQL'
+test_credit_only_concurrent_replay_does_not_issue_a_second_receipt (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_credit_only_concurrent_replay_does_not_issue_a_second_receipt) ... skipped 'Requires disposable local PostgreSQL'
+test_distinct_key_competing_collections_reject_stale_confirmation (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_distinct_key_competing_collections_reject_stale_confirmation) ... skipped 'Requires disposable local PostgreSQL'
+test_real_database_rollback_removes_payment_fees_and_allocations (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_real_database_rollback_removes_payment_fees_and_allocations) ... skipped 'Requires disposable local PostgreSQL'
+test_same_key_concurrent_retries_return_exact_snapshot (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_same_key_concurrent_retries_return_exact_snapshot) ... skipped 'Requires disposable local PostgreSQL'
+test_same_key_different_requests_cannot_both_succeed (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_same_key_different_requests_cannot_both_succeed) ... skipped 'Requires disposable local PostgreSQL'
+test_columns_constraints_indexes_defaults_and_orm_agree (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_columns_constraints_indexes_defaults_and_orm_agree) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_command_constraints_reject_wrong_owners_duplicates_nulls_and_deleted_history (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_command_constraints_reject_wrong_owners_duplicates_nulls_and_deleted_history) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_concurrent_credit_consumption_on_actual_migrated_schema (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_concurrent_credit_consumption_on_actual_migrated_schema) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_conflicting_structure_lock_times_out_and_leaves_h42_unchanged (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_conflicting_structure_lock_times_out_and_leaves_h42_unchanged) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_credit_only_uses_original_payments_without_new_cash_or_receipt (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_credit_only_uses_original_payments_without_new_cash_or_receipt) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_current_single_month_api_fails_closed_before_i53_without_financial_writes (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_current_single_month_api_fails_closed_before_i53_without_financial_writes) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_downgrade_refuses_without_discarding_command_history (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_downgrade_refuses_without_discarding_command_history) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_failure_after_ddl_rolls_back_schema_data_and_revision (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_failure_after_ddl_rolls_back_schema_data_and_revision) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_false_default_blocks_unknown_future_rates_but_allows_existing_and_advance (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_false_default_blocks_unknown_future_rates_but_allows_existing_and_advance) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_migration_preserves_every_original_field_receipt_allocation_and_balance (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_migration_preserves_every_original_field_receipt_allocation_and_balance) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_migration_revokes_supabase_style_default_grants_and_public_privileges (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_migration_revokes_supabase_style_default_grants_and_public_privileges) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_multi_month_generates_only_missing_fees_and_preserves_old_snapshots (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_multi_month_generates_only_missing_fees_and_preserves_old_snapshots) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_rls_denies_untrusted_role_even_if_direct_read_write_grants_are_added (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_rls_denies_untrusted_role_even_if_direct_read_write_grants_are_added) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_single_month_replay_receipt_and_new_collection_on_migrated_schema (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_single_month_replay_receipt_and_new_collection_on_migrated_schema) ... skipped 'Requires an explicit disposable loopback PostgreSQL DB'
+test_bulk_automatically_reuses_one_saved_logo_on_every_voucher (test_fee_voucher.FeeVoucherTests.test_bulk_automatically_reuses_one_saved_logo_on_every_voucher) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_bulk_bad_fee_identifies_student_and_does_not_return_incomplete_pdf (test_fee_voucher.FeeVoucherTests.test_bulk_bad_fee_identifies_student_and_does_not_return_incomplete_pdf) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_bulk_includes_all_pages_and_keeps_student_balances_separate (test_fee_voucher.FeeVoucherTests.test_bulk_includes_all_pages_and_keeps_student_balances_separate) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_bulk_rejects_foreign_and_inactive_classrooms (test_fee_voucher.FeeVoucherTests.test_bulk_rejects_foreign_and_inactive_classrooms) ... ok
+test_bulk_reports_missing_fees_and_all_payments_recorded (test_fee_voucher.FeeVoucherTests.test_bulk_reports_missing_fees_and_all_payments_recorded) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_bulk_requires_valid_class_month_and_date (test_fee_voucher.FeeVoucherTests.test_bulk_requires_valid_class_month_and_date) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_date_is_required_and_validated (test_fee_voucher.FeeVoucherTests.test_date_is_required_and_validated) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_discount_cannot_reduce_prior_arrears (test_fee_voucher.FeeVoucherTests.test_discount_cannot_reduce_prior_arrears) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_inconsistent_or_negative_amounts_are_rejected (test_fee_voucher.FeeVoucherTests.test_inconsistent_or_negative_amounts_are_rejected) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_invalid_month_is_explained (test_fee_voucher.FeeVoucherTests.test_invalid_month_is_explained) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_ledger_uses_the_fees_class_and_active_session_enrollment (test_fee_voucher.FeeVoucherTests.test_ledger_uses_the_fees_class_and_active_session_enrollment) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_legacy_url_still_works (test_fee_voucher.FeeVoucherTests.test_legacy_url_still_works) ... ok
+test_logo_validation_rejects_bad_types_sizes_and_dimensions (test_fee_voucher.FeeVoucherTests.test_logo_validation_rejects_bad_types_sizes_and_dimensions) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_mismatched_classroom_cannot_leak_organization_data (test_fee_voucher.FeeVoucherTests.test_mismatched_classroom_cannot_leak_organization_data) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_only_administrators_can_save_or_remove_school_logo (test_fee_voucher.FeeVoucherTests.test_only_administrators_can_save_or_remove_school_logo) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_other_organization_and_inactive_session_fees_are_hidden (test_fee_voucher.FeeVoucherTests.test_other_organization_and_inactive_session_fees_are_hidden) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_paid_and_partial_vouchers_are_rejected (test_fee_voucher.FeeVoucherTests.test_paid_and_partial_vouchers_are_rejected) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_pdf_contains_correct_student_class_and_balances (test_fee_voucher.FeeVoucherTests.test_pdf_contains_correct_student_class_and_balances) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_removing_saved_logo_restores_vouchers_without_logo (test_fee_voucher.FeeVoucherTests.test_removing_saved_logo_restores_vouchers_without_logo) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_school_logos_are_scoped_to_the_organization (test_fee_voucher.FeeVoucherTests.test_school_logos_are_scoped_to_the_organization) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_school_title_is_centered_on_both_copies_with_or_without_logo (test_fee_voucher.FeeVoucherTests.test_school_title_is_centered_on_both_copies_with_or_without_logo) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_single_voucher_automatically_uses_saved_png_and_jpeg_logos (test_fee_voucher.FeeVoucherTests.test_single_voucher_automatically_uses_saved_png_and_jpeg_logos) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_zero_fee_voucher_has_no_dues (test_fee_voucher.FeeVoucherTests.test_zero_fee_voucher_has_no_dues) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_crud_enrollment_rejects_invalid_discounts_without_writing (test_financial_permissions.FinancialRelationshipTests.test_crud_enrollment_rejects_invalid_discounts_without_writing) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_dashboard_cache_hit_cannot_leak_financial_amounts (test_financial_permissions.FinancialRelationshipTests.test_dashboard_cache_hit_cannot_leak_financial_amounts) ... D:\Projects\School Managment System\backend\app\routers\dashboard.py:66: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  current_year = datetime.utcnow().year
+ok
+test_direct_orm_student_delete_cannot_cascade_financial_history (test_financial_permissions.FinancialRelationshipTests.test_direct_orm_student_delete_cannot_cascade_financial_history) ... ok
+test_existing_enrollment_rejects_foreign_session_even_if_class_is_owned (test_financial_permissions.FinancialRelationshipTests.test_existing_enrollment_rejects_foreign_session_even_if_class_is_owned) ... ok
+test_existing_student_enrollment_enforces_discount_permission_and_commits (test_financial_permissions.FinancialRelationshipTests.test_existing_student_enrollment_enforces_discount_permission_and_commits) ... ok
+test_expense_category_must_belong_to_current_organization (test_financial_permissions.FinancialRelationshipTests.test_expense_category_must_belong_to_current_organization) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\default.py:952: DeprecationWarning: The default date adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes
+  cursor.execute(statement, parameters)
+ok
+test_fee_structure_mutations_are_admin_only_but_finance_can_read (test_financial_permissions.FinancialRelationshipTests.test_fee_structure_mutations_are_admin_only_but_finance_can_read) ... ok
+test_manager_can_create_approved_discount (test_financial_permissions.FinancialRelationshipTests.test_manager_can_create_approved_discount) ... ok
+test_only_admin_can_list_role_granting_invitation_tokens (test_financial_permissions.FinancialRelationshipTests.test_only_admin_can_list_role_granting_invitation_tokens) ... ok
+test_structure_create_rejects_foreign_or_mismatched_class_session_grade (test_financial_permissions.FinancialRelationshipTests.test_structure_create_rejects_foreign_or_mismatched_class_session_grade) ... ok
+test_structure_update_rejects_foreign_references_without_mutation (test_financial_permissions.FinancialRelationshipTests.test_structure_update_rejects_foreign_references_without_mutation) ... ok
+test_student_deletion_preserves_fees_and_transactions (test_financial_permissions.FinancialRelationshipTests.test_student_deletion_preserves_fees_and_transactions) ... ok
+test_student_profile_update_cannot_override_approved_discount (test_financial_permissions.FinancialRelationshipTests.test_student_profile_update_cannot_override_approved_discount) ... ok
+test_student_without_fee_history_can_be_deleted_and_tenant_guard_remains (test_financial_permissions.FinancialRelationshipTests.test_student_without_fee_history_can_be_deleted_and_tenant_guard_remains) ... ok
+test_teacher_cannot_grant_discount_during_creation_but_can_enroll_without_one (test_financial_permissions.FinancialRelationshipTests.test_teacher_cannot_grant_discount_during_creation_but_can_enroll_without_one) ... ok
+test_dashboard_redacts_financial_data_without_changing_payload_shape (test_financial_permissions.FinancialValidationTests.test_dashboard_redacts_financial_data_without_changing_payload_shape) ... ok
+test_discount_validation_and_approval_roles (test_financial_permissions.FinancialValidationTests.test_discount_validation_and_approval_roles) ... ok
+test_every_payroll_and_expense_endpoint_has_finance_dependency (test_financial_permissions.FinancialValidationTests.test_every_payroll_and_expense_endpoint_has_finance_dependency) ... ok
+test_fee_reports_and_vouchers_reject_nonfinance_before_reading (test_financial_permissions.FinancialValidationTests.test_fee_reports_and_vouchers_reject_nonfinance_before_reading) ... ok
+test_fee_structure_rejects_invalid_money (test_financial_permissions.FinancialValidationTests.test_fee_structure_rejects_invalid_money) ... ok
+test_payroll_and_expenses_reject_invalid_money (test_financial_permissions.FinancialValidationTests.test_payroll_and_expenses_reject_invalid_money) ... ok
+test_role_matrix_fails_closed (test_financial_permissions.FinancialValidationTests.test_role_matrix_fails_closed) ... ok
+test_salary_payment_rejects_negative_or_overflowing_net_before_write (test_financial_permissions.FinancialValidationTests.test_salary_payment_rejects_negative_or_overflowing_net_before_write) ... ok
+test_already_finalized_legacy_exams_are_not_retroactively_blocked (test_grade_scales.GradeScaleTests.test_already_finalized_legacy_exams_are_not_retroactively_blocked) ... ok
+test_authentication_and_membership_are_required (test_grade_scales.GradeScaleTests.test_authentication_and_membership_are_required) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_concurrent_overlapping_ranges_cannot_both_be_created (test_grade_scales.GradeScaleTests.test_concurrent_overlapping_ranges_cannot_both_be_created) ... skipped 'Requires disposable PostgreSQL row locks'
+test_crud_is_scoped_and_preserves_optional_gpa (test_grade_scales.GradeScaleTests.test_crud_is_scoped_and_preserves_optional_gpa) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_failed_commit_rolls_back_the_edit (test_grade_scales.GradeScaleTests.test_failed_commit_rolls_back_the_edit) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_finalization_in_progress_blocks_a_concurrent_regrade (test_grade_scales.GradeScaleTests.test_finalization_in_progress_blocks_a_concurrent_regrade) ... skipped 'Requires disposable PostgreSQL row locks'
+test_finalization_requires_complete_coverage (test_grade_scales.GradeScaleTests.test_finalization_requires_complete_coverage) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_gaps_are_reported_without_inventing_default_grades (test_grade_scales.GradeScaleTests.test_gaps_are_reported_without_inventing_default_grades) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_grade_labels_do_not_change_pass_fail_and_existing_dmc_uses_scale (test_grade_scales.GradeScaleTests.test_grade_labels_do_not_change_pass_fail_and_existing_dmc_uses_scale) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_invalid_input_and_client_ownership_are_rejected (test_grade_scales.GradeScaleTests.test_invalid_input_and_client_ownership_are_rejected) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_legacy_conflicts_are_visible_and_never_rewritten_on_read (test_grade_scales.GradeScaleTests.test_legacy_conflicts_are_visible_and_never_rewritten_on_read) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_other_school_rows_cannot_be_updated_or_deleted (test_grade_scales.GradeScaleTests.test_other_school_rows_cannot_be_updated_or_deleted) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_overlaps_shared_endpoints_and_duplicate_labels_are_rejected (test_grade_scales.GradeScaleTests.test_overlaps_shared_endpoints_and_duplicate_labels_are_rejected) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_published_and_locked_history_blocks_all_grade_mutations (test_grade_scales.GradeScaleTests.test_published_and_locked_history_blocks_all_grade_mutations) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_teachers_and_other_nonadmins_can_read_but_cannot_write (test_grade_scales.GradeScaleTests.test_teachers_and_other_nonadmins_can_read_but_cannot_write) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_dashboard_aggregations_match_active_attendance_counts (test_performance_queries.AcademicReadPerformanceTests.test_dashboard_aggregations_match_active_attendance_counts) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\app\routers\dashboard.py:66: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  current_year = datetime.utcnow().year
+ok
+test_promotion_preview_batches_students_papers_marks_and_school_criteria (test_performance_queries.AcademicReadPerformanceTests.test_promotion_preview_batches_students_papers_marks_and_school_criteria) ... ok
+test_student_results_use_four_queries_for_all_subjects (test_performance_queries.AcademicReadPerformanceTests.test_student_results_use_four_queries_for_all_subjects) ... ok
+test_subject_assignments_reuse_joins_in_one_query (test_performance_queries.AcademicReadPerformanceTests.test_subject_assignments_reuse_joins_in_one_query) ... ok
+test_history_query_count_is_constant_with_twelve_fees_partial_cash_and_advance (test_performance_queries.FinancialReadPerformanceTests.test_history_query_count_is_constant_with_twelve_fees_partial_cash_and_advance) ... ok
+test_history_still_rejects_paid_amounts_that_do_not_match_allocations (test_performance_queries.FinancialReadPerformanceTests.test_history_still_rejects_paid_amounts_that_do_not_match_allocations) ... ok
+test_ledger_uses_two_queries_without_changing_financial_values (test_performance_queries.FinancialReadPerformanceTests.test_ledger_uses_two_queries_without_changing_financial_values) ... ok
+test_anonymous_reports_are_rejected (test_reports.ReportsTests.test_anonymous_reports_are_rejected) ... skipped 'Requires disposable PostgreSQL'
+test_attendance_counts_only_records_and_exposes_late (test_reports.ReportsTests.test_attendance_counts_only_records_and_exposes_late) ... skipped 'Requires disposable PostgreSQL'
+test_below_forty_fails_even_without_three_subject_failures (test_reports.ReportsTests.test_below_forty_fails_even_without_three_subject_failures) ... skipped 'Requires disposable PostgreSQL'
+test_complete_aggregate_and_school_grade (test_reports.ReportsTests.test_complete_aggregate_and_school_grade) ... skipped 'Requires disposable PostgreSQL'
+test_dashboard_excludes_other_session_salary_and_classes (test_reports.ReportsTests.test_dashboard_excludes_other_session_salary_and_classes) ... skipped 'Requires disposable PostgreSQL'
+test_empty_results_and_exam_filter_do_not_mix_exams (test_reports.ReportsTests.test_empty_results_and_exam_filter_do_not_mix_exams) ... skipped 'Requires disposable PostgreSQL'
+test_fee_report_reconciles_partial_payments_without_duplicate_cash (test_reports.ReportsTests.test_fee_report_reconciles_partial_payments_without_duplicate_cash) ... skipped 'Requires disposable PostgreSQL'
+test_missing_attendance_is_not_absent (test_reports.ReportsTests.test_missing_attendance_is_not_absent) ... skipped 'Requires disposable PostgreSQL'
+test_missing_results_are_incomplete_not_failed_or_passed (test_reports.ReportsTests.test_missing_results_are_incomplete_not_failed_or_passed) ... skipped 'Requires disposable PostgreSQL'
+test_payroll_uses_real_employee_model_and_payment_status (test_reports.ReportsTests.test_payroll_uses_real_employee_model_and_payment_status) ... skipped 'Requires disposable PostgreSQL'
+test_populated_other_school_is_never_returned (test_reports.ReportsTests.test_populated_other_school_is_never_returned) ... skipped 'Requires disposable PostgreSQL'
+test_query_count_is_bounded_for_exam_and_attendance (test_reports.ReportsTests.test_query_count_is_bounded_for_exam_and_attendance) ... skipped 'Requires disposable PostgreSQL'
+test_schoolwide_reports_and_financials_deny_teachers (test_reports.ReportsTests.test_schoolwide_reports_and_financials_deny_teachers) ... skipped 'Requires disposable PostgreSQL'
+test_session_and_classroom_isolation (test_reports.ReportsTests.test_session_and_classroom_isolation) ... skipped 'Requires disposable PostgreSQL'
+test_students_include_session_withdrawals_once (test_reports.ReportsTests.test_students_include_session_withdrawals_once) ... skipped 'Requires disposable PostgreSQL'
+test_three_failed_subjects_override_aggregate (test_reports.ReportsTests.test_three_failed_subjects_override_aggregate) ... skipped 'Requires disposable PostgreSQL'
+test_unassigned_enrollment_is_still_counted (test_reports.ReportsTests.test_unassigned_enrollment_is_still_counted) ... skipped 'Requires disposable PostgreSQL'
+test_concurrent_duplicate_registrations_create_only_one_complete_school (test_school_signup.SchoolSignupTests.test_concurrent_duplicate_registrations_create_only_one_complete_school) ... skipped 'Requires disposable PostgreSQL'
+test_duplicate_email_and_case_variants_do_not_create_or_link_another_school (test_school_signup.SchoolSignupTests.test_duplicate_email_and_case_variants_do_not_create_or_link_another_school) ... skipped 'Requires disposable PostgreSQL'
+test_failure_after_grade_seeding_rolls_back_user_school_and_grades (test_school_signup.SchoolSignupTests.test_failure_after_grade_seeding_rolls_back_user_school_and_grades) ... skipped 'Requires disposable PostgreSQL'
+test_invalid_email_names_passwords_and_confirmation_are_rejected_without_echoing_passwords (test_school_signup.SchoolSignupTests.test_invalid_email_names_passwords_and_confirmation_are_rejected_without_echoing_passwords) ... skipped 'Requires disposable PostgreSQL'
+test_legacy_registration_payload_and_public_policy_remain_compatible (test_school_signup.SchoolSignupTests.test_legacy_registration_payload_and_public_policy_remain_compatible) ... skipped 'Requires disposable PostgreSQL'
+test_membership_insert_failure_rolls_back_all_registration_records (test_school_signup.SchoolSignupTests.test_membership_insert_failure_rolls_back_all_registration_records) ... skipped 'Requires disposable PostgreSQL'
+test_new_admin_can_login_and_has_only_the_new_organization (test_school_signup.SchoolSignupTests.test_new_admin_can_login_and_has_only_the_new_organization) ... skipped 'Requires disposable PostgreSQL'
+test_privileged_and_unsupported_fields_are_rejected (test_school_signup.SchoolSignupTests.test_privileged_and_unsupported_fields_are_rejected) ... skipped 'Requires disposable PostgreSQL'
+test_public_registration_can_be_disabled_before_database_or_redis_access (test_school_signup.SchoolSignupTests.test_public_registration_can_be_disabled_before_database_or_redis_access) ... skipped 'Requires disposable PostgreSQL'
+test_rate_limit_and_redis_failure_fail_closed_without_writes (test_school_signup.SchoolSignupTests.test_rate_limit_and_redis_failure_fail_closed_without_writes) ... skipped 'Requires disposable PostgreSQL'
+test_success_creates_one_isolated_admin_and_preserves_trial_policy (test_school_signup.SchoolSignupTests.test_success_creates_one_isolated_admin_and_preserves_trial_policy) ... skipped 'Requires disposable PostgreSQL'
+test_authentication_is_still_required (test_student_details.StudentDetailsTests.test_authentication_is_still_required) ... ok
+test_details_use_active_session_and_real_grade_section (test_student_details.StudentDetailsTests.test_details_use_active_session_and_real_grade_section) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_existing_results_endpoint_empty_and_tenant_scoped (test_student_details.StudentDetailsTests.test_existing_results_endpoint_empty_and_tenant_scoped) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_foreign_and_missing_students_are_not_accessible (test_student_details.StudentDetailsTests.test_foreign_and_missing_students_are_not_accessible) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_inactive_enrollment_and_missing_classroom (test_student_details.StudentDetailsTests.test_inactive_enrollment_and_missing_classroom) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_missing_enrollment_and_nullable_surname (test_student_details.StudentDetailsTests.test_missing_enrollment_and_nullable_surname) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_org_and_enrollment_fields_cannot_be_overridden (test_student_details.StudentDetailsTests.test_org_and_enrollment_fields_cannot_be_overridden) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_partial_update_persists_and_keeps_enrollment (test_student_details.StudentDetailsTests.test_partial_update_persists_and_keeps_enrollment) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_profile_remains_available_without_active_session (test_student_details.StudentDetailsTests.test_profile_remains_available_without_active_session) ... ok
+test_read_only_role_cannot_update (test_student_details.StudentDetailsTests.test_read_only_role_cannot_update) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_results_and_paper_labels_come_from_existing_endpoints (test_student_details.StudentDetailsTests.test_results_and_paper_labels_come_from_existing_endpoints) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_update_rejects_invalid_fields (test_student_details.StudentDetailsTests.test_update_rejects_invalid_fields) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_ambiguous_class_requires_section (test_student_import.StudentImportTests.test_ambiguous_class_requires_section) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\app\services\student_import_service.py:71: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  now = datetime.utcnow()
+D:\Projects\School Managment System\backend\app\services\student_import_service.py:92: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  if batch.expires_at < datetime.utcnow():
+ok
+test_bad_values_report_real_rows_and_cannot_be_confirmed (test_student_import.StudentImportTests.test_bad_values_report_real_rows_and_cannot_be_confirmed) ... ok
+test_batch_is_scoped_to_user_organization_and_session (test_student_import.StudentImportTests.test_batch_is_scoped_to_user_organization_and_session) ... ok
+test_csv_aliases_and_phone_zeroes_and_optional_gender (test_student_import.StudentImportTests.test_csv_aliases_and_phone_zeroes_and_optional_gender) ... ok
+test_deleted_classroom_after_validation_rejects_confirmation (test_student_import.StudentImportTests.test_deleted_classroom_after_validation_rejects_confirmation) ... ok
+test_duplicate_rows_and_existing_names_need_review (test_student_import.StudentImportTests.test_duplicate_rows_and_existing_names_need_review) ... ok
+test_expired_import_and_foreign_classroom_are_rejected (test_student_import.StudentImportTests.test_expired_import_and_foreign_classroom_are_rejected) ... D:\Projects\School Managment System\backend\tests\test_student_import.py:246: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  batch.expires_at = datetime.utcnow() - timedelta(seconds=1)
+ok
+test_failure_rolls_back_students_enrollments_and_batch_then_can_retry (test_student_import.StudentImportTests.test_failure_rolls_back_students_enrollments_and_batch_then_can_retry) ... ok
+test_formula_in_mapped_field_is_invalid_but_unmapped_fees_are_ignored (test_student_import.StudentImportTests.test_formula_in_mapped_field_is_invalid_but_unmapped_fees_are_ignored) ... ok
+test_http_workflow_permissions_validation_and_repeated_confirmation (test_student_import.StudentImportTests.test_http_workflow_permissions_validation_and_repeated_confirmation) ... D:\Projects\School Managment System\backend\app\services\student_import_service.py:71: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  now = datetime.utcnow()
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\app\services\student_import_service.py:92: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  if batch.expires_at < datetime.utcnow():
+ok
+test_malformed_empty_and_unsupported_files (test_student_import.StudentImportTests.test_malformed_empty_and_unsupported_files) ... ok
+test_malformed_mapping_is_rejected_before_row_processing (test_student_import.StudentImportTests.test_malformed_mapping_is_rejected_before_row_processing) ... ok
+test_multisheet_upload_detects_headers_and_ignores_hidden_and_payroll (test_student_import.StudentImportTests.test_multisheet_upload_detects_headers_and_ignores_hidden_and_payroll) ... ok
+test_new_duplicate_after_validation_requires_revalidation (test_student_import.StudentImportTests.test_new_duplicate_after_validation_requires_revalidation) ... ok
+test_only_selected_validated_rows_are_imported (test_student_import.StudentImportTests.test_only_selected_validated_rows_are_imported) ... ok
+test_other_organization_name_does_not_mark_duplicate (test_student_import.StudentImportTests.test_other_organization_name_does_not_mark_duplicate) ... ok
+test_phone_problem_is_visible_warning_not_silent_repair (test_student_import.StudentImportTests.test_phone_problem_is_visible_warning_not_silent_repair) ... ok
+test_requires_validation_and_rejects_old_validation_version (test_student_import.StudentImportTests.test_requires_validation_and_rejects_old_validation_version) ... ok
+test_same_name_different_parents_in_file_requires_review_without_merging (test_student_import.StudentImportTests.test_same_name_different_parents_in_file_requires_review_without_merging) ... ok
+test_total_label_in_phone_column_is_not_a_student (test_student_import.StudentImportTests.test_total_label_in_phone_column_is_not_a_student) ... ok
+test_tsv_and_duplicate_headers_use_column_positions (test_student_import.StudentImportTests.test_tsv_and_duplicate_headers_use_column_positions) ... ok
+test_validation_writes_no_students_and_confirm_is_idempotent (test_student_import.StudentImportTests.test_validation_writes_no_students_and_confirm_is_idempotent) ... ok
+test_absent_authentication_is_rejected (test_student_withdrawals.StudentWithdrawalTests.test_absent_authentication_is_rejected) ... ok
+test_active_class_and_eligible_lists_exclude_withdrawn_profile_accessible (test_student_withdrawals.StudentWithdrawalTests.test_active_class_and_eligible_lists_exclude_withdrawn_profile_accessible) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_all_endpoints_deny_other_tenant_and_roles (test_student_withdrawals.StudentWithdrawalTests.test_all_endpoints_deny_other_tenant_and_roles) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_attendance_boundary_edit_and_mixed_batch_rollback (test_student_withdrawals.StudentWithdrawalTests.test_attendance_boundary_edit_and_mixed_batch_rollback) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_backdate_cannot_conflict_with_recorded_attendance (test_student_withdrawals.StudentWithdrawalTests.test_backdate_cannot_conflict_with_recorded_attendance) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_create_is_atomic_and_writes_audit_and_clearance (test_student_withdrawals.StudentWithdrawalTests.test_create_is_atomic_and_writes_audit_and_clearance) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_duplicate_withdrawal_is_rejected (test_student_withdrawals.StudentWithdrawalTests.test_duplicate_withdrawal_is_rejected) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_failed_commit_rolls_back_withdrawal_and_enrollment (test_student_withdrawals.StudentWithdrawalTests.test_failed_commit_rolls_back_withdrawal_and_enrollment) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_financial_history_balance_and_future_generation (test_student_withdrawals.StudentWithdrawalTests.test_financial_history_balance_and_future_generation) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_full_name_search_filters_pagination_and_date_range (test_student_withdrawals.StudentWithdrawalTests.test_full_name_search_filters_pagination_and_date_range) ... ok
+test_future_withdrawal_date_is_rejected (test_student_withdrawals.StudentWithdrawalTests.test_future_withdrawal_date_is_rejected) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_migration_upgrade_and_downgrade_preserve_enrollments (test_student_withdrawals.StudentWithdrawalTests.test_migration_upgrade_and_downgrade_preserve_enrollments) ... skipped 'PostgreSQL required for actual migrations'
+test_non_admin_and_cross_tenant_student_are_denied (test_student_withdrawals.StudentWithdrawalTests.test_non_admin_and_cross_tenant_student_are_denied) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_register_details_and_clearance_are_tenant_scoped (test_student_withdrawals.StudentWithdrawalTests.test_register_details_and_clearance_are_tenant_scoped) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_reverse_preserves_record_and_requires_reason (test_student_withdrawals.StudentWithdrawalTests.test_reverse_preserves_record_and_requires_reason) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_rewithdrawal_after_reversal_retains_both_records (test_student_withdrawals.StudentWithdrawalTests.test_rewithdrawal_after_reversal_retains_both_records) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_simultaneous_duplicate_withdrawals (test_student_withdrawals.StudentWithdrawalTests.test_simultaneous_duplicate_withdrawals) ... skipped 'PostgreSQL required for concurrent row locking'
+test_total_withdrawn_counts_students_once_across_sessions (test_student_withdrawals.StudentWithdrawalTests.test_total_withdrawn_counts_students_once_across_sessions) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_whitespace_reasons_and_missing_fields_rejected (test_student_withdrawals.StudentWithdrawalTests.test_whitespace_reasons_and_missing_fields_rejected) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_withdrawal_preserves_saved_exam_results_and_historical_enrollments (test_student_withdrawals.StudentWithdrawalTests.test_withdrawal_preserves_saved_exam_results_and_historical_enrollments) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_yearly_discount_balance_matches_existing_fee_history (test_student_withdrawals.StudentWithdrawalTests.test_yearly_discount_balance_matches_existing_fee_history) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_admin_and_manager_policy_rejects_other_roles (test_subject_assignment_delete.SubjectAssignmentDeleteTests.test_admin_and_manager_policy_rejects_other_roles) ... skipped 'Requires disposable loopback PostgreSQL'
+test_assignment_can_be_recreated_by_single_then_bulk_without_duplicates (test_subject_assignment_delete.SubjectAssignmentDeleteTests.test_assignment_can_be_recreated_by_single_then_bulk_without_duplicates) ... skipped 'Requires disposable loopback PostgreSQL'
+test_authentication_is_required (test_subject_assignment_delete.SubjectAssignmentDeleteTests.test_authentication_is_required) ... skipped 'Requires disposable loopback PostgreSQL'
+test_delete_uses_assignment_id_returns_empty_204_and_preserves_parents (test_subject_assignment_delete.SubjectAssignmentDeleteTests.test_delete_uses_assignment_id_returns_empty_204_and_preserves_parents) ... skipped 'Requires disposable loopback PostgreSQL'
+test_exam_papers_marks_and_session_history_are_unchanged (test_subject_assignment_delete.SubjectAssignmentDeleteTests.test_exam_papers_marks_and_session_history_are_unchanged) ... skipped 'Requires disposable loopback PostgreSQL'
+test_failure_rolls_back_deletion_and_releases_transaction (test_subject_assignment_delete.SubjectAssignmentDeleteTests.test_failure_rolls_back_deletion_and_releases_transaction) ... skipped 'Requires disposable loopback PostgreSQL'
+test_foreign_and_mismatched_ownership_are_indistinguishable_from_missing (test_subject_assignment_delete.SubjectAssignmentDeleteTests.test_foreign_and_mismatched_ownership_are_indistinguishable_from_missing) ... skipped 'Requires disposable loopback PostgreSQL'
+test_nonexistent_subject_id_and_repeated_removal_are_custom_404 (test_subject_assignment_delete.SubjectAssignmentDeleteTests.test_nonexistent_subject_id_and_repeated_removal_are_custom_404) ... skipped 'Requires disposable loopback PostgreSQL'
+test_old_session_assignment_cannot_be_deleted_from_current_session (test_subject_assignment_delete.SubjectAssignmentDeleteTests.test_old_session_assignment_cannot_be_deleted_from_current_session) ... skipped 'Requires disposable loopback PostgreSQL'
+
+----------------------------------------------------------------------
+Ran 461 tests in 28.863s
+
+OK (skipped=161)

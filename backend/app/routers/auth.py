@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, status,Body
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status,Body
+from pydantic import BaseModel, SecretStr, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import func, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -14,6 +15,8 @@ from app.schemas.user import UserCreate, UserLogin, UserOut
 from fastapi.security import OAuth2PasswordBearer 
 from  app.utils.hash import create_refresh_token, hash_password, verify_password, create_access_token
 from app.services.school_registration import AuthValidationRoute, require_signup_access, signup_policy
+from app.services.employee_passwords import Password, now_utc, require_current_credentials, set_password
+from app.services.staff_permissions import require_staff_route
 import logging
 from  app.schemas.auth import RefreshTokenIn, CurrentUser
 from app.security import (
@@ -59,6 +62,9 @@ def get_identity(
 
         if not user or not user.is_active:
             raise HTTPException(status_code=401, detail="User not found or inactive")
+        require_current_credentials(user, payload)
+        if user.must_change_password:
+            raise HTTPException(403, detail={"code": "PASSWORD_CHANGE_REQUIRED"})
 
         org_member = (
             user.organization_memberships[0]
@@ -83,6 +89,7 @@ def get_identity(
 def get_current_user(
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
+    request: Request = None,
 ) -> CurrentUser:
     identity = get_identity(token=token, db=db)
     if identity.org_id:
@@ -90,6 +97,8 @@ def get_current_user(
         state = subscription_status(org) if org else "suspended"
         if state in {"expired", "suspended"}:
             raise HTTPException(403, detail={"code": "SUBSCRIPTION_RESTRICTED", "status": state})
+    if request:
+        require_staff_route(identity, request.method, request.url.path)
     return identity
 
 
@@ -99,6 +108,7 @@ def login(data: UserLogin, db: Session = Depends(get_db)):
 
     if not user or not user.is_active or not verify_password(data.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    credential_version = user.credential_version or 0
 
     # Default values
     org_id   = None
@@ -129,6 +139,7 @@ def login(data: UserLogin, db: Session = Depends(get_db)):
             "org_id":        org_id,
             "org_role":      org_role,
             "is_superadmin": is_superadmin,
+            "credential_version": credential_version,
         },
         expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
@@ -137,6 +148,7 @@ def login(data: UserLogin, db: Session = Depends(get_db)):
         data={
             "user_id": user.id,
             "type":    "refresh",
+            "credential_version": credential_version,
         },
         expires_delta=timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
     )
@@ -153,8 +165,13 @@ def login(data: UserLogin, db: Session = Depends(get_db)):
         redirect = "/"
     else:
         redirect = "/signup"
+    if user.must_change_password:
+        redirect = "/change-password"
 
-    return {
+    must_change_password = bool(user.must_change_password)
+    user.last_login = now_utc()
+
+    result = {
         "access_token": access_token,
         "expires_in":   ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         "refresh_token": refresh_token,
@@ -164,6 +181,8 @@ def login(data: UserLogin, db: Session = Depends(get_db)):
             "email":         user.email,
             "org_id":        org_id,
             "org_role":      org_role,
+            "org_name":      org.name if org else None,
+            "must_change_password": must_change_password,
             "is_superadmin": is_superadmin,
         },
         "trial": {
@@ -172,6 +191,8 @@ def login(data: UserLogin, db: Session = Depends(get_db)):
         },
         "redirect": redirect,
     }
+    db.commit()
+    return result
 
 
 
@@ -193,6 +214,7 @@ def me(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme)):
     user = db.query(User).filter(User.id == user_id).first()
     if not user or not user.is_active:
         raise HTTPException(status_code=401, detail="User not found or inactive")
+    require_current_credentials(user, payload)
 
     org_member = db.query(OrganizationMember).filter(
         OrganizationMember.user_id == user.id
@@ -217,6 +239,7 @@ def me(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme)):
         "org_role": org_member.role if org_member else None,
         "org_id": org_member.organization_id if org_member else None,
         "org_name": org_data.name if org_data else None,
+        "must_change_password": user.must_change_password,
         "is_superadmin": getattr(user, "is_superadmin", False),   # ← add this
     }
 
@@ -224,6 +247,32 @@ def me(db: Session = Depends(get_db), token: str = Depends(oauth2_scheme)):
 
 
 
+
+
+class PasswordChange(BaseModel):
+    current_password: SecretStr = Field(max_length=1024)
+    new_password: Password
+
+
+@router.post("/change-password", status_code=204)
+def change_password(data: PasswordChange, token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+    try:
+        claims = decode_token(token, "access")
+    except JWTError:
+        raise HTTPException(401, "Invalid or expired session") from None
+    user = db.query(User).filter_by(id=claims.get("user_id")).with_for_update().first()
+    if not user or not user.is_active:
+        raise HTTPException(401, "Invalid or expired session")
+    require_current_credentials(user, claims)
+    current = data.current_password.get_secret_value()
+    new = data.new_password.get_secret_value()
+    if not verify_password(current, user.hashed_password):
+        raise HTTPException(400, "Current password is incorrect")
+    if current == new:
+        raise HTTPException(422, "Choose a different password")
+    set_password(user, new, temporary=False)
+    db.commit()
+    return Response(status_code=204)
 
 
 @router.get("/signup-policy")
@@ -324,14 +373,16 @@ def refresh_token(payload: RefreshTokenIn, db: Session = Depends(get_db)):
         user = db.query(User).filter(User.id == user_id).first()
         if not user or not user.is_active:
             raise HTTPException(status_code=401, detail="User not found or inactive")
+        require_current_credentials(user, payload_data)
+        claims = {"user_id": user_id, "credential_version": user.credential_version or 0}
 
         new_access_token = create_access_token(
-            data={"user_id": user_id},
+            data=claims,
             expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
         )
 
         new_refresh_token = create_refresh_token(
-            data={"user_id": user_id},
+            data=claims,
             expires_delta=timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
         )
 

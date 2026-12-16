@@ -24,8 +24,8 @@ export function SectionLabel({
   children: React.ReactNode;
 }) {
   return (
-    <h3 className="mb-3 flex items-center gap-2 border-l-2 border-[#8B6DF2] pl-2 text-xs font-bold uppercase tracking-wide text-subtle">
-      {Icon && <Icon size={14} className="text-[#8B6DF2]" />}
+    <h3 className="mb-3 flex items-center gap-2 border-l-2 border-brand-decor pl-2 text-xs font-bold uppercase tracking-wide text-subtle">
+      {Icon && <Icon size={14} className="text-brand-decor" />}
       {children}
     </h3>
   );
@@ -59,7 +59,7 @@ export function Badge({
   tone?: "purple" | "blue" | "green" | "red" | "slate";
 }) {
   const tones = {
-    purple: "border-accent/25 bg-accent-soft text-accent",
+    purple: "border-brand-decor/25 bg-brand-soft text-brand-link",
     blue: "border-info/25 bg-info-soft text-info",
     green:
       "border-success/25 bg-success-soft text-success",
@@ -86,7 +86,7 @@ export function InitialsAvatar({ name }: { name: string }) {
       .join("")
       .toUpperCase() || "?";
   return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#8B6DF2]/10 text-xs font-bold text-[#8B6DF2]">
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-brand-link">
       {initials}
     </span>
   );

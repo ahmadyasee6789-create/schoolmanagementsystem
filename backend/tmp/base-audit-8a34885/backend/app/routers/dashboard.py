@@ -1,0 +1,281 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from sqlalchemy import func, extract, cast, Date, case
+from datetime import date
+
+from app.db.session import get_db
+from app.models.users import User, OrganizationMember
+from app.models.students import Student
+from app.models.classroom import Classroom, Grade
+from app.models.fee_transection import FeeTransaction
+from app.models.expenses import Expense
+from app.models.student_enrollment import StudentEnrollment
+from app.models.salary_payments import SalaryPayment
+from app.models.student_fee import StudentFee
+from app.routers.auth import get_current_user
+from app.dependencies import get_active_session
+from app.financial_permissions import has_financial_permission
+from app.routers.classes import validate_teacher_class
+from app.models.attendance import Attendance
+from app.models.exams import Exam, ExamPaper, ExamTimetableEntry, Term
+from app.services.dashboard_attendance import dashboard_attendance_summary
+from app.services.business_time import business_today
+router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
+
+
+def redact_dashboard_financials(response, current_user):
+    """Keep the dashboard shape without exposing amounts to nonfinancial roles."""
+    if has_financial_permission(current_user, "view_fees"):
+        return response
+    financials = response.get("financials", {})
+    return {
+        **response,
+        "financials": {
+            "year": financials.get("year"),
+            "revenue": {"yearTotal": 0},
+            "expenses": {
+                "yearTotal": 0, "salaryYearTotal": 0,
+                "pendingSalaryTotal": 0, "combinedYearTotal": 0,
+            },
+            "net": {"yearTotal": 0},
+            "monthlyComparison": [
+                {"month": item["month"], "revenue": 0, "expense": 0,
+                 "salary": 0, "total_expense": 0, "net": 0}
+                for item in financials.get("monthlyComparison", [])
+            ],
+        },
+    }
+
+
+@router.get("/stats")
+def get_dashboard_stats(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    active_session=Depends(get_active_session)
+):
+    # ── Validate membership ───────────────────────────────────────────
+    membership = db.query(OrganizationMember).filter(
+        OrganizationMember.user_id == current_user.id,
+        OrganizationMember.organization_id == current_user.org_id,
+    ).first()
+
+    if not membership:
+        raise HTTPException(status_code=403, detail="User does not belong to any school")
+
+    org_id = membership.organization_id
+    # Cache was shared by every teacher and had no writer invalidation.
+    # Read fresh scoped totals until a complete invalidation strategy exists.
+    # Financial charts use the Karachi calendar year within the active academic session.
+    current_year = business_today().year
+
+    # ── School overview ───────────────────────────────────────────────
+
+    total_teachers = db.query(OrganizationMember).filter(
+        OrganizationMember.organization_id == org_id,
+
+        OrganizationMember.role == "teacher"
+    ).count()
+    if membership.role=="teacher":
+        teacher_classes=db.query(Classroom).filter(
+            Classroom.class_teacher_member_id==membership.id,
+            Classroom.organization_id==org_id,
+            Classroom.academic_year_id == active_session.id
+        ).all()
+        class_ids=[c.id for c in teacher_classes]
+    else:
+        class_ids=db.query(Classroom.id).filter(
+            Classroom.organization_id==org_id,
+            Classroom.academic_year_id == active_session.id
+        ).all()
+        class_ids=[c[0] for c in class_ids]
+    total_students, active_students = db.query(
+        func.count(StudentEnrollment.id),
+        func.coalesce(func.sum(case((
+            Student.is_active.is_(True) & StudentEnrollment.is_active.is_(True), 1
+        ), else_=0)), 0),
+    ).join(Student).filter(
+        StudentEnrollment.classroom_id.in_(class_ids),
+         StudentEnrollment.session_id == active_session.id,
+    Student.organization_id == org_id,
+    ).one()
+    attendance_summary = dashboard_attendance_summary(
+        db, org_id=org_id, active_session=active_session, class_ids=class_ids,
+    )
+    total_classes = len(class_ids)
+
+    upcoming_exams_query = db.query(func.count(ExamTimetableEntry.id)).join(
+        Exam, ExamTimetableEntry.exam_id == Exam.id
+    ).join(Term, Exam.term_id == Term.id).filter(
+        ExamTimetableEntry.organization_id == org_id,
+        Exam.organization_id == org_id,
+        Term.organization_id == org_id,
+        Term.academic_year_id == active_session.id,
+        Exam.is_published.is_(True),
+        ExamTimetableEntry.exam_date >= date.today(),
+    )
+    if membership.role == "teacher":
+        upcoming_exams_query = upcoming_exams_query.join(
+            ExamPaper, ExamTimetableEntry.exam_paper_id == ExamPaper.id
+        ).filter(ExamPaper.classroom_id.in_(class_ids))
+    upcoming_exams = upcoming_exams_query.scalar() or 0
+
+    spc_query = (
+    db.query(
+        Grade.name.label("grade_name"),
+        Classroom.section.label("class_name"),
+        func.count(StudentEnrollment.id).label("student_count")
+    )
+    .join(Classroom, Classroom.grade_id == Grade.id)
+    .join(StudentEnrollment, StudentEnrollment.classroom_id == Classroom.id)
+    .filter(Classroom.organization_id == org_id, Classroom.academic_year_id == active_session.id, StudentEnrollment.session_id == active_session.id)
+)
+
+    if membership.role == "teacher":
+      spc_query = spc_query.filter(
+        Classroom.class_teacher_member_id == membership.id
+    )
+
+    students_per_class = (
+    spc_query
+    .group_by(Grade.name, Grade.display_order, Classroom.section)
+    .order_by(Grade.display_order, Classroom.section)
+    .all()
+)
+
+    # ── Revenue — fee transactions (current year) ─────────────────────
+    revenue_query = (
+    db.query(
+        extract("month", FeeTransaction.payment_date).label("month"),
+        func.coalesce(func.sum(FeeTransaction.amount), 0).label("revenue")
+    )
+    .filter(
+        FeeTransaction.organization_id == org_id,
+        FeeTransaction.session_id == active_session.id,
+        extract("year", FeeTransaction.payment_date) == current_year
+    )
+    .group_by(extract("month", FeeTransaction.payment_date))
+    .order_by(extract("month", FeeTransaction.payment_date))
+
+    .all()
+)
+    revenue_dict = {int(m): float(a) for m, a in revenue_query}
+
+    # ── Operational expenses (current year) ───────────────────────────
+    expense_query = (
+        db.query(
+            extract("month", cast(Expense.expense_date, Date)).label("month"),
+            func.coalesce(func.sum(Expense.amount), 0).label("expense")
+        )
+        .filter(
+            Expense.organization_id == org_id,
+            Expense.academic_year_id == active_session.id,
+            extract("year", cast(Expense.expense_date, Date)) == current_year
+        )
+        .group_by("month")
+        .order_by("month")
+        .all()
+    )
+    expense_dict = {int(m): float(a) for m, a in expense_query}
+
+    # ── Salary payments — paid only (current year) ────────────────────
+    salary_query = (
+        db.query(
+            SalaryPayment.month.label("month"),
+            func.coalesce(func.sum(SalaryPayment.net_amount), 0).label("salary")
+        )
+        .filter(
+            SalaryPayment.organization_id == org_id,
+            SalaryPayment.session_id == active_session.id,
+            SalaryPayment.status == "paid",
+            SalaryPayment.year == current_year
+        )
+        .group_by(SalaryPayment.month)
+        .order_by(SalaryPayment.month)
+        .all()
+    )
+    salary_dict = {int(m): float(a) for m, a in salary_query}
+
+    # ── Total paid salaries this year ─────────────────────────────────
+    total_year_salary = sum(salary_dict.values())
+
+    # ── Pending salaries this year (generated but not yet paid) ───────
+    pending_salary_total = db.query(
+        func.coalesce(func.sum(SalaryPayment.net_amount), 0)
+    ).filter(
+        SalaryPayment.organization_id == org_id,
+            SalaryPayment.session_id == active_session.id,
+        SalaryPayment.status == "pending",
+        SalaryPayment.year == current_year
+    ).scalar() or 0
+
+    # ── Normalized 12-month structure ─────────────────────────────────
+    monthly_comparison = []
+    total_year_revenue = 0
+    total_year_expense = 0  # operational only
+    total_year_total_expense = 0  # operational + salaries
+
+    for month in range(1, 13):
+        revenue = revenue_dict.get(month, 0)
+        expense = expense_dict.get(month, 0)
+        salary  = salary_dict.get(month, 0)
+        total_exp = expense + salary
+        net = revenue - total_exp
+
+        total_year_revenue       += revenue
+        total_year_expense       += expense
+        total_year_total_expense += total_exp
+
+        monthly_comparison.append({
+            "month":   month,
+            "revenue": revenue,
+            "expense": expense,           # operational expenses only
+            "salary":  salary,            # salary payouts
+            "total_expense": total_exp,   # expense + salary combined
+            "net":     net                # revenue - (expense + salary)
+        })
+
+    net_year_total = total_year_revenue - total_year_total_expense
+
+    # ── Response ──────────────────────────────────────────────────────
+    response= {
+        "overview": {
+            "students": {
+                "total":    total_students,
+                "active":   active_students,
+                "inactive": total_students - active_students,
+            },
+            "faculty":  total_teachers,
+            "classes":  total_classes,
+            "upcomingExams": upcoming_exams,
+            "activeAcademicYear": active_session.name,
+            "studentsPerClass": [
+                # ✅ Combine them server-side before sending
+{"class": f"{row.grade_name} {row.class_name}", "students": row.student_count}
+for row in students_per_class
+            ],
+     },
+        "attendance": attendance_summary,
+
+        "financials": {
+            "year": current_year,
+
+            "revenue": {
+                "yearTotal": round(total_year_revenue, 2),
+            },
+
+            "expenses": {
+                "yearTotal":          round(total_year_expense, 2),        # operational
+                "salaryYearTotal":    round(total_year_salary, 2),         # paid salaries
+                "pendingSalaryTotal": round(float(pending_salary_total), 2), # unpaid
+                "combinedYearTotal":  round(total_year_total_expense, 2),  # both combined
+            },
+
+            "net": {
+                "yearTotal": round(net_year_total, 2),  # revenue - (expenses + salaries)
+            },
+
+            "monthlyComparison": monthly_comparison,
+        },
+    }
+    response = redact_dashboard_financials(response, current_user)
+    return response

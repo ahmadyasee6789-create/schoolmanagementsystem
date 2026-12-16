@@ -19,7 +19,7 @@ export function SourceBadge({ source }: { source: string }) {
     <span
       className={`inline-flex h-[22px] items-center rounded-md border px-2 text-[11px] font-bold ${
         isMember
-          ? "border-indigo-400/30 bg-indigo-50 text-indigo-600 dark:border-indigo-400/20 dark:bg-indigo-500/10 dark:text-indigo-400"
+          ? "border-brand-decor/25 bg-brand-soft text-brand-link"
           : "border-emerald-400/30 bg-emerald-50 text-emerald-600 dark:border-emerald-400/20 dark:bg-emerald-500/10 dark:text-emerald-400"
       }`}
     >

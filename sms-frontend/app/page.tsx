@@ -4,7 +4,7 @@ import { ArrowUpRight, Check, ShieldCheck } from "lucide-react";
 import SchoolixLogo from "@/components/brand/SchoolixLogo";
 import LandingNavigation from "@/components/marketing/LandingNavigation";
 import ProductPreview from "@/components/marketing/ProductPreview";
-import { FeatureSection, TrustSection, WhySection, ScreensSection, PricingSection, TestimonialSection, FaqSection, FinalCta } from "@/components/marketing/LandingSections";
+import { FeatureSection, TrustSection, WhySection, ScreensSection, WorkflowSection, PricingSection, FaqSection, FinalCta } from "@/components/marketing/LandingSections";
 import { contactEmail, demoHref, demoUrl, siteUrl } from "@/app/lib/publicSite";
 import styles from "@/components/marketing/LandingPage.module.css";
 
@@ -24,24 +24,24 @@ export default function LandingPage() {
     <main id="main-content">
       <section className={`${styles.container} ${styles.hero}`} aria-labelledby="hero-title">
         <div className={styles.heroCopy}>
-          <p className={styles.heroEyebrow}><span />School management, thoughtfully connected</p>
-          <h1 id="hero-title">School days,<br /><span>made simpler.</span></h1>
-          <p className={styles.heroDescription}>Bring student records, attendance, fees and exams into one connected workspace for the people who run your school.</p>
+          <p className={styles.heroEyebrow}><span />A connected workspace for your school</p>
+          <h1 id="hero-title">Run your school.<br /><span>All in one place.</span></h1>
+          <p className={styles.heroDescription}>Coordinate student records, attendance, fees and exams in one workspace for administrators, teachers and finance teams.</p>
           <div className={styles.heroActions}>
             <Link href="/signup" prefetch={false} className={styles.primaryButton}>Start Free Trial <ArrowUpRight size={19} aria-hidden="true" /></Link>
             <a href={demoHref ?? "#contact"} className={styles.textButton}>Book Demo <ArrowUpRight size={16} aria-hidden="true" /></a>
             <a href={contactEmail ? `mailto:${contactEmail}?subject=Schoolix%20sales%20enquiry` : "#contact"} className={styles.textButton}>Contact Sales</a>
           </div>
-          <p className={styles.heroFootnote}><ShieldCheck size={17} aria-hidden="true" />A dedicated workspace with access for the right people.</p>
+          <p className={styles.heroFootnote}><ShieldCheck size={17} aria-hidden="true" />Clear school workspaces with role-based access for your team.</p>
         </div>
         <div className={styles.heroVisual}><div className={styles.previewHalo} /><ProductPreview /><div className={styles.heroAnnotation}><span><Check size={15} aria-hidden="true" /></span>Everything, in its place.</div></div>
       </section>
       <TrustSection />
       <FeatureSection />
-      <WhySection />
       <ScreensSection />
+      <WhySection />
+      <WorkflowSection />
       <PricingSection />
-      <TestimonialSection />
       <FaqSection />
       <FinalCta demoHref={demoHref} demoUrl={demoUrl} contactEmail={contactEmail} />
     </main>

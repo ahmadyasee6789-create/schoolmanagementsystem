@@ -68,11 +68,11 @@ export default function TopbarUserMenu({
         onClick={() => setOpen((v) => !v)}
         className={`flex items-center gap-1 rounded-[10px] border px-[10px] py-[6px] transition-colors duration-200 sm:gap-2 sm:px-3 ${
           open
-            ? "border-accent bg-accent-soft"
-            : "border-line hover:border-accent hover:bg-hover"
+            ? "border-brand-decor bg-brand-soft"
+            : "border-line hover:border-brand-decor hover:bg-hover"
         }`}
       >
-        <div className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-[#8B6DF2] text-[0.72rem] font-bold text-white">
+        <div className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-brand-action text-[0.72rem] font-bold text-brand-on-action">
           {initials}
         </div>
 

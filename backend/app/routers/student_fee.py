@@ -28,18 +28,21 @@ from app.services.multi_fee_collection import preview_collection, collect_multi
 from app.services.fee_reads import (scoped_payment, payment_info, receipt_info,
                                     student_fee_history, student_payments)
 from app.services.school_logo import organization_logo
+from app.services.fee_timing import measure_fee_route
 from app.routers.receptTemp import render_multi_fee_receipt
 
 router = APIRouter(prefix="/fees", tags=["Fees"])
 
 
 @router.post("/collection/preview", response_model=CollectionPreviewResponse)
+@measure_fee_route
 def preview_multi_collection(request: CollectionPreviewRequest, db: Session = Depends(get_db),
                              current_user=Depends(get_current_user)):
     return preview_collection(db, current_user, request)
 
 
 @router.post("/collection/multi", response_model=CollectionResponse)
+@measure_fee_route
 def collect_multi_payment(request: CollectionRequest, db: Session = Depends(get_db),
                           current_user=Depends(get_current_user),
                           idempotency_key: str = Header(..., alias="Idempotency-Key", min_length=8, max_length=128)):
@@ -47,6 +50,7 @@ def collect_multi_payment(request: CollectionRequest, db: Session = Depends(get_
 
 
 @router.get("/students/{student_id}/history")
+@measure_fee_route
 def get_student_fee_history(student_id: int, session_id: int | None = Query(None, gt=0),
                             page: int = Query(1, ge=1), limit: int = Query(100, ge=1, le=200),
                             db: Session = Depends(get_db), current_user=Depends(get_current_user)):
@@ -54,6 +58,7 @@ def get_student_fee_history(student_id: int, session_id: int | None = Query(None
 
 
 @router.get("/students/{student_id}/payments")
+@measure_fee_route
 def get_student_payments(student_id: int, session_id: int | None = Query(None, gt=0),
                          page: int = Query(1, ge=1), limit: int = Query(50, ge=1, le=200),
                          db: Session = Depends(get_db), current_user=Depends(get_current_user)):
@@ -147,6 +152,7 @@ def generate_monthly_fees(
 
 
 @router.post("/{fee_id}/collect")
+@measure_fee_route
 def collect_payment(
     fee_id: int,
     payment: PaymentCreate,

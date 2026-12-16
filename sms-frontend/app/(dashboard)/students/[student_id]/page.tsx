@@ -30,7 +30,8 @@ function StudentDetailsContent({ studentId }: { studentId: number }) {
   const [feeRefreshKey, setFeeRefreshKey] = useState(0);
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const role = useAuthStore((state) => state.user?.org_role);
-  const canEdit = !!role && ["manager", "admin", "teacher"].includes(role);
+  const canEdit = role === "manager" || role === "admin";
+  const visibleTabs = role === "teacher" ? tabs.filter(item => item.id !== "fees") : tabs;
 
   if (!Number.isSafeInteger(studentId) || studentId <= 0) return <StudentError message="This student link is invalid. Return to Students and select a student." />;
   if (query.isPending) return <StudentSkeleton />;
@@ -65,18 +66,18 @@ function StudentDetailsContent({ studentId }: { studentId: number }) {
       </div>
     </header>
     <div role="tablist" aria-label="Student information" className="mb-6 flex overflow-x-auto border-b border-slate-200 dark:border-white/10">
-      {tabs.map(({ id, label, icon: Icon }, index) => <button key={id} ref={(element) => { tabButtons.current[index] = element; }} type="button" role="tab" id={`student-tab-${id}`} aria-selected={tab === id} aria-controls={`student-panel-${id}`} tabIndex={tab === id ? 0 : -1}
+      {visibleTabs.map(({ id, label, icon: Icon }, index) => <button key={id} ref={(element) => { tabButtons.current[index] = element; }} type="button" role="tab" id={`student-tab-${id}`} aria-selected={tab === id} aria-controls={`student-panel-${id}`} tabIndex={tab === id ? 0 : -1}
         onClick={() => setTab(id)} onKeyDown={(event) => {
           let next = index;
-          if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
-          else if (event.key === "ArrowLeft") next = (index + tabs.length - 1) % tabs.length;
+          if (event.key === "ArrowRight") next = (index + 1) % visibleTabs.length;
+          else if (event.key === "ArrowLeft") next = (index + visibleTabs.length - 1) % visibleTabs.length;
           else if (event.key === "Home") next = 0;
-          else if (event.key === "End") next = tabs.length - 1;
+          else if (event.key === "End") next = visibleTabs.length - 1;
           else return;
-          event.preventDefault(); setTab(tabs[next].id); tabButtons.current[next]?.focus();
+          event.preventDefault(); setTab(visibleTabs[next].id); tabButtons.current[next]?.focus();
         }} className={`flex flex-1 shrink-0 items-center justify-center gap-2 border-b-2 px-2 py-3 text-xs font-semibold sm:text-sm lg:flex-none lg:px-5 ${tab === id ? "border-[#8B6DF2] text-[#8B6DF2]" : "border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"}`}><Icon size={16} className="hidden lg:block" />{label}</button>)}
     </div>
-    {tabs.map(({ id }) => <div key={id} role="tabpanel" id={`student-panel-${id}`} aria-labelledby={`student-tab-${id}`} hidden={tab !== id} tabIndex={0}>
+    {visibleTabs.map(({ id }) => <div key={id} role="tabpanel" id={`student-panel-${id}`} aria-labelledby={`student-tab-${id}`} hidden={tab !== id} tabIndex={0}>
       {tab === id && (id === "overview" ? <StudentOverview student={student} /> : id === "fees" ? <StudentFeesTab studentId={studentId} studentName={name} className={enrollment?.class_name ?? undefined} refreshKey={feeRefreshKey} /> : id === "attendance" ? <StudentAttendanceTab /> : student.active_session ? <StudentResultsTab studentId={studentId} /> : <p className="text-sm text-slate-500 dark:text-slate-400">Activate an academic session to view exam results.</p>)}
     </div>)}
     {editing && <EditStudentDialog studentId={studentId} onClose={() => setEditing(false)} onSaved={() => setFeeRefreshKey((value) => value + 1)} />}

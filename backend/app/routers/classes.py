@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session,joinedload
 from app.db.session import get_db
 from app.routers.auth import get_current_user
+from app.services.staff_permissions import teacher_class_scope
 from app.models.users import User,OrganizationMember
 from app.models.classroom import Classroom, Grade
 from app.models.attendance import Attendance
@@ -47,6 +48,8 @@ def get_classes(
     )
     if session_id is not None:
         query = query.filter(Classroom.academic_year_id == session_id)
+    if current_user.org_role == "teacher":
+        query = query.filter(teacher_class_scope(current_user))
     classes = query.all()
     
 
@@ -86,7 +89,7 @@ def assign_teacher(
         OrganizationMember.organization_id == current_user.org_id,
     ).first()
 
-    if not membership or membership.role != "admin":
+    if not membership or membership.role not in {"admin", "manager"}:
         raise HTTPException(status_code=403, detail="Only admin can assign teachers")
 
     # Validate teacher
@@ -131,7 +134,7 @@ def update_classroom(
     membership = db.query(OrganizationMember).filter_by(
         user_id=current_user.id, organization_id=current_user.org_id,
     ).first()
-    if not membership or membership.role != "admin":
+    if not membership or membership.role not in {"admin", "manager"}:
         raise HTTPException(403, "Only school administrators can update classrooms")
     classroom = db.query(Classroom).filter_by(id=class_id, organization_id=membership.organization_id).first()
     if not classroom:
@@ -175,7 +178,7 @@ def delete_classroom(
     membership = db.query(OrganizationMember).filter_by(
         user_id=current_user.id, organization_id=current_user.org_id,
     ).first()
-    if not membership or membership.role != "admin":
+    if not membership or membership.role not in {"admin", "manager"}:
         raise HTTPException(403, "Only school administrators can delete classrooms")
     classroom = db.query(Classroom).filter_by(id=class_id, organization_id=membership.organization_id).first()
     if not classroom:

@@ -7,16 +7,16 @@ let openModals = 0;
 let originalBodyOverflow = "";
 
 export const inputClass =
-  "w-full rounded-lg border border-line bg-input px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-accent disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-lg border border-line bg-input px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-subtle focus:border-brand-focus disabled:cursor-not-allowed disabled:opacity-50";
 export const secondaryButtonClass =
   "rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-secondary transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40";
 export const primaryButtonClass =
-  "rounded-lg bg-action px-4 py-2 text-sm font-semibold text-on-action transition-colors hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40";
+  "rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-brand-on-action transition-colors hover:bg-brand-action-hover disabled:cursor-not-allowed disabled:opacity-40";
 
 export function LoadingState() {
   return (
     <div className="flex justify-center py-16">
-      <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#8B6DF2]/20 border-t-[#8B6DF2]" />
+      <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-brand-decor/20 border-t-brand-decor" />
     </div>
   );
 }
