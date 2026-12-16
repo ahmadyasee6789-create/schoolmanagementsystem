@@ -4,25 +4,20 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/app/lib/api";
 import { contactEmail, demoHref } from "@/app/lib/publicSite";
-import { useAuthStore } from "@/app/store/authStore";
-
-type Subscription = {
-  status: "trial" | "active" | "expired" | "suspended";
-  trial_end_at: string | null;
-  school_name: string;
-  plan: string;
-  email: string;
-  phone: string | null;
-};
+import { useAuthStore, type WorkspaceSubscription } from "@/app/store/authStore";
 
 export default function SubscriptionGate({ children }: { children: React.ReactNode }) {
   const user = useAuthStore(state => state.user);
+  const restored = useAuthStore(state => state.restoredSubscription);
+  const initial = restored?.userId === user?.id && restored?.orgId === user?.org_id ? restored : null;
   const subscription = useQuery({
     queryKey: ["workspace-subscription", user?.id, user?.org_id],
-    queryFn: async () => (await api.get<{ subscription: Subscription | null }>("/auth/me")).data.subscription,
+    queryFn: async () => (await api.get<{ subscription: WorkspaceSubscription | null }>("/auth/me")).data.subscription,
     enabled: Boolean(user?.org_id && !user.is_superadmin),
+    initialData: initial ? initial.value : undefined,
+    initialDataUpdatedAt: initial?.fetchedAt,
     refetchInterval: 15000,
-    staleTime: 0,
+    staleTime: 15000,
   });
   const refetch = subscription.refetch;
   useEffect(() => {

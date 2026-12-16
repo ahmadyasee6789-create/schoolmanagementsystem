@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useAuthStore } from "@/app/store/authStore";
 import { api } from "@/app/lib/api";
 import { Users, TrendingUp, TrendingDown, Banknote, Receipt, GraduationCap, UserRound, CalendarDays, ArrowUpRight, CircleDashed, CreditCard, CalendarClock, Activity } from "lucide-react";
@@ -13,11 +14,14 @@ import StatCard from "@/components/StatCard";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import DashboardLoading from "@/components/dashboard/DashboardLoading";
 import DashboardError from "@/components/dashboard/DashboardError";
-import AttendanceChart, { type AttendanceSummary } from "@/components/dashboard/StudentsStatusChart";
-import StudentsPerClassChart from "@/components/dashboard/StudentsPerClassChart";
-import MonthlyFinancialChart from "@/components/dashboard/MonthlyFinancialChart";
+import type { AttendanceSummary } from "@/components/dashboard/StudentsStatusChart";
 import YearSummaryCard from "@/components/dashboard/YearSummaryCard";
 import { fmt } from "@/components/dashboard/CustomTooltip";
+
+const ChartLoading = () => <div role="status" aria-label="Loading chart" className="h-80 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#161D2B]" />;
+const AttendanceChart = dynamic(() => import("@/components/dashboard/StudentsStatusChart"), { loading: ChartLoading });
+const StudentsPerClassChart = dynamic(() => import("@/components/dashboard/StudentsPerClassChart"), { loading: ChartLoading });
+const MonthlyFinancialChart = dynamic(() => import("@/components/dashboard/MonthlyFinancialChart"), { loading: ChartLoading });
 
 type DashboardStats = {
   overview: { students: { total: number; active: number; inactive: number }; faculty: number;

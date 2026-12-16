@@ -2,6 +2,15 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { api } from "../lib/api";
 
+export type WorkspaceSubscription = {
+  status: "trial" | "active" | "expired" | "suspended";
+  trial_end_at: string | null;
+  school_name: string;
+  plan: string;
+  email: string;
+  phone: string | null;
+};
+
 type User = {
   id: number;
   full_name: string;
@@ -20,6 +29,7 @@ type AuthState = {
   hydrated: boolean;
   authReady: boolean;
   refreshToken: string | null;
+  restoredSubscription: { userId: number; orgId: number | undefined; value: WorkspaceSubscription | null; fetchedAt: number } | null;
 
   setSession: (token: string, expiresIn: number, refreshToken: string) => void;
   clearSession: () => void;
@@ -38,6 +48,7 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       expiresAt: null,
       refreshToken: null,
+      restoredSubscription: null,
       loading: true,
       hydrated: false,
       authReady: false,
@@ -58,12 +69,13 @@ export const useAuthStore = create<AuthState>()(
           hydrated: true,
           authReady: false,
           refreshToken: null,
+          restoredSubscription: null,
         }),
 
       setToken: (token) => set({ token }),
 
       login: async (email, password) => {
-        set({ loading: true });
+        set({ loading: true, restoredSubscription: null });
         try{
         const res = await api.post("/auth/login", { email, password });
 
@@ -111,6 +123,7 @@ export const useAuthStore = create<AuthState>()(
           const res = await api.get("/auth/me");
           set({
             user:{ ...res.data, org_name: res.data.org_name, },
+            restoredSubscription: Object.hasOwn(res.data, "subscription") ? { userId: res.data.id, orgId: res.data.org_id, value: res.data.subscription, fetchedAt: Date.now() } : null,
             //
             // user: res.data,
             loading: false,
@@ -126,6 +139,7 @@ export const useAuthStore = create<AuthState>()(
               const res = await api.get("/auth/me");
               set({
                 user: { ...res.data, org_name: res.data.org_name, },
+                restoredSubscription: Object.hasOwn(res.data, "subscription") ? { userId: res.data.id, orgId: res.data.org_id, value: res.data.subscription, fetchedAt: Date.now() } : null,
                 // user: res.data,
                 loading: false,
                 hydrated: true,
