@@ -24,6 +24,7 @@ export default function EmployeeEditor({ employee, onSaved, onCancel }: {
 }) {
   const queries = useQueryClient();
   const [removePhoto, setRemovePhoto] = useState(false);
+  const [loginEnabled, setLoginEnabled] = useState(employee?.login_enabled ?? employee?.role !== "staff");
   const save = useMutation({
     gcTime: 0,
     mutationFn: async (data: FormData) => {
@@ -41,12 +42,13 @@ export default function EmployeeEditor({ employee, onSaved, onCancel }: {
         });
       }
       const payload = {
-        ...Object.fromEntries(fields.map(([field]) => [field, data.get(field)])),
-        address: data.get("address"),
+        ...Object.fromEntries(fields.map(([field]) => [field, data.get(field) || null])),
+        address: data.get("address") || null,
         role: data.get("role"),
         status: data.get("status"),
         temporary_password: data.get("temporary_password") || null,
         profile_photo: profilePhoto,
+        login_enabled: loginEnabled,
       };
       const result = employee
         ? await api.put<SavedEmployee>("/employees/" + employee.id, payload)
@@ -76,10 +78,10 @@ export default function EmployeeEditor({ employee, onSaved, onCancel }: {
   return <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
     {fields.map(([field, label, type, maxLength]) => <label key={field} className="grid gap-1.5 text-sm font-medium">
       {label}
-      <Input name={field} type={type} defaultValue={employee?.[field] ?? ""} maxLength={maxLength} required />
+      <Input name={field} type={type} defaultValue={employee?.[field] ?? ""} maxLength={maxLength} required={field === "email" ? loginEnabled : false} />
     </label>)}
     <label className="grid gap-1.5 text-sm font-medium">Role
-      <select required name="role" className={selectClass} defaultValue={employeeRoles.find(role => role === currentRole) ?? (employee ? "" : "teacher")}>
+      <select required name="role" className={selectClass} defaultValue={employeeRoles.find(role => role === currentRole) ?? (employee ? "" : "teacher")} onChange={event => { if (event.target.value === "staff") setLoginEnabled(false); }}>
         <option value="" disabled>Select a role</option>
         {employeeRoles.map(role => <option key={role} value={role}>{role[0].toUpperCase() + role.slice(1)}</option>)}
       </select>
@@ -90,7 +92,7 @@ export default function EmployeeEditor({ employee, onSaved, onCancel }: {
       </select>
     </label>
     <label className="grid gap-1.5 text-sm font-medium">Address
-      <textarea name="address" required maxLength={500} defaultValue={employee?.address ?? ""} className="min-h-20 rounded-md border border-line bg-input p-2" />
+      <textarea name="address" required={loginEnabled} maxLength={500} defaultValue={employee?.address ?? ""} className="min-h-20 rounded-md border border-line bg-input p-2" />
     </label>
     <label className="grid gap-1.5 text-sm font-medium">Profile photo (optional)
       <Input name="photo" type="file" accept="image/jpeg,image/png" className="py-2" />
@@ -99,7 +101,10 @@ export default function EmployeeEditor({ employee, onSaved, onCancel }: {
     {employee?.profile_photo && <label className="flex items-center gap-2 text-sm">
       <input type="checkbox" checked={removePhoto} onChange={event => setRemovePhoto(event.target.checked)} /> Remove current photo
     </label>}
-    {!employee?.has_login && <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">Temporary password (optional)
+    <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2"><input type="checkbox" name="login_enabled" checked={loginEnabled} onChange={event => setLoginEnabled(event.target.checked)} /> System login access
+      <span className="text-xs font-normal text-secondary">Disable for payroll-only staff such as guards and cleaners.</span>
+    </label>
+    {loginEnabled && !employee?.has_login && <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">Temporary password (optional)
       <Input name="temporary_password" type="password" autoComplete="new-password" minLength={15} maxLength={128} />
       <span className="text-xs text-secondary">Leave blank to generate a password. The employee changes it at first sign-in.</span>
     </label>}

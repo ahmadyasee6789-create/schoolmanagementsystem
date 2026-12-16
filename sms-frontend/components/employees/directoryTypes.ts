@@ -1,4 +1,4 @@
-export const employeeRoles = ["admin", "manager", "accountant", "teacher"] as const;
+export const employeeRoles = ["admin", "manager", "accountant", "teacher", "staff"] as const;
 export const employeeStatuses = ["active", "inactive"] as const;
 
 export type EmployeeRow = {
@@ -9,6 +9,7 @@ export type EmployeeRow = {
   role: string;
   status: string | null;
   joining_date: string | null;
+  login_enabled: boolean;
 };
 
 export type EmployeeDetail = EmployeeRow & {
