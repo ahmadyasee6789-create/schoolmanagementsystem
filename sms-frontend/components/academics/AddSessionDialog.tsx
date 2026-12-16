@@ -93,7 +93,7 @@ export default function AddSessionDialog({
           <button
             onClick={onSave}
             disabled={saving || !canSave}
-            className="rounded-[10px] bg-[#8B6DF2] px-5 py-2 text-sm font-semibold text-[#111827] transition-colors hover:bg-indigo-400 disabled:cursor-not-allowed disabled:bg-indigo-500/20 disabled:text-slate-400"
+            className="rounded-[10px] bg-action px-5 py-2 text-sm font-semibold text-on-action transition-colors hover:bg-action-hover disabled:cursor-not-allowed disabled:bg-indigo-500/20 disabled:text-slate-400"
           >
             {saving ? "Creating…" : "Save Session"}
           </button>

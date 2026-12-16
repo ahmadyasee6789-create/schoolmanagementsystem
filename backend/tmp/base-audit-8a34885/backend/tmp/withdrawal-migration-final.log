@@ -1,0 +1,8 @@
+test_migration_upgrade_and_downgrade_preserve_enrollments (test_student_withdrawals.StudentWithdrawalTests.test_migration_upgrade_and_downgrade_preserve_enrollments) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.489s
+
+OK

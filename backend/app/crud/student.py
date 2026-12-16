@@ -245,7 +245,7 @@ def get_students(
             "grade_name": grade_name_val,
             "section": section,
             "roll_number": roll_number,
-            "discount_percent": discount_percent,
+            "discount_percent": 0 if member.role == "teacher" else discount_percent,
         }
         for s, grade_name_val, section, roll_number, discount_percent in rows
     ], total

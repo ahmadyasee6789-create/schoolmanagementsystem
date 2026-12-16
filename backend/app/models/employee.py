@@ -1,5 +1,5 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Date, ForeignKeyConstraint, UniqueConstraint, CheckConstraint
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, Integer, String, ForeignKey, Date, DateTime, Text, ForeignKeyConstraint, UniqueConstraint, CheckConstraint, func
+from sqlalchemy.orm import deferred, relationship
 from app.db.base import Base
 
 class Employee(Base):
@@ -29,5 +29,10 @@ class Employee(Base):
     role= Column(String,nullable=False)
     joining_date = Column(Date, nullable=True)
     status = Column(String, default="active")
+    government_id = Column(String(40))
+    address = Column(String(500))
+    profile_photo = deferred(Column(Text))
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
 
     organization = relationship("Organization",back_populates="employees")

@@ -23,6 +23,13 @@ export const C = {
   button: 'var(--button)',
   buttonHover: 'var(--button-hover)',
   onButton: 'var(--on-button)',
+  brandAction: 'var(--brand-action)',
+  brandActionHover: 'var(--brand-action-hover)',
+  brandOnAction: 'var(--brand-on-action)',
+  brandLink: 'var(--brand-link)',
+  brandSoft: 'var(--brand-soft)',
+  brandFocus: 'var(--brand-focus)',
+  brandDecor: 'var(--brand-decor)',
 } as const;
 
 export const FONT = 'Arial, Helvetica, sans-serif';

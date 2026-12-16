@@ -1,5 +1,6 @@
 """Preview and atomic multi-month collection on Phase 1 obligations/allocations."""
 from datetime import date
+from collections import defaultdict
 from decimal import Decimal
 import hashlib
 import json
@@ -65,8 +66,9 @@ def _read(query, lock=False):
     return query.with_for_update() if lock else query
 
 
-def _build_preview(db, org_id, request, *, lock=False):
+def _build_preview(db, org_id, request, *, lock=False, quote_context=None):
     """No writes, including no autoflush. Locking is only used at confirmation."""
+    quote_context = {} if quote_context is None else quote_context
     student = _read(db.query(Student).filter_by(id=request.student_id, organization_id=org_id), lock).first()
     session = _read(db.query(AcademicSession).filter_by(id=request.session_id, organization_id=org_id), lock).first()
     if student is None or session is None:
@@ -91,7 +93,15 @@ def _build_preview(db, org_id, request, *, lock=False):
 
     fees = _read(db.query(StudentFee).filter_by(organization_id=org_id, student_id=student.id)
                  .order_by(StudentFee.session_id, StudentFee.billing_period, StudentFee.id), lock).all()
-    balances = {fee.id: reconciled_fee_balance(db, fee) for fee in fees}
+    fee_ids = [fee.id for fee in fees]
+    allocations_by_fee, discounts_by_fee = defaultdict(list), defaultdict(list)
+    if fee_ids:
+        for allocation in db.query(FeeAllocation).filter(FeeAllocation.student_fee_id.in_(fee_ids)).all():
+            allocations_by_fee[allocation.student_fee_id].append(allocation)
+        for adjustment in db.query(FeeYearlyDiscount).filter(FeeYearlyDiscount.student_fee_id.in_(fee_ids)).all():
+            discounts_by_fee[adjustment.student_fee_id].append(adjustment)
+    balances = {fee.id: reconciled_fee_balance(db, fee, allocations=allocations_by_fee[fee.id],
+                                               yearly_discounts=discounts_by_fee[fee.id]) for fee in fees}
     existing = {f.billing_period: f for f in fees if f.session_id == session.id}
     obligations = []
     admission_planned = False
@@ -100,7 +110,7 @@ def _build_preview(db, org_id, request, *, lock=False):
         if fee is not None:
             if (month in request.exam_periods and fee.exam_fee == 0) or (month == request.admission_period and fee.admission_fee == 0):
                 raise HTTPException(409, "An issued fee snapshot cannot be changed to add optional heads")
-            obligations.append(fee_line(fee, yearly_discount_amount=yearly_discount_total(db, fee)))
+            obligations.append(fee_line(fee, yearly_discount_amount=yearly_discount_total(db, fee, adjustments=discounts_by_fee[fee.id])))
         else:
             if month == request.admission_period and any(f.admission_fee > 0 for f in existing.values()):
                 raise HTTPException(409, "Admission has already been charged in this session")
@@ -108,6 +118,7 @@ def _build_preview(db, org_id, request, *, lock=False):
                 db, org_id=org_id, student_id=student.id, session_id=session.id, period=period,
                 include_admission_fee=month == request.admission_period,
                 include_exam_fee=month in request.exam_periods, admission_planned=admission_planned, lock=lock,
+                context=quote_context,
             )
             admission_planned |= values["admission_fee"] > 0
             obligations.append(fee_line(values, generated=True))
@@ -126,7 +137,12 @@ def _build_preview(db, org_id, request, *, lock=False):
 
     payments = _read(db.query(FeeTransaction).filter_by(organization_id=org_id, student_id=student.id, session_id=session.id)
                      .order_by(FeeTransaction.payment_date, FeeTransaction.id), lock).all()
-    credits = [{"transaction_id": p.id, "receipt_no": p.receipt_no, "available": remaining_credit(db, p)} for p in payments]
+    allocations_by_payment = defaultdict(list)
+    if payments:
+        for allocation in db.query(FeeAllocation).filter(FeeAllocation.transaction_id.in_([p.id for p in payments])).all():
+            allocations_by_payment[allocation.transaction_id].append(allocation)
+    credits = [{"transaction_id": p.id, "receipt_no": p.receipt_no,
+                "available": remaining_credit(db, p, allocations=allocations_by_payment[p.id])} for p in payments]
     credits = [c for c in credits if c["available"] > 0]
     available = sum((c["available"] for c in credits), ZERO)
     total = sum((Decimal(f["outstanding"]) for f in obligations), ZERO)
@@ -211,9 +227,10 @@ def collect_multi(db, current_user, request, idempotency_key):
             return result
         if db.query(FeeTransaction.id).filter_by(organization_id=org_id, idempotency_key=idempotency_key).first():
             raise HTTPException(409, "This Idempotency-Key was already used for another payment")
+        quote_context = {}
         try:
             with db.no_autoflush:
-                preview = _build_preview(db, org_id, request, lock=True)
+                preview = _build_preview(db, org_id, request, lock=True, quote_context=quote_context)
         except HTTPException as exc:
             # A previously valid preview can become an overpayment, lose its
             # credit/rate, or fall outside edited enrollment dates. Confirmation
@@ -231,6 +248,7 @@ def collect_multi(db, current_user, request, idempotency_key):
                 db, org_id=org_id, student_id=request.student_id, session_id=request.session_id, period=period,
                 include_admission_fee=line["billing_period"] == request.admission_period,
                 include_exam_fee=line["billing_period"] in request.exam_periods,
+                quote_context=quote_context,
             )
             fees[line["billing_period"]] = fee
         payment = None

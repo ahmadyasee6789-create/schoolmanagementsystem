@@ -17,17 +17,17 @@ export default function SidebarItem({ item, isActive, collapsed }: SidebarItemPr
       aria-label={collapsed ? `${item.label}${item.badge != null ? `, ${item.badge}` : ""}` : undefined}
       title={collapsed ? `${item.label}${item.badge != null ? ` · ${item.badge}` : ""}` : undefined}
       className={`
-        group relative flex items-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6DF2]/60
+        group relative flex items-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-focus/60
         ${collapsed ? "justify-center h-10 w-10 mx-auto" : "min-h-10 gap-2.5 px-3 py-2.5"}
         ${
           isActive
-            ? "bg-[#8B6DF2]/10 text-[#7252D5] font-medium dark:bg-[#8B6DF2]/15 dark:text-[#C7B8FF]"
+            ? "bg-brand-soft text-brand-link font-medium"
             : "text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-400 dark:hover:!bg-white/5 dark:hover:!text-slate-50"
         }
       `}
     >
       {isActive && (
-        <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-full bg-[#8B6DF2]" />
+        <span className="absolute left-0 top-1 bottom-1 w-[3px] rounded-full bg-brand-decor" />
       )}
 
       <Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />

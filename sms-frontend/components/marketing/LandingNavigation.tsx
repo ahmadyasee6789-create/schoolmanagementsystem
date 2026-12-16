@@ -8,6 +8,7 @@ import styles from "./LandingPage.module.css";
 
 const links = [
   { href: "#features", label: "Features" },
+  { href: "#product", label: "Product Preview" },
   { href: "#pricing", label: "Pricing" },
   { href: "#contact", label: "Contact Sales" },
 ];

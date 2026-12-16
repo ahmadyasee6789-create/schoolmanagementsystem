@@ -1,0 +1,13 @@
+✔ a student below the promotion threshold still sees the passing exam result (1280.9202ms)
+✔ class and subject entry share saved marks and keep failed or invalid drafts (2173.8398ms)
+✔ a locked exam shows saved and missing marks without edit controls (801.5578ms)
+✔ marks entry no longer displays export controls (735.2069ms)
+✔ roll numbers use numeric order in both views and marks stay with their enrollment (1141.584ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7699.9552

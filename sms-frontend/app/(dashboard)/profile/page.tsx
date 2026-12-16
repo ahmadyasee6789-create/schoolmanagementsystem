@@ -73,6 +73,7 @@ export default function ProfilePage() {
               <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#161D2B] sm:p-6 lg:col-span-2">
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">Account information</h2>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Details associated with your sign-in.</p>
+                <Link href="/change-password" className="mt-3 inline-block text-sm font-semibold text-brand-link hover:underline">Change password</Link>
                 <dl className="mt-5 divide-y divide-slate-100 dark:divide-white/10">
                   <ProfileRow icon={UserRound} label="Full name" value={profile.full_name} />
                   <ProfileRow icon={Mail} label="Email address" value={profile.email} />

@@ -19,6 +19,7 @@ type User = {
   org_role?: string;
   org_name?: string;
   is_superadmin?: boolean;
+  must_change_password?: boolean;
 };
 
 type AuthState = {
@@ -80,6 +81,9 @@ export const useAuthStore = create<AuthState>()(
         const res = await api.post("/auth/login", { email, password });
 
         get().setSession(res.data.access_token, res.data.expires_in, res.data.refresh_token);
+        if (res.data.user.org_role === "admin" && !res.data.user.must_change_password) {
+          await syncEmployeeSession(res.data.access_token);
+        }
 
         set({
               user: {
@@ -104,6 +108,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           const res = await api.post("/auth/refresh", { refresh_token: refreshToken });
           get().setSession(res.data.access_token, res.data.expires_in, res.data.refresh_token);
+          if (get().user?.org_role === "admin") await syncEmployeeSession(res.data.access_token);
           return true;
         } catch {
           get().clearSession();
@@ -155,6 +160,7 @@ export const useAuthStore = create<AuthState>()(
       logout: () => {
         get().clearSession();
         localStorage.removeItem("auth-storage");
+        void fetch("/api/employee-session", { method: "DELETE", keepalive: true }).catch(() => {});
       },
     }),
     {
@@ -168,3 +174,10 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 );
+
+async function syncEmployeeSession(token: string) {
+  await fetch("/api/employee-session", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token },
+  }).catch(() => {});
+}

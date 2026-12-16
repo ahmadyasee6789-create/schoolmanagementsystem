@@ -156,7 +156,7 @@ export default function ClassSubjectsPage() {
             Manage subject assignments across classrooms
           </p>
         </div>
-        <div className="flex flex-wrap gap-2"><button type="button" onClick={openAssign} className="flex items-center gap-1.5 rounded-lg bg-[#8B6DF2] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-400">
+        <div className="flex flex-wrap gap-2"><button type="button" onClick={openAssign} className="flex items-center gap-1.5 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-on-action transition-colors hover:bg-action-hover">
           <Plus size={16} />
           Assign Subject
         </button>
@@ -175,7 +175,7 @@ export default function ClassSubjectsPage() {
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 py-16 dark:border-white/10">
           <Layers size={32} className="mb-3 text-slate-300 dark:text-slate-600" />
           <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">{search ? "No assignments match your search" : "No subject assignments yet"}</p>
-          <button type="button" onClick={openAssign} className="rounded-lg bg-[#8B6DF2] px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400">Assign your first subject</button>
+          <button type="button" onClick={openAssign} className="rounded-lg bg-action px-4 py-2 text-sm font-semibold text-on-action hover:bg-action-hover">Assign your first subject</button>
         </div>
       ) : (
         <>
@@ -208,7 +208,7 @@ export default function ClassSubjectsPage() {
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Class <span className="text-red-500">*</span><select value={form.classroom_id} onChange={(event) => setForm({ ...form, classroom_id: Number(event.target.value) })} className={`${inputClass} mt-1.5`}><option value="" disabled>Select class</option>{classes.map((classroom) => <option key={classroom.id} value={classroom.id}>{classroom.class_name} · Section {classroom.section}</option>)}</select></label>
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">Subject <span className="text-red-500">*</span><select value={form.subject_id} onChange={(event) => setForm({ ...form, subject_id: Number(event.target.value) })} className={`${inputClass} mt-1.5`}><option value="" disabled>Select subject</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
             </div>
-            <div className="mt-6 flex justify-end gap-2"><button type="button" onClick={() => setOpen(false)} disabled={saving} className={secondaryButtonClass}>Cancel</button><button type="button" onClick={handleAssign} disabled={saving || !form.classroom_id || !form.subject_id} className="rounded-lg bg-[#8B6DF2] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-40">{saving ? "Assigning…" : "Assign Subject"}</button></div>
+            <div className="mt-6 flex justify-end gap-2"><button type="button" onClick={() => setOpen(false)} disabled={saving} className={secondaryButtonClass}>Cancel</button><button type="button" onClick={handleAssign} disabled={saving || !form.classroom_id || !form.subject_id} className="rounded-lg bg-action px-4 py-2 text-sm font-semibold text-on-action transition-colors hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40">{saving ? "Assigning…" : "Assign Subject"}</button></div>
           </div>
         </div>
       )}

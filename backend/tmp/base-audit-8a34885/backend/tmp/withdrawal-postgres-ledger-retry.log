@@ -1,0 +1,432 @@
+test_allocation_foreign_keys_block_tenant_mismatch_and_history_deletion (test_fee_postgres.PostgreSQLFeeAllocationTests.test_allocation_foreign_keys_block_tenant_mismatch_and_history_deletion) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_competing_allocations_cannot_spend_the_same_credit_twice (test_fee_postgres.PostgreSQLFeeAllocationTests.test_competing_allocations_cannot_spend_the_same_credit_twice) ... ok
+test_concurrent_generation_reuses_one_obligation_and_one_admission_charge (test_fee_postgres.PostgreSQLFeeAllocationTests.test_concurrent_generation_reuses_one_obligation_and_one_admission_charge) ... ok
+test_postgres_amount_constraints_and_fractional_input_guard (test_fee_postgres.PostgreSQLFeeAllocationTests.test_postgres_amount_constraints_and_fractional_input_guard) ... ok
+test_rls_hides_allocations_and_rejects_public_role_writes_despite_table_grants (test_fee_postgres.PostgreSQLFeeAllocationTests.test_rls_hides_allocations_and_rejects_public_role_writes_despite_table_grants) ... ok
+test_concurrent_different_fees_get_unique_receipts (test_fee_postgres.PostgreSQLFeeCollectionTests.test_concurrent_different_fees_get_unique_receipts) ... ok
+test_concurrent_duplicate_period_inserts_only_one_charge (test_fee_postgres.PostgreSQLFeeCollectionTests.test_concurrent_duplicate_period_inserts_only_one_charge) ... ok
+test_database_insert_failure_rolls_back_balance_and_transaction (test_fee_postgres.PostgreSQLFeeCollectionTests.test_database_insert_failure_rolls_back_balance_and_transaction) ... ok
+test_database_unique_constraint_rejects_duplicate_period (test_fee_postgres.PostgreSQLFeeCollectionTests.test_database_unique_constraint_rejects_duplicate_period) ... ok
+test_distinct_concurrent_partial_payments_refresh_cached_balance (test_fee_postgres.PostgreSQLFeeCollectionTests.test_distinct_concurrent_partial_payments_refresh_cached_balance) ... ok
+test_overpayment_race_only_one_collection_commits (test_fee_postgres.PostgreSQLFeeCollectionTests.test_overpayment_race_only_one_collection_commits) ... ok
+test_replay_returns_original_balance_snapshot_after_later_payment (test_fee_postgres.PostgreSQLFeeCollectionTests.test_replay_returns_original_balance_snapshot_after_later_payment) ... ok
+test_same_key_cannot_move_to_a_different_fee (test_fee_postgres.PostgreSQLFeeCollectionTests.test_same_key_cannot_move_to_a_different_fee) ... ok
+test_simultaneous_same_key_different_amount_conflicts (test_fee_postgres.PostgreSQLFeeCollectionTests.test_simultaneous_same_key_different_amount_conflicts) ... ok
+test_simultaneous_same_key_records_one_collection (test_fee_postgres.PostgreSQLFeeCollectionTests.test_simultaneous_same_key_records_one_collection) ... ok
+test_accepts_explicit_disposable_loopback_database (test_fee_postgres.PostgreSQLTargetSafetyTests.test_accepts_explicit_disposable_loopback_database) ... ok
+test_refuses_remote_or_ambiguous_targets (test_fee_postgres.PostgreSQLTargetSafetyTests.test_refuses_remote_or_ambiguous_targets) ... ok
+test_automatic_downgrade_refuses_preserving_history_and_schema (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_automatic_downgrade_refuses_preserving_history_and_schema) ... ok
+test_duplicate_legacy_period_refuses_and_rolls_back (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_duplicate_legacy_period_refuses_and_rolls_back) ... ok
+test_fractional_legacy_precision_refuses_without_rounding (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_fractional_legacy_precision_refuses_without_rounding) ... ok
+test_invalid_legacy_discount_refuses_without_rounding (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_invalid_legacy_discount_refuses_without_rounding) ... ok
+test_legacy_tenant_mismatch_refuses_without_reassigning_history (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_legacy_tenant_mismatch_refuses_without_reassigning_history) ... ok
+test_migrated_checks_reject_nan_negative_and_invalid_discount (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_migrated_checks_reject_nan_negative_and_invalid_discount) ... ok
+test_migrated_foreign_keys_block_raw_deletion_of_financial_history (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_migrated_foreign_keys_block_raw_deletion_of_financial_history) ... ok
+test_unreconciled_legacy_balance_refuses_without_inventing_payments (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_unreconciled_legacy_balance_refuses_without_inventing_payments) ... ok
+test_upgrade_preserves_legacy_values_and_supports_exact_cent_collection (test_fee_postgres_migration.PostgreSQLFeeMigrationTests.test_upgrade_preserves_legacy_values_and_supports_exact_cent_collection) ... ok
+test_ambiguous_source_shaped_sessions_abort_without_schema_or_financial_changes (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_ambiguous_source_shaped_sessions_abort_without_schema_or_financial_changes) ... ok
+test_credit_and_multiple_allocations_work_on_migrated_schema (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_credit_and_multiple_allocations_work_on_migrated_schema) ... ERROR
+test_legacy_replay_and_receipt_and_new_collection_work_after_actual_migration (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_legacy_replay_and_receipt_and_new_collection_work_after_actual_migration) ... D:\Projects\School Managment System\backend\app\schemas\user.py:38: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+  class UserOut(BaseModel):
+ERROR
+test_migration_enables_rls_and_revokes_inherited_public_api_grants (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_migration_enables_rls_and_revokes_inherited_public_api_grants) ... ok
+test_new_constraints_enforce_period_owner_amount_and_restrict_history_deletion (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_new_constraints_enforce_period_owner_amount_and_restrict_history_deletion) ... ok
+test_old_writers_fail_closed_and_automatic_downgrade_is_refused (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_old_writers_fail_closed_and_automatic_downgrade_is_refused) ... ok
+test_outside_enrollment_is_not_repaired_by_migration (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_outside_enrollment_is_not_repaired_by_migration) ... ok
+test_post_backfill_failure_rolls_back_ddl_backfill_constraints_and_revision (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_post_backfill_failure_rolls_back_ddl_backfill_constraints_and_revision) ... ok
+test_real_upgrade_preserves_every_original_field_and_reconciles_allocations (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_real_upgrade_preserves_every_original_field_and_reconciles_allocations) ... ok
+test_unreconciled_historical_balance_aborts_without_fabricating_payment (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_unreconciled_historical_balance_aborts_without_fabricating_payment) ... ok
+test_command_rls_blocks_untrusted_reads_and_writes (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_command_rls_blocks_untrusted_reads_and_writes) ... D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+ok
+test_command_uniqueness_and_restrictive_foreign_keys (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_command_uniqueness_and_restrictive_foreign_keys) ... ok
+test_concurrent_credit_consumption_cannot_spend_same_credit_twice (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_concurrent_credit_consumption_cannot_spend_same_credit_twice) ... ok
+test_concurrent_generate_and_collect_preserve_one_month_and_admission (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_concurrent_generate_and_collect_preserve_one_month_and_admission) ... ok
+test_credit_only_concurrent_replay_does_not_issue_a_second_receipt (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_credit_only_concurrent_replay_does_not_issue_a_second_receipt) ... ok
+test_distinct_key_competing_collections_reject_stale_confirmation (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_distinct_key_competing_collections_reject_stale_confirmation) ... ok
+test_real_database_rollback_removes_payment_fees_and_allocations (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_real_database_rollback_removes_payment_fees_and_allocations) ... ok
+test_same_key_concurrent_retries_return_exact_snapshot (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_same_key_concurrent_retries_return_exact_snapshot) ... ok
+test_same_key_different_requests_cannot_both_succeed (test_fee_postgres_phase2.PostgreSQLMultiFeeTests.test_same_key_different_requests_cannot_both_succeed) ... ok
+test_columns_constraints_indexes_defaults_and_orm_agree (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_columns_constraints_indexes_defaults_and_orm_agree) ... FAIL
+test_command_constraints_reject_wrong_owners_duplicates_nulls_and_deleted_history (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_command_constraints_reject_wrong_owners_duplicates_nulls_and_deleted_history) ... FAIL
+test_concurrent_credit_consumption_on_actual_migrated_schema (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_concurrent_credit_consumption_on_actual_migrated_schema) ... FAIL
+test_conflicting_structure_lock_times_out_and_leaves_h42_unchanged (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_conflicting_structure_lock_times_out_and_leaves_h42_unchanged) ... FAIL
+test_credit_only_uses_original_payments_without_new_cash_or_receipt (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_credit_only_uses_original_payments_without_new_cash_or_receipt) ... FAIL
+test_current_single_month_api_fails_closed_before_i53_without_financial_writes (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_current_single_month_api_fails_closed_before_i53_without_financial_writes) ... FAIL
+test_downgrade_refuses_without_discarding_command_history (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_downgrade_refuses_without_discarding_command_history) ... FAIL
+test_failure_after_ddl_rolls_back_schema_data_and_revision (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_failure_after_ddl_rolls_back_schema_data_and_revision) ... FAIL
+test_false_default_blocks_unknown_future_rates_but_allows_existing_and_advance (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_false_default_blocks_unknown_future_rates_but_allows_existing_and_advance) ... FAIL
+test_migration_preserves_every_original_field_receipt_allocation_and_balance (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_migration_preserves_every_original_field_receipt_allocation_and_balance) ... FAIL
+test_migration_revokes_supabase_style_default_grants_and_public_privileges (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_migration_revokes_supabase_style_default_grants_and_public_privileges) ... FAIL
+test_multi_month_generates_only_missing_fees_and_preserves_old_snapshots (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_multi_month_generates_only_missing_fees_and_preserves_old_snapshots) ... FAIL
+test_rls_denies_untrusted_role_even_if_direct_read_write_grants_are_added (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_rls_denies_untrusted_role_even_if_direct_read_write_grants_are_added) ... FAIL
+test_single_month_replay_receipt_and_new_collection_on_migrated_schema (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_single_month_replay_receipt_and_new_collection_on_migrated_schema) ... FAIL
+
+======================================================================
+ERROR: test_credit_and_multiple_allocations_work_on_migrated_schema (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_credit_and_multiple_allocations_work_on_migrated_schema)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.UndefinedTable: relation "fee_yearly_discounts" does not exist
+LINE 2: FROM fee_yearly_discounts 
+             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase1_migration.py", line 158, in test_credit_and_multiple_allocations_work_on_migrated_schema
+    allocate_payment(db, org_id=1, transaction_id=payment.id, fee_id=1, amount=Decimal(100))
+  File "D:\Projects\School Managment System\backend\app\services\fee_allocations.py", line 73, in allocate_payment
+    outstanding = reconciled_fee_balance(db, fee)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\app\services\fee_allocations.py", line 46, in reconciled_fee_balance
+    annual_discount = yearly_discount_total(db, fee, adjustments=yearly_discounts)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\app\services\fee_allocations.py", line 38, in yearly_discount_total
+    adjustments = db.query(FeeYearlyDiscount).filter_by(student_fee_id=fee.id).all()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\orm\query.py", line 2704, in all
+    return self._iter().all()  # type: ignore
+           ^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\orm\query.py", line 2857, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+                                                  ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2351, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2249, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\orm\context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+             ^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1419, in execute
+    return meth(
+           ^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 527, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1641, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2363, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "fee_yearly_discounts" does not exist
+LINE 2: FROM fee_yearly_discounts 
+             ^
+
+[SQL: SELECT fee_yearly_discounts.id AS fee_yearly_discounts_id, fee_yearly_discounts.organization_id AS fee_yearly_discounts_organization_id, fee_yearly_discounts.student_id AS fee_yearly_discounts_student_id, fee_yearly_discounts.session_id AS fee_yearly_discounts_session_id, fee_yearly_discounts.student_fee_id AS fee_yearly_discounts_student_fee_id, fee_yearly_discounts.collection_command_id AS fee_yearly_discounts_collection_command_id, fee_yearly_discounts.discount_percent AS fee_yearly_discounts_discount_percent, fee_yearly_discounts.amount AS fee_yearly_discounts_amount, fee_yearly_discounts.approved_by AS fee_yearly_discounts_approved_by, fee_yearly_discounts.created_at AS fee_yearly_discounts_created_at 
+FROM fee_yearly_discounts 
+WHERE fee_yearly_discounts.student_fee_id = %(student_fee_id_1)s]
+[parameters: {'student_fee_id_1': 1}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+
+======================================================================
+ERROR: test_legacy_replay_and_receipt_and_new_collection_work_after_actual_migration (test_fee_postgres_phase1_migration.PostgreSQLAllocationMigrationTests.test_legacy_replay_and_receipt_and_new_collection_work_after_actual_migration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.UndefinedTable: relation "fee_yearly_discounts" does not exist
+LINE 2: FROM fee_yearly_discounts 
+             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\app\services\fee_collection.py", line 100, in collect_fee_payment
+    remaining = reconciled_fee_balance(db, fee)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\app\services\fee_allocations.py", line 46, in reconciled_fee_balance
+    annual_discount = yearly_discount_total(db, fee, adjustments=yearly_discounts)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\app\services\fee_allocations.py", line 38, in yearly_discount_total
+    adjustments = db.query(FeeYearlyDiscount).filter_by(student_fee_id=fee.id).all()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\orm\query.py", line 2704, in all
+    return self._iter().all()  # type: ignore
+           ^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\orm\query.py", line 2857, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+                                                  ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2351, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2249, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\orm\context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+             ^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1419, in execute
+    return meth(
+           ^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 527, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1641, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2363, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "D:\Projects\School Managment System\backend\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "fee_yearly_discounts" does not exist
+LINE 2: FROM fee_yearly_discounts 
+             ^
+
+[SQL: SELECT fee_yearly_discounts.id AS fee_yearly_discounts_id, fee_yearly_discounts.organization_id AS fee_yearly_discounts_organization_id, fee_yearly_discounts.student_id AS fee_yearly_discounts_student_id, fee_yearly_discounts.session_id AS fee_yearly_discounts_session_id, fee_yearly_discounts.student_fee_id AS fee_yearly_discounts_student_fee_id, fee_yearly_discounts.collection_command_id AS fee_yearly_discounts_collection_command_id, fee_yearly_discounts.discount_percent AS fee_yearly_discounts_discount_percent, fee_yearly_discounts.amount AS fee_yearly_discounts_amount, fee_yearly_discounts.approved_by AS fee_yearly_discounts_approved_by, fee_yearly_discounts.created_at AS fee_yearly_discounts_created_at 
+FROM fee_yearly_discounts 
+WHERE fee_yearly_discounts.student_fee_id = %(student_fee_id_1)s]
+[parameters: {'student_fee_id_1': 1}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase1_migration.py", line 142, in test_legacy_replay_and_receipt_and_new_collection_work_after_actual_migration
+    first = collect_fee_payment(db, actor, 1, Decimal("0.25"), "post-h42-payment")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\School Managment System\backend\app\services\fee_collection.py", line 133, in collect_fee_payment
+    raise HTTPException(503, "Payment could not be confirmed. Retry with the same Idempotency-Key.") from exc
+fastapi.exceptions.HTTPException: 503: Payment could not be confirmed. Retry with the same Idempotency-Key.
+
+======================================================================
+FAIL: test_columns_constraints_indexes_defaults_and_orm_agree (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_columns_constraints_indexes_defaults_and_orm_agree)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_command_constraints_reject_wrong_owners_duplicates_nulls_and_deleted_history (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_command_constraints_reject_wrong_owners_duplicates_nulls_and_deleted_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_concurrent_credit_consumption_on_actual_migrated_schema (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_concurrent_credit_consumption_on_actual_migrated_schema)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_conflicting_structure_lock_times_out_and_leaves_h42_unchanged (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_conflicting_structure_lock_times_out_and_leaves_h42_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_credit_only_uses_original_payments_without_new_cash_or_receipt (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_credit_only_uses_original_payments_without_new_cash_or_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_current_single_month_api_fails_closed_before_i53_without_financial_writes (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_current_single_month_api_fails_closed_before_i53_without_financial_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_downgrade_refuses_without_discarding_command_history (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_downgrade_refuses_without_discarding_command_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_failure_after_ddl_rolls_back_schema_data_and_revision (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_failure_after_ddl_rolls_back_schema_data_and_revision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_false_default_blocks_unknown_future_rates_but_allows_existing_and_advance (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_false_default_blocks_unknown_future_rates_but_allows_existing_and_advance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_migration_preserves_every_original_field_receipt_allocation_and_balance (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_migration_preserves_every_original_field_receipt_allocation_and_balance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_migration_revokes_supabase_style_default_grants_and_public_privileges (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_migration_revokes_supabase_style_default_grants_and_public_privileges)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_multi_month_generates_only_missing_fees_and_preserves_old_snapshots (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_multi_month_generates_only_missing_fees_and_preserves_old_snapshots)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_rls_denies_untrusted_role_even_if_direct_read_write_grants_are_added (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_rls_denies_untrusted_role_even_if_direct_read_write_grants_are_added)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+======================================================================
+FAIL: test_single_month_replay_receipt_and_new_collection_on_migrated_schema (test_fee_postgres_phase2_migration.PostgreSQLCollectionMigrationTests.test_single_month_replay_receipt_and_new_collection_on_migrated_schema)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\School Managment System\backend\tests\test_fee_postgres_phase2_migration.py", line 53, in setUp
+    self.assertEqual(self.script.get_heads(), ["j64c03d5e297"])
+AssertionError: Lists differ: ['n03e9b25a721'] != ['j64c03d5e297']
+
+First differing element 0:
+'n03e9b25a721'
+'j64c03d5e297'
+
+- ['n03e9b25a721']
++ ['j64c03d5e297']
+
+----------------------------------------------------------------------
+Ran 59 tests in 109.180s
+
+FAILED (failures=14, errors=2)

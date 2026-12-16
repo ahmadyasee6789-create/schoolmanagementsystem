@@ -49,7 +49,10 @@ class AuthValidationRoute(APIRoute):
     """Do not echo passwords or registration bodies in validation errors."""
     def get_route_handler(self):
         handler = super().get_route_handler()
-        if self.endpoint.__name__ != 'signup':
+        if self.endpoint.__name__ not in {
+            "signup", "login", "change_password", "create_employee",
+            "update_employee", "reset_employee_password",
+        }:
             return handler
 
         async def safe_signup(request):

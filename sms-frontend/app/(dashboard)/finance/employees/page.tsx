@@ -1,176 +1,96 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
-import { useAuthStore } from "@/app/store/authStore";
+import { useDeferredValue, useState } from "react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { UserPlus } from "lucide-react";
 import { api } from "@/app/lib/api";
-import EmployeeToolbar from "@/components/employees/Employeetoolbar";
-import EmployeeTable from "@/components/employees/Employeetable";
-import EmployeeFormDialog from "@/components/employees/Employeeformdialog";
-import DeleteEmployeeDialog from "@/components/employees/DeleteEmployeeDialog";
-import { Employee, EmployeeFormData, emptyEmployeeForm } from "@/components/employees/types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import EmployeeDialog from "@/components/employees/EmployeeDialog";
+import EmployeeEditor, { selectClass } from "@/components/employees/EmployeeEditor";
+import TemporaryPassword from "@/components/employees/TemporaryPassword";
+import { employeeHref, employeeRoles, employeeStatuses, type EmployeeRow } from "@/components/employees/directoryTypes";
 
-export default function EmployeePage() {
-  const canManage = useAuthStore(state => state.user?.org_role === "admin");
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [loading, setLoading] = useState(false);
+const pageSize = 20;
 
+export default function EmployeesPage() {
   const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState("all");
-
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogMode, setDialogMode] = useState<"add" | "edit">("add");
-  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  const [deletingId, setDeletingId] = useState<number | null>(null);
-  const [deleting, setDeleting] = useState(false);
-
-  const [form, setForm] = useState<EmployeeFormData>(emptyEmployeeForm);
-
-  const updateForm = (field: keyof EmployeeFormData, value: string) =>
-    setForm((prev) => ({ ...prev, [field]: value }));
-
-  const loadEmployees = async () => {
-    setLoading(true);
-    try {
-      const res = await api.get("/employees");
-      setEmployees(res.data);
-    } catch {
-      toast.error("Failed to load employees");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadEmployees();
-  }, []);
-
-  const openAddDialog = () => {
-    setForm(emptyEmployeeForm);
-    setDialogMode("add");
-    setDialogOpen(true);
-  };
-
-  const openEditDialog = (emp: Employee) => {
-    setEditingEmployee(emp);
-    setForm({
-      organization_member_id: String(emp.organization_member_id ?? ""),
-      full_name: emp.full_name,
-      email: emp.email || "",
-      phone: emp.phone || "",
-      role: emp.role,
-      joining_date: emp.joining_date || "",
-      status: emp.status,
-    });
-    setDialogMode("edit");
-    setDialogOpen(true);
-  };
-
-  const saveEmployee = async () => {
-    if (!form.full_name.trim()) {
-      toast.error("Full name is required");
-      return;
-    }
-    if (!form.role.trim()) {
-      toast.error("Role is required");
-      return;
-    }
-
-    setSaving(true);
-    const payload = {
-      organization_member_id: form.organization_member_id ? Number(form.organization_member_id) : null,
-      full_name: form.full_name,
-      email: form.email || null,
-      phone: form.phone || null,
-      role: form.role,
-      joining_date: form.joining_date || null,
-      status: form.status,
-    };
-
-    try {
-      if (dialogMode === "edit" && editingEmployee) {
-        await api.put(`/employees/${editingEmployee.id}`, payload);
-        toast.success("Employee updated");
-      } else {
-        await api.post("/employees", payload);
-        toast.success("Employee added");
-      }
-      await loadEmployees();
-      setDialogOpen(false);
-      setEditingEmployee(null);
-      setForm(emptyEmployeeForm);
-    } catch {
-      toast.error(
-        dialogMode === "edit" ? "Failed to save changes" : "Failed to add employee",
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const deleteEmployee = async () => {
-    if (!deletingId) return;
-    setDeleting(true);
-    try {
-      await api.delete(`/employees/${deletingId}`);
-      toast.success("Employee deactivated");
-      setDeletingId(null);
-      await loadEmployees();
-    } catch {
-      toast.error("Failed to deactivate employee");
-    } finally {
-      setDeleting(false);
-    }
-  };
-
-  const filteredEmployees = employees.filter((emp) => {
-    const matchesSearch =
-      emp.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      (emp.email ?? "").toLowerCase().includes(search.toLowerCase());
-    const matchesRole = roleFilter === "all" || emp.role === roleFilter;
-    return matchesSearch && matchesRole;
+  const term = useDeferredValue(search.trim());
+  const [role, setRole] = useState("");
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [creating, setCreating] = useState(false);
+  const [password, setPassword] = useState("");
+  const directory = useQuery({
+    queryKey: ["employee-directory", term, role, status, page],
+    queryFn: async ({ signal }) => (await api.get<{ items: EmployeeRow[]; total: number }>("/employees/directory", {
+      signal, params: { search: term, role: role || undefined, status: status || undefined, page, page_size: pageSize },
+    })).data,
   });
+  const total = directory.data?.total ?? 0;
 
-  const uniqueRoles = [...new Set(employees.map((emp) => emp.role))];
-  const deletingEmployeeName = employees.find((e) => e.id === deletingId)?.full_name;
-
-  return (
-    <div className="min-h-full bg-white p-4 dark:bg-[#0D1117] sm:p-6 md:p-8">
-      <EmployeeToolbar canManage={canManage}
-        count={filteredEmployees.length}
-        search={search}
-        onSearchChange={setSearch}
-        roleFilter={roleFilter}
-        onRoleFilterChange={setRoleFilter}
-        roles={uniqueRoles}
-        onAdd={openAddDialog}
-      />
-
-      <EmployeeTable canManage={canManage}
-        employees={filteredEmployees}
-        loading={loading}
-        onEdit={openEditDialog}
-        onDelete={setDeletingId}
-      />
-
-      <EmployeeFormDialog
-        open={dialogOpen}
-        mode={dialogMode}
-        form={form}
-        updateForm={updateForm}
-        saving={saving}
-        onClose={() => setDialogOpen(false)}
-        onSave={saveEmployee}
-      />
-
-      <DeleteEmployeeDialog
-        open={deletingId !== null}
-        employeeName={deletingEmployeeName}
-        onCancel={() => setDeletingId(null)}
-        onConfirm={deleteEmployee}
-      />
+  return <section className="mx-auto max-w-7xl space-y-5 p-4 sm:p-8">
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div><h1 className="text-2xl font-bold">Employees</h1><p className="mt-1 text-sm text-secondary">Manage staff profiles and school accounts.</p></div>
+      <Button onClick={() => setCreating(true)}><UserPlus size={17} aria-hidden="true" />Add employee</Button>
+    </header>
+    <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
+      <label className="grid gap-1 text-sm">Search employees
+        <Input type="search" placeholder="Name, email or phone" value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} />
+      </label>
+      <label className="grid gap-1 text-sm">Role
+        <select value={role} className={selectClass} onChange={event => { setRole(event.target.value); setPage(1); }}>
+          <option value="">All roles</option>
+          {employeeRoles.map(value => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}
+        </select>
+      </label>
+      <label className="grid gap-1 text-sm">Status
+        <select value={status} className={selectClass} onChange={event => { setStatus(event.target.value); setPage(1); }}>
+          <option value="">All statuses</option>
+          {employeeStatuses.map(value => <option key={value} value={value}>{value === "active" ? "Active" : "Inactive"}</option>)}
+        </select>
+      </label>
     </div>
-  );
+    {directory.isPending ? <div role="status" className="space-y-2 rounded-xl border border-line p-5">
+      <span className="sr-only">Loading employees</span>
+      {[1, 2, 3].map(row => <div key={row} className="h-9 rounded-md bg-input motion-safe:animate-pulse" />)}
+    </div> : directory.isError ? <div role="alert" className="rounded-xl border border-line p-5">
+      <p className="mb-3">Could not load employees.</p><Button variant="outline" onClick={() => void directory.refetch()}>Retry</Button>
+    </div> : <div className="overflow-x-auto rounded-xl border border-line">
+      <Table>
+        <caption className="sr-only">School employees</caption>
+        <TableHeader className="border-b border-line bg-input text-secondary">
+          <TableRow>{["Employee", "Role", "Status", "Joined"].map(label => <TableHead key={label}>{label}</TableHead>)}</TableRow>
+        </TableHeader>
+        <TableBody className="divide-y divide-line">
+          {directory.data.items.map(employee => <TableRow key={employee.id}>
+            <TableCell>
+              <Link prefetch={false} href={employeeHref + "/" + employee.id} className="font-semibold text-brand-link hover:underline">{employee.full_name}</Link>
+              <p className="text-xs text-secondary">{employee.email ?? "Email pending"}</p>
+            </TableCell>
+            <TableCell className="capitalize">{employee.role}</TableCell>
+            <TableCell className="capitalize"><span className="rounded-full border border-line px-2 py-1">{employee.status ?? "Unknown"}</span></TableCell>
+            <TableCell className="whitespace-nowrap">{employee.joining_date ?? "—"}</TableCell>
+          </TableRow>)}
+          {!directory.data.items.length && <TableRow><TableCell colSpan={4} className="text-center text-secondary">No employees match these filters.</TableCell></TableRow>}
+        </TableBody>
+      </Table>
+    </div>}
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p className="text-sm text-secondary" aria-live="polite">{total} employees · Page {page}</p>
+      <div className="flex gap-2">
+        <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
+        <Button variant="outline" disabled={page * pageSize >= total} onClick={() => setPage(page + 1)}>Next</Button>
+      </div>
+    </div>
+    {creating && <EmployeeDialog title="Add employee" onClose={() => setCreating(false)}>
+      <EmployeeEditor onCancel={() => setCreating(false)} onSaved={saved => {
+        setCreating(false);
+        setPassword(saved.temporary_password ?? "");
+      }} />
+    </EmployeeDialog>}
+    {password && <TemporaryPassword password={password} onClose={() => setPassword("")} />}
+  </section>;
 }

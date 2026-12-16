@@ -18,7 +18,8 @@ from app.models.student_enrollment import StudentEnrollment
 from app.models.students import Student
 from app.models.users import OrganizationMember
 from app.routers import dashboard, exams_results, promotion, student_fee, subjects
-from app.services.fee_reads import student_fee_history
+from app.services.fee_reads import student_fee_history, student_payments, payment_info
+from app.models.fee_transection import FeeTransaction
 
 
 @contextmanager
@@ -101,13 +102,34 @@ class FinancialReadPerformanceTests(unittest.TestCase):
         fees.MultiFeeTests.collect(self, [f"2026-{month:02}" for month in range(4, 13)] + ["2027-01", "2027-02", "2027-03"],
                                   amount="100.00", key="perf-partial-payment")
         fees.MultiFeeTests.advance(self, amount="50.00", key="perf-advance-payment")
-        with query_budget(self, 6):
+        with query_budget(self, 7):
             result = student_fee_history(self.db, self.actor, 1)
         self.assertEqual(result["total"], 12)
         self.assertEqual(result["sessions"][0]["paid"], "100.00")
         self.assertEqual(result["sessions"][0]["available_credit"], "50.00")
         self.assertEqual(result["sessions"][0]["cash_received"], "150.00")
         self.assertEqual(result["items"][0]["status"], "partial")
+
+    def test_payment_page_matches_individual_payment_reads_with_fixed_query_count(self):
+        fees.MultiFeeTests.collect(self, ["2026-04"], amount="100.00", key="perf-page-payment")
+        fees.MultiFeeTests.advance(self, amount="50.00", key="perf-page-advance")
+        rows = self.db.query(FeeTransaction).order_by(FeeTransaction.payment_date.desc(), FeeTransaction.id.desc()).all()
+        expected = [payment_info(self.db, self.actor, payment) for payment in rows]
+        with query_budget(self, 4):
+            result = student_payments(self.db, self.actor, 1)
+        self.assertEqual(result["items"], expected)
+        self.assertEqual(result["total"], 2)
+
+    def test_history_page_keeps_full_session_totals(self):
+        fees.MultiFeeTests.collect(self, ["2026-04", "2026-05"], period_type="custom",
+                                  amount="100.00", key="perf-history-pages")
+        full = student_fee_history(self.db, self.actor, 1, limit=100)
+        first = student_fee_history(self.db, self.actor, 1, page=1, limit=1)
+        second = student_fee_history(self.db, self.actor, 1, page=2, limit=1)
+        self.assertEqual(first["items"] + second["items"], full["items"])
+        self.assertEqual(first["sessions"], full["sessions"])
+        self.assertEqual(second["sessions"], full["sessions"])
+        self.assertEqual(first["total"], full["total"])
 
     def test_history_still_rejects_paid_amounts_that_do_not_match_allocations(self):
         self.db.get(StudentFee, 1).paid_amount = Decimal("1.00")

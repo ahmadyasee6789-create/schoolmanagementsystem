@@ -155,7 +155,7 @@ const grouped = filtered.reduce<Record<string, { sessionName: string; terms: Ter
           onClick={openAdd}
           disabled={noActiveSession}
           title={noActiveSession ? "Activate an academic session first" : undefined}
-          className="flex items-center gap-1.5 rounded-lg bg-[#8B6DF2] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#8B6DF2]"
+          className="flex items-center gap-1.5 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-on-action transition-colors hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-action"
         >
           <Plus size={16} />
           Add Term
@@ -210,7 +210,7 @@ const grouped = filtered.reduce<Record<string, { sessionName: string; terms: Ter
           <button
             onClick={openAdd}
             disabled={noActiveSession}
-            className="rounded-lg bg-[#8B6DF2] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg bg-action px-4 py-2 text-sm font-semibold text-on-action disabled:cursor-not-allowed disabled:opacity-40"
           >
             Add your first term
           </button>

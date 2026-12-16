@@ -66,10 +66,10 @@ export default function SidebarSection({
         aria-controls={panelId}
         aria-label={collapsed ? title : undefined}
         title={collapsed ? title : undefined}
-        className={`group flex h-10 items-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6DF2]/60 ${
+        className={`group flex h-10 items-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-focus/60 ${
           collapsed ? "mx-auto w-10 justify-center" : "mx-1 w-[calc(100%-0.5rem)] justify-between px-3"
         } ${sectionActive || isOpen
-          ? "bg-[#8B6DF2]/10 text-[#7252D5] dark:bg-[#8B6DF2]/15 dark:text-[#C7B8FF]"
+          ? "bg-brand-soft text-brand-link"
           : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-slate-50"
         }`}
       >

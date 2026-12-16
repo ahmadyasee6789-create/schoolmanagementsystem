@@ -81,7 +81,7 @@ export default function AcademicSessionsPage() {
         </div>
         <button
           onClick={() => setOpen(true)}
-          className="flex items-center gap-1.5 rounded-lg bg-[#8B6DF2] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-400"
+          className="flex items-center gap-1.5 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-on-action transition-colors hover:bg-action-hover"
         >
           <Plus size={16} />
           Add Session
@@ -99,7 +99,7 @@ export default function AcademicSessionsPage() {
           <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">No academic sessions found</p>
           <button
             onClick={() => setOpen(true)}
-            className="rounded-lg bg-[#8B6DF2] px-4 py-2 text-sm font-semibold text-white "
+            className="rounded-lg bg-action px-4 py-2 text-sm font-semibold text-on-action "
           >
             Add Session
           </button>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BarChart3, BookOpen, CalendarCheck, Cloud, FileText, GraduationCap, LockKeyhole, MessageSquare, Smartphone, UsersRound, Wallet, Zap } from "lucide-react";
-import ProductPreview from "./ProductPreview";
+import LandingScreenshots from "./LandingScreenshots";
 import PricingSection from "./PricingSection";
 
 const features = [
@@ -38,11 +38,16 @@ function SectionTitle({ eyebrow, title, copy }: { eyebrow: string; title: string
 }
 
 export function TrustSection() {
-  return <section className="border-y border-slate-200 bg-white py-12 dark:border-slate-800 dark:bg-slate-950"><div className="mx-auto grid max-w-6xl gap-8 px-5 md:grid-cols-[1.1fr_2fr] md:items-center"><div><p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Built for the people behind every school day</p><p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">One workspace for administrators, teachers and finance teams.</p></div><div className="grid grid-cols-3 gap-3">{[["Schools", "Multi-school workspaces"], ["Students", "Student lifecycle"], ["Teachers", "Role-based access"]].map(([label, value]) => <div key={label} className="rounded-2xl bg-slate-50 p-4 text-center dark:bg-slate-900"><p className="text-lg font-bold text-violet-700 dark:text-violet-300">{label}</p><p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{value}</p></div>)}</div></div></section>;
+  const roles = [
+    ["Administrators", "Keep student, classroom and school records organized."],
+    ["Teachers", "Reach class, attendance and examination workflows."],
+    ["Finance teams", "Review fee collections, balances and reports."],
+  ];
+  return <section className="border-y border-slate-200 bg-white py-12 dark:border-slate-800 dark:bg-slate-950"><div className="mx-auto grid max-w-6xl gap-8 px-5 md:grid-cols-[1.1fr_2fr] md:items-center"><div><p className="text-sm font-semibold text-slate-800 dark:text-slate-100">One school workspace, with a place for every team</p><p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">Connect the daily work that keeps your school moving.</p></div><div className="grid gap-3 sm:grid-cols-3">{roles.map(([label, value]) => <div key={label} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900"><p className="text-sm font-bold text-violet-800 dark:text-violet-200">{label}</p><p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-400">{value}</p></div>)}</div></div></section>;
 }
 
 export function FeatureSection() {
-  return <section id="features" className="bg-slate-50 px-5 py-20 dark:bg-slate-900/60 sm:py-24"><div className="mx-auto max-w-6xl"><SectionTitle eyebrow="School operations" title="The essentials, connected" copy="Give your team one place to manage the routines that keep the school moving."/><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(([Icon,title,copy]) => <article key={title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"><span className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300"><Icon size={21}/></span><h3 className="font-semibold text-slate-900 dark:text-white">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{copy}</p></article>)}</div></div></section>;
+  return <section id="features" className="bg-slate-50 px-5 py-20 dark:bg-slate-900/60 sm:py-24"><div className="mx-auto max-w-6xl"><SectionTitle eyebrow="Powerful school tools" title="The essentials for every school day" copy="From admissions and attendance to fee collection and results, keep your team's core routines connected."/><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(([Icon,title,copy]) => <article key={title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"><span className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300"><Icon size={21}/></span><h3 className="font-semibold text-slate-900 dark:text-white">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{copy}</p></article>)}</div></div></section>;
 }
 
 export function WhySection() {
@@ -50,14 +55,18 @@ export function WhySection() {
 }
 
 export function ScreensSection() {
-  const screens = [["Dashboard", "See a summary of school operations.", "dashboard"], ["Students and fees", "Review student records and payment workflows.", "fees"], ["Examinations", "Manage papers and saved results.", "exams"], ["Reports", "Explore academic and operational summaries.", "dashboard"]] as const;
-  return <section id="product" className="overflow-hidden bg-violet-50/70 px-5 py-20 dark:bg-violet-950/20 sm:py-24"><div className="mx-auto max-w-6xl"><SectionTitle eyebrow="Product preview" title="A clearer view of school operations" copy="Explore interface previews built from synthetic content. No school or student records are shown."/><div className="space-y-8">{screens.map(([title,copy,screen],index) => <article key={title} className="grid items-center gap-8 rounded-3xl border border-violet-100 bg-white p-5 shadow-sm dark:border-violet-900 dark:bg-slate-900 md:grid-cols-2 md:p-8"><div className={index%2 ? "md:order-2" : ""}><p className="text-xs font-bold uppercase tracking-[.18em] text-violet-600">0{index+1} / {title}</p><h3 className="mt-3 text-2xl font-bold text-slate-950 dark:text-white">{title}</h3><p className="mt-3 max-w-md text-sm leading-7 text-slate-600 dark:text-slate-300">{copy}</p></div><div className={index%2 ? "md:order-1" : ""}><ProductPreview screen={screen}/></div></article>)}</div></div></section>;
+  return <section id="product" className="overflow-hidden bg-violet-50/70 px-5 py-20 sm:py-24"><div className="mx-auto max-w-6xl"><SectionTitle eyebrow="Inside Schoolix" title="A closer look at your school workspace" copy="Preview the dashboard and everyday workflows with synthetic sample records—never real student data."/><LandingScreenshots /></div></section>;
 }
 
 export { PricingSection };
 
-export function TestimonialSection() {
-  return <section className="bg-slate-950 px-5 py-16 text-white"><div className="mx-auto max-w-6xl"><p className="text-center text-xs font-bold uppercase tracking-[.2em] text-violet-300">The Schoolix approach</p><h2 className="mx-auto mt-3 max-w-2xl text-center text-2xl font-bold sm:text-3xl">Tools shaped around real school routines.</h2><div className="mt-8 grid gap-4 md:grid-cols-3">{[["Connected day to day", "Bring common academic and administrative workflows into one workspace."], ["Clear school boundaries", "Keep organization records scoped to each school workspace."], ["Room to explore", "See the interface with sample content before deciding what fits your team."]].map(([title, copy]) => <article key={title} className="rounded-2xl border border-white/10 bg-white/5 p-5"><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-300">{copy}</p></article>)}</div><p className="mt-6 text-center text-xs text-slate-400">Customer testimonials will be added when approved school stories are available.</p></div></section>;
+export function WorkflowSection() {
+  const workflows = [
+    ["01", "Keep each student record connected", "Follow admission details, class enrollment, attendance and academic history together."],
+    ["02", "Make fee activity easier to review", "Manage fee structures, collections, balances and payment history in the finance workflow."],
+    ["03", "Carry exams through to results", "Organize exams, enter marks and prepare result sheets and DMCs for your classes."],
+  ];
+  return <section className="bg-slate-950 px-5 py-20 text-white sm:py-24"><div className="mx-auto max-w-6xl"><div className="mx-auto mb-12 max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[.2em] text-violet-300">Connected school workflows</p><h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">From daily records to a clearer overview.</h2><p className="mt-4 text-base leading-7 text-slate-300">Move through the work your school already does, with key information available to the right team.</p></div><div className="grid gap-4 md:grid-cols-3">{workflows.map(([number,title,copy]) => <article key={number} className="rounded-2xl border border-white/10 bg-white/[.04] p-6 sm:p-7"><p className="text-xs font-bold tracking-[.18em] text-violet-300">{number}</p><h3 className="mt-5 text-lg font-semibold">{title}</h3><p className="mt-3 text-sm leading-7 text-slate-300">{copy}</p></article>)}</div></div></section>;
 }
 
 export function FaqSection() {

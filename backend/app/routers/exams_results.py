@@ -9,6 +9,9 @@ from pydantic import BaseModel
 
 from app.db.session import get_db
 from app.routers.auth import get_current_user
+from app.services.staff_permissions import require_teacher_class, require_teacher_student
+from app.services.staff_permissions import teacher_class_scope
+from app.models.classroom import Classroom
 from app.models.users import OrganizationMember
 from app.models.students import Student
 from app.models.student_enrollment import StudentEnrollment
@@ -119,6 +122,7 @@ def create_exam_result(
 ):
     lock_scale_organization(db, current_user.org_id)
     exam_paper = editable_exam_paper(db, result_in.exam_paper_id, current_user.org_id, active_session.id)
+    require_teacher_class(db, current_user, exam_paper.classroom_id)
 
     enrollment = (
         db.query(StudentEnrollment)
@@ -197,6 +201,8 @@ def create_exam_results_bulk(
             Term.academic_year_id == session_id,
         ).populate_existing().order_by(ExamPaper.exam_id, ExamPaper.id).with_for_update(of=Exam).all()
         papers = {paper.id: (paper, locked, published) for paper, locked, published in paper_rows}
+        for classroom_id in {paper.classroom_id for paper, _, _ in paper_rows}:
+            require_teacher_class(db, current_user, classroom_id)
         enrollments = {enrollment.id: enrollment for enrollment in db.query(StudentEnrollment).join(Student).filter(
             StudentEnrollment.id.in_(enrollment_ids),
             StudentEnrollment.session_id == session_id,
@@ -296,7 +302,7 @@ def get_exam_results(
     current_user: OrganizationMember = Depends(get_current_user),
     active_session=Depends(get_active_session),
 ):
-    results = (
+    query = (
         db.query(ExamResult)
         .join(ExamPaper, ExamResult.exam_paper_id == ExamPaper.id)
         .options(contains_eager(ExamResult.exam_paper))
@@ -308,10 +314,12 @@ def get_exam_results(
             Term.academic_year_id == active_session.id,
             ExamResult.obtained_marks.is_not(None),
         )
-        .all()
     )
-
-    return results_with_grades(results, db, current_user.org_id)
+    if current_user.org_role == "teacher":
+        query = query.join(Classroom, ExamPaper.classroom_id == Classroom.id).filter(
+            Classroom.organization_id == current_user.org_id, teacher_class_scope(current_user),
+        )
+    return results_with_grades(query.all(), db, current_user.org_id)
 
 
 # ─────────────────────────────────────────────
@@ -324,6 +332,7 @@ def get_student_results(
     current_user: OrganizationMember = Depends(get_current_user),
     active_session=Depends(get_active_session),
 ):
+    require_teacher_student(db, current_user, student_id)
     student = db.query(Student).filter(
         Student.id == student_id,
         Student.organization_id == current_user.org_id,
@@ -388,6 +397,7 @@ def get_exam_result(
     )
     if not result:
         raise HTTPException(status_code=404, detail="Result not found")
+    require_teacher_class(db, current_user, result.exam_paper.classroom_id)
     return build_result_out(result, result.exam_paper, db, current_user.org_id)
 
 

@@ -26,6 +26,7 @@ from app.models.student_enrollment import StudentEnrollment
 from app.models.students import Student
 from app.models.academic_session import AcademicSession
 from app.routers.auth import get_current_user
+from app.services.staff_permissions import require_teacher_class, require_teacher_student
 from app.dependencies import get_active_session
 from app.financial_permissions import require_discount_access
 
@@ -254,6 +255,7 @@ def get_student(
     current_user=Depends(get_current_user),
 ):
     """Get a student by ID."""
+    require_teacher_student(db, current_user, student_id)
     student = student_crud.get_student_by_id(
         db=db, student_id=student_id, org_id=current_user.org_id
     )
@@ -269,6 +271,7 @@ def get_student_details_endpoint(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
 ):
+    require_teacher_student(db, current_user, student_id)
     # Profiles remain available even before an academic session is activated.
     active_session = db.query(AcademicSession).filter(
         AcademicSession.organization_id == current_user.org_id,
@@ -307,7 +310,7 @@ def get_student_details_endpoint(
             "grade_name": enrollment.classroom.grade.name if enrollment.classroom else None,
             "section": enrollment.classroom.section if enrollment.classroom else None,
             "roll_number": enrollment.roll_number,
-            "discount_percent": enrollment.discount_percent or 0,
+            "discount_percent": 0 if current_user.org_role == "teacher" else (enrollment.discount_percent or 0),
             "enrollment_date": enrollment.enrollment_date,
             "withdrawal_date": enrollment.withdrawal_date,
             "is_active": enrollment.is_active,
@@ -427,7 +430,7 @@ def get_students_by_classroom_id(
     current_user=Depends(get_current_user),
     active_session=Depends(get_active_session)
 ):
-
+    require_teacher_class(db, current_user, classroom_id)
     classroom = (
         db.query(Classroom)
         .filter(
@@ -474,7 +477,7 @@ def get_students_by_classroom_id(
                 grade_name=row.grade_name,
                 section=row.section,
                 roll_number=row.roll_number,
-                discount_percent=row.discount_percent,
+                discount_percent=0 if current_user.org_role == "teacher" else row.discount_percent,
             )
         )
 
@@ -489,12 +492,18 @@ def get_student_enrollments(
     current_user=Depends(get_current_user),
 ):
     """Get all enrollments for a student."""
+    require_teacher_student(db, current_user, student_id)
     student = student_crud.get_student_by_id(
         db=db, student_id=student_id, org_id=current_user.org_id
     )
     if not student:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student not found")
 
-    return db.query(StudentEnrollment).filter(
+    enrollments = db.query(StudentEnrollment).filter(
         StudentEnrollment.student_id == student_id,
     ).order_by(StudentEnrollment.enrollment_date.desc(), StudentEnrollment.id.desc()).all()
+    if current_user.org_role == "teacher":
+        return [StudentEnrollmentOut.model_validate(row, from_attributes=True).model_copy(
+            update={"discount_percent": 0.0},
+        ) for row in enrollments]
+    return enrollments

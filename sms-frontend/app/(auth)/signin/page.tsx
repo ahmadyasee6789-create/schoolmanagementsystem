@@ -44,8 +44,8 @@ export default function SignInPage() {
       const redirect = await useAuthStore.getState().login(email, password);
       router.replace(loginDestination(redirect, useAuthStore.getState().user));
     } catch (error: unknown) {
-      const msg =
-        (error as ApiError).response?.data?.detail || "Invalid email or password";
+      const detail = (error as ApiError).response?.data?.detail;
+      const msg = typeof detail === "string" ? detail : "Invalid email or password";
       if (msg.includes("expired")) {
         toast.error(`⏳ ${msg}`, { duration: 6000 });
       } else if (msg.includes("suspended")) {

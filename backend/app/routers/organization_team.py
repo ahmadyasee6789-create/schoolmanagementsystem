@@ -25,7 +25,9 @@ def get_org_team(
     if not membership:
         raise HTTPException(status_code=404, detail="Organization membership not found")
 
-    if membership.role != "admin" and membership.role != "teacher":
+    if membership.role == "manager" and role != "teacher":
+        raise HTTPException(403, "Managers may only look up teachers for class assignments")
+    if membership.role not in {"admin", "teacher", "manager"}:
         raise HTTPException(status_code=403, detail="Only admins and teachers can access this page")
 
     # ✅ DEFINE QUERY FIRST (IMPORTANT)

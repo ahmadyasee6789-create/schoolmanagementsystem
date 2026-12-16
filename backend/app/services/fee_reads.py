@@ -34,12 +34,13 @@ def scoped_payment(db, user, transaction_id):
     return payment
 
 
-def payment_info(db, user, payment):
-    allocations = db.query(FeeAllocation, StudentFee).join(StudentFee, FeeAllocation.student_fee_id == StudentFee.id).filter(
-        FeeAllocation.transaction_id == payment.id, FeeAllocation.organization_id == user.org_id,
-        StudentFee.organization_id == user.org_id,
-    ).order_by(FeeAllocation.id).all()
-    credit = remaining_credit(db, payment)
+def payment_info(db, user, payment, *, allocations=None, credit_allocations=None):
+    if allocations is None:
+        allocations = db.query(FeeAllocation, StudentFee).join(StudentFee, FeeAllocation.student_fee_id == StudentFee.id).filter(
+            FeeAllocation.transaction_id == payment.id, FeeAllocation.organization_id == user.org_id,
+            StudentFee.organization_id == user.org_id,
+        ).order_by(FeeAllocation.id).all()
+    credit = remaining_credit(db, payment, allocations=credit_allocations)
     return dict(transaction_id=payment.id, student_id=payment.student_id, session_id=payment.session_id,
                 receipt_no=payment.receipt_no, payment_date=payment.payment_date.isoformat(),
                 amount=format(payment.amount, ".2f"), available_credit=format(credit, ".2f"),
@@ -57,6 +58,7 @@ def student_fee_history(db, user, student_id, session_id=None, page=1, limit=100
     if session_id is not None:
         fees, payments = fees.filter_by(session_id=session_id), payments.filter_by(session_id=session_id)
     all_fees = fees.order_by(StudentFee.billing_period, StudentFee.id).all()
+    page_fees = fees.order_by(StudentFee.billing_period, StudentFee.id).offset((page - 1) * limit).limit(limit).all()
     all_payments = payments.all()
     fee_ids = [fee.id for fee in all_fees]
     payment_ids = [payment.id for payment in all_payments]
@@ -97,7 +99,7 @@ def student_fee_history(db, user, student_id, session_id=None, page=1, limit=100
     session_rows = db.query(AcademicSession).filter(AcademicSession.id.in_(sessions), AcademicSession.organization_id == user.org_id).all()
     names = {s.id: s.name for s in session_rows}
     return dict(student_id=student_id, total=len(all_fees), page=page, limit=limit,
-                items=[fee_line(f, yearly_discount_amount=annual_discounts[f.id]) for f in all_fees[(page-1)*limit:page*limit]],
+                items=[fee_line(f, yearly_discount_amount=annual_discounts[f.id]) for f in page_fees],
                 sessions=[dict(session_id=sid, session_name=names[sid],
                                **{key: format(value, ".2f") for key, value in totals.items()},
                                credit_status="advance_credit" if totals["available_credit"] else None)
@@ -111,7 +113,20 @@ def student_payments(db, user, student_id, session_id=None, page=1, limit=50):
         query = query.filter_by(session_id=session_id)
     total = query.count()
     rows = query.order_by(FeeTransaction.payment_date.desc(), FeeTransaction.id.desc()).offset((page-1)*limit).limit(limit).all()
-    return dict(student_id=student_id, total=total, page=page, limit=limit, items=[payment_info(db, user, p) for p in rows])
+    ids = [payment.id for payment in rows]
+    credit_allocations, visible_allocations = defaultdict(list), defaultdict(list)
+    if ids:
+        # Include mismatched owners in credit reconciliation, just as the
+        # individual lookup does; filter only the displayed allocation rows.
+        for allocation, fee in db.query(FeeAllocation, StudentFee).outerjoin(
+            StudentFee, FeeAllocation.student_fee_id == StudentFee.id
+        ).filter(FeeAllocation.transaction_id.in_(ids)).order_by(FeeAllocation.id).all():
+            credit_allocations[allocation.transaction_id].append(allocation)
+            if allocation.organization_id == user.org_id and fee is not None and fee.organization_id == user.org_id:
+                visible_allocations[allocation.transaction_id].append((allocation, fee))
+    return dict(student_id=student_id, total=total, page=page, limit=limit,
+                items=[payment_info(db, user, p, allocations=visible_allocations[p.id],
+                                    credit_allocations=credit_allocations[p.id]) for p in rows])
 
 
 def receipt_info(db, user, transaction_id):
