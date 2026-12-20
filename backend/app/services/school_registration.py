@@ -19,9 +19,8 @@ return {count, redis.call('TTL', KEYS[1])}
 
 
 def signup_enabled():
-    # Public three-day trials already exist. Preserve that default; operators
-    # can disable signup without changing login or existing organizations.
-    return os.getenv('PUBLIC_SCHOOL_SIGNUP_ENABLED', 'true').strip().lower() in {'true', '1', 'yes'}
+    # Organizations are provisioned only by Super Admin after approval.
+    return False
 
 
 def signup_policy():
@@ -32,6 +31,10 @@ def signup_policy():
 def require_signup_access(request: Request):
     if not signup_enabled():
         raise HTTPException(403, 'Public school registration is currently unavailable. Contact the service administrator.')
+    require_request_access(request)
+
+
+def require_request_access(request: Request):
     # Never trust arbitrary X-Forwarded-For. Uvicorn's trusted proxy settings
     # must resolve the actual client before this dependency runs.
     host = request.client.host if request.client else 'unknown'
@@ -51,7 +54,7 @@ class AuthValidationRoute(APIRoute):
         handler = super().get_route_handler()
         if self.endpoint.__name__ not in {
             "signup", "login", "change_password", "create_employee",
-            "update_employee", "reset_employee_password",
+            "update_employee", "reset_employee_password", "accept_invite",
         }:
             return handler
 

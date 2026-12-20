@@ -129,7 +129,7 @@ export default function SignInPage() {
           </Link>
           <p className={styles.register}>
             Don&apos;t have an account?{" "}
-            <Link href="/signup">Create School Account</Link>
+            <Link href="/request-demo">Request a demo</Link>
           </p>
     </AuthPage>
   );

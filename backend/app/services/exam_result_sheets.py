@@ -10,6 +10,7 @@ from app.models.students import Student
 from app.models.users import OrganizationMember
 from app.models.result_criteria import ResultCriteria
 from app.services.exam_evaluation import evaluate_result
+from app.services.grade_scales import exam_scale
 
 def enrollments(db, org_id, session_id, grade_name=None, classroom_id=None, student_id=None):
     query = db.query(StudentEnrollment).join(Student).outerjoin(Classroom).outerjoin(Grade).filter(
@@ -99,13 +100,14 @@ def saved_result_groups(db, org_id, session_id, exam_id=None, grade_name=None, c
         for (class_id, _), exam_papers in grouped.items():
             if class_id != enrollment.classroom_id:
                 continue
+            effective_scales = exam_scale(exam_papers[0].exam, scales)
             subjects = []
             for paper in exam_papers:
                 obtained = marks.get((enrollment.id, paper.id))
                 if obtained is not None and not 0 <= obtained <= paper.total_marks:
                     raise HTTPException(409, 'Saved marks are outside the exam paper limits')
                 pct = round(obtained / paper.total_marks * 100, 2) if obtained is not None else None
-                scale = grade_for(pct, scales)
+                scale = grade_for(pct, effective_scales)
                 subjects.append(dict(key=f'{paper.subject_id}:{paper.total_marks}', paper_id=paper.id, subject_id=paper.subject_id,
                     subject_name=paper.subject.name, obtained_marks=obtained, total_marks=paper.total_marks, pass_marks=paper.pass_marks,
                     is_compulsory=paper.subject.is_compulsory, grade=scale.grade if scale else None, gpa=scale.gpa if scale else None))
@@ -114,7 +116,7 @@ def saved_result_groups(db, org_id, session_id, exam_id=None, grade_name=None, c
                                          [s['subject_name'] for s in subjects if s['is_compulsory']])
             if result and evaluation['result'] != {'pass': 'PASSED', 'fail': 'FAILED', 'incomplete': 'INCOMPLETE'}.get(result, result):
                 continue
-            scale = grade_for(evaluation['percentage'], scales)
+            scale = grade_for(evaluation['percentage'], effective_scales)
             rows.append(dict(**identity(enrollment), roll_number=enrollment.roll_number,
                 exam_id=exam_papers[0].exam_id, exam_name=exam_papers[0].exam.name, subjects=subjects,
                 obtained_total=sum(s['obtained_marks'] or 0 for s in subjects), possible_total=sum(s['total_marks'] for s in subjects),

@@ -28,7 +28,7 @@ export default function LandingPage() {
           <h1 id="hero-title">Run your school.<br /><span>All in one place.</span></h1>
           <p className={styles.heroDescription}>Coordinate student records, attendance, fees and exams in one workspace for administrators, teachers and finance teams.</p>
           <div className={styles.heroActions}>
-            <Link href="/signup" prefetch={false} className={styles.primaryButton}>Start Free Trial <ArrowUpRight size={19} aria-hidden="true" /></Link>
+            <Link href="/request-demo" prefetch={false} className={styles.primaryButton}>Request Demo <ArrowUpRight size={19} aria-hidden="true" /></Link>
             <a href={demoHref ?? "#contact"} className={styles.textButton}>Book Demo <ArrowUpRight size={16} aria-hidden="true" /></a>
             <a href={contactEmail ? `mailto:${contactEmail}?subject=Schoolix%20sales%20enquiry` : "#contact"} className={styles.textButton}>Contact Sales</a>
           </div>

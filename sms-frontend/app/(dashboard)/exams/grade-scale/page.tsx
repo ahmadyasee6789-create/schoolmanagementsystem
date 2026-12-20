@@ -44,6 +44,11 @@ export default function GradeScalePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [selectedExam, setSelectedExam] = useState("");
+  const [applyOpen, setApplyOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const exams = useQuery({ queryKey: ["grade-scale-exams"], enabled: isFinite(Number(user?.org_id)) && Boolean(user?.org_id),
+    queryFn: async ({ signal }) => (await api.get<{ id: number; name: string; is_locked: boolean; is_published: boolean }[]>("/exams", { signal })).data });
   const data = query.data;
   const isAdmin = user?.org_role === "admin";
   const canManage = isAdmin && Boolean(data?.can_manage) && !query.isFetching;
@@ -110,8 +115,9 @@ export default function GradeScalePage() {
         <p>Ranges include both endpoints and support two decimal places. Complete coverage is required before publishing or locking an exam.</p>
       </div>
       {data.history_locked && <p role="status" className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300">
-        Finalized examination history exists. Grade scales are read-only to protect historical DMC reprints, including preserved snapshots after reopening. Changing future grading rules safely requires a versioned scale.
+        Finalized exams retain their saved grade scale. Applying the current scale to an old exam requires confirmation.
       </p>}
+      {isAdmin && <section className="mb-5 rounded-xl border border-slate-200 p-4 dark:border-white/10"><h2 className="font-semibold">Apply scale to a finalized exam</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Reprinted results and DMCs will show the new grades. Marks and pass/fail stay unchanged.</p><div className="mt-3 flex flex-wrap gap-3"><select aria-label="Finalized exam" value={selectedExam} onChange={e => setSelectedExam(e.target.value)} className={inputClass}><option value="">Select finalized exam</option>{exams.data?.filter(e => e.is_locked || e.is_published).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select><button type="button" className={primaryButtonClass} disabled={!selectedExam || !data.complete} onClick={() => { setReason(""); setError(""); setApplyOpen(true); }}>Review change</button></div></section>}
       {!isAdmin && <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">Only school administrators can change grade ranges.</p>}
       {!data.complete && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
         <p className="font-semibold">Coverage needs attention</p>
@@ -149,5 +155,6 @@ export default function GradeScalePage() {
       <p className="text-sm text-slate-600 dark:text-slate-300">Delete grade “{deleting.grade}” ({deleting.min_percentage}%–{deleting.max_percentage}%)? This may leave a gap that must be filled before an exam can be finalized.</p>
       <div className="mt-6 flex justify-end gap-2"><button type="button" disabled={busy} onClick={close} className={secondaryButtonClass}>Cancel</button><button type="button" disabled={busy || !canManage} onClick={() => void remove()} className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-400 disabled:cursor-not-allowed disabled:opacity-40">{busy ? "Deleting…" : "Delete Grade"}</button></div>
     </Modal>}
+    {applyOpen && <Modal title="Apply grades to this exam?" onClose={() => !busy && setApplyOpen(false)} busy={busy}><p className="text-sm">This changes grades shown on historical results and future DMC reprints. Marks and pass/fail are unchanged. This action is recorded.</p><label className="mt-4 block text-sm">Reason<input className={`${inputClass} mt-1`} value={reason} onChange={e => setReason(e.target.value)} maxLength={1000} /></label>{error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}<div className="mt-4 flex justify-end gap-2"><button type="button" className={secondaryButtonClass} onClick={() => setApplyOpen(false)} disabled={busy}>Cancel</button><button type="button" className={primaryButtonClass} disabled={busy || reason.trim().length < 3} onClick={async () => { setBusy(true); setError(""); try { await api.post(`/exams/${selectedExam}/apply-grade-scale`, { confirmed: true, reason: reason.trim() }); setApplyOpen(false); setSuccess("Grade scale applied to the selected exam."); await client.invalidateQueries(); } catch (cause) { setError(message(cause, "Could not apply the grade scale.")); } finally { setBusy(false); } }}>Confirm and apply</button></div></Modal>}
   </div>;
 }

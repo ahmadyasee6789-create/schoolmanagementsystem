@@ -44,8 +44,8 @@ export default function LandingNavigation() {
           ))}
         </div>
         <div className={styles.desktopActions}>
-          <Link prefetch={false} href="/signup" className={styles.smallButton}>
-            Start Free Trial
+          <Link prefetch={false} href="/request-demo" className={styles.smallButton}>
+            Request Demo
           </Link>
           <Link prefetch={false} href="/signin" className={styles.login}>
             Login
@@ -76,8 +76,8 @@ export default function LandingNavigation() {
                 {link.label}
               </a>
             ))}
-            <Link href="/signup" prefetch={false}>
-              Start Free Trial
+            <Link href="/request-demo" prefetch={false}>
+              Request Demo
             </Link>
             <Link href="/signin" prefetch={false}>
               Login

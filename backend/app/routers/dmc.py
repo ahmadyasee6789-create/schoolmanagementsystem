@@ -17,6 +17,7 @@ from app.services.dmc_generator import generate_bulk_dmc
 from app.services.dmc_generator_three import generate_bulk_dmc_three
 from app.services.exam_evaluation import evaluate_result
 from app.services.school_logo import organization_logo
+from app.services.grade_scales import exam_scale
 
 router = APIRouter(prefix="/dmc", tags=["DMC"])
 
@@ -93,6 +94,7 @@ def bulk_dmc(
     grade_scales = db.query(GradeScale).filter(
         GradeScale.organization_id == org_id,
     ).order_by(GradeScale.min_percentage.desc()).all()
+    grade_scales = exam_scale(exam, grade_scales)
     criteria = db.query(ResultCriteria).filter_by(tenant_id=org_id).first()
     if criteria is None:
         criteria = {"pass_percentage": 50, "allowed_failed_subjects": 0, "require_compulsory_subjects_pass": True}

@@ -1,5 +1,6 @@
 """Grade-scale administration. Pass/fail remains in exam_evaluation.py."""
 from decimal import Decimal, InvalidOperation
+from types import SimpleNamespace
 
 from fastapi import HTTPException
 from sqlalchemy import or_
@@ -80,6 +81,17 @@ def require_scale_for_finalization(db, org_id):
     rows = db.query(GradeScale).filter(GradeScale.organization_id == org_id).all()
     if not coverage(rows)["complete"]:
         raise HTTPException(409, "Complete the grade scale from 0% to 100%, without gaps or conflicts, before publishing or locking an exam")
+    return serialize_scale(rows)
+
+
+def serialize_scale(rows):
+    return [dict(grade=r.grade, min_percentage=r.min_percentage, max_percentage=r.max_percentage, gpa=r.gpa) for r in rows]
+
+
+def exam_scale(exam, current):
+    if exam.grade_scale_snapshot is None:
+        return current
+    return [SimpleNamespace(**row) for row in exam.grade_scale_snapshot]
 
 
 def validate_candidate(db, org_id, payload, excluding_id=None):
@@ -103,7 +115,10 @@ def save_scale(db, user, payload=None, scale_id=None, delete=False):
             row = db.query(GradeScale).filter(GradeScale.id == scale_id, GradeScale.organization_id == org_id).first()
             if row is None:
                 raise HTTPException(404, "Grade range not found")
-        if history_locked(db, org_id):
+        # A missing snapshot means migration/backfill was not completed. Fail closed.
+        if db.query(Exam.id).filter(Exam.organization_id == org_id,
+                or_(Exam.is_published.is_(True), Exam.is_locked.is_(True)),
+                Exam.grade_scale_snapshot.is_(None)).first():
             raise HTTPException(409, HISTORY_MESSAGE)
         if delete:
             db.delete(row)

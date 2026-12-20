@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/app/lib/api";
 import { useAuthStore } from "@/app/store/authStore";
 
-const statuses = ["new", "contacted", "interested", "negotiation", "converted", "closed"] as const;
+const statuses = ["new", "contacted", "interested", "negotiation", "approved", "rejected", "converted", "closed"] as const;
 type Status = typeof statuses[number];
 
 type Lead = {
@@ -17,22 +17,33 @@ type Lead = {
   phone: string | null;
   status: Status;
   notes: string | null;
+  tenant_id: number | null;
+  city: string | null;
+  student_count: number | null;
+  message: string | null;
+  created_at: string;
 };
 
 function LeadRow({ lead }: { lead: Lead }) {
   const [status, setStatus] = useState(lead.status);
   const [notes, setNotes] = useState(lead.notes ?? "");
   const cache = useQueryClient();
+  const [invite, setInvite] = useState("");
+  const create = useMutation({ mutationFn: async () => {
+    const { data } = await api.post<{ invitation_token: string }>(`/superadmin/sales-leads/${lead.id}/create-organization`);
+    setInvite(`${window.location.origin}/organization/invitations/accept?token=${encodeURIComponent(data.invitation_token)}`);
+  }, onSuccess: () => cache.invalidateQueries({ queryKey: ["sales-leads"] }) });
   const save = useMutation({
     mutationFn: () => api.patch("/superadmin/sales-leads/" + lead.id, { status, notes }),
     onSuccess: () => cache.invalidateQueries({ queryKey: ["sales-leads"] }),
   });
   return <tr className="border-t border-line align-top">
-    <th scope="row" className="p-3 text-start">{lead.school_name}</th>
+    <th scope="row" className="p-3 text-start">{lead.school_name}<p className="font-normal">{lead.city ?? "—"} · {lead.student_count ?? "—"} students</p><p className="text-xs font-normal">{new Date(lead.created_at).toLocaleDateString()}</p>{lead.message && <details className="mt-2 font-normal"><summary>Request message</summary><p className="whitespace-pre-wrap">{lead.message}</p></details>}</th>
     <td className="p-3">
       <p>{lead.contact_person}</p>
       <a className="underline" href={"mailto:" + lead.email}>{lead.email}</a>
       {lead.phone && <p>{lead.phone}</p>}
+      {lead.phone && <a target="_blank" rel="noopener noreferrer" className="underline" href={`https://wa.me/${lead.phone.replace(/\D/g, "").replace(/^0/, "92")}`}>WhatsApp</a>}
     </td>
     <td className="p-3"><select aria-label={"Status for " + lead.school_name} value={status} onChange={event => setStatus(event.target.value as Status)} className="rounded border border-line bg-input p-2 capitalize">
       {statuses.map(option => <option key={option}>{option}</option>)}
@@ -42,6 +53,9 @@ function LeadRow({ lead }: { lead: Lead }) {
       <button type="button" disabled={save.isPending || (status === lead.status && notes === (lead.notes ?? ""))} onClick={() => save.mutate()} className="rounded-lg bg-accent-soft px-4 py-2 text-accent disabled:opacity-60">Save</button>
       {save.isError && <p role="alert">Could not save changes.</p>}
       {save.isSuccess && <p role="status">Saved.</p>}
+      {lead.status === "approved" && !lead.tenant_id && <button disabled={create.isPending} className="mt-2 rounded border border-line p-2" onClick={() => { if (window.confirm(`Create ${lead.school_name} with a three-day trial and invite ${lead.email} as administrator?`)) create.mutate(); }}>Create school & invite admin</button>}
+      {create.isError && <p role="alert">{String((create.error as { response?: { data?: { detail?: string } } }).response?.data?.detail ?? "Could not create organization")}</p>}
+      {invite && <label className="mt-2 block">Share this single-use invitation privately<input aria-label="Administrator invitation link" readOnly value={invite} className="w-full rounded border border-line bg-input p-2" onFocus={e => e.target.select()} /></label>}
     </td>
   </tr>;
 }

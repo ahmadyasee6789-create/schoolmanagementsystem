@@ -165,7 +165,7 @@ def get_stats(
     return {"total": sum(counts.values()), **counts}
 
 
-LeadStatus = Literal["new", "contacted", "interested", "negotiation", "converted", "closed"]
+LeadStatus = Literal["new", "contacted", "interested", "negotiation", "approved", "rejected", "converted", "closed"]
 
 
 class LeadUpdate(BaseModel):
@@ -195,10 +195,55 @@ def update_sales_lead(
     db: Session = Depends(get_db),
     _: User = Depends(require_superadmin),
 ):
-    lead = db.get(SalesLead, lead_id)
+    lead = db.query(SalesLead).filter_by(id=lead_id).with_for_update().first()
     if not lead:
         raise HTTPException(404, "Sales lead not found")
+    if lead.tenant_id and payload.status != "converted":
+        raise HTTPException(409, "This request is already linked to an organization")
     lead.status = payload.status
     lead.notes = payload.notes.strip()
     db.commit()
     return {"id": lead_id}
+
+
+@router.post("/sales-leads/{lead_id}/create-organization", status_code=201)
+def create_organization_from_lead(lead_id: int, db: Session = Depends(get_db),
+                                   actor: User = Depends(require_superadmin)):
+    from sqlalchemy import func, text
+    from sqlalchemy.exc import IntegrityError
+    from app.routers.organizationInvite import new_invitation
+    from app.crud.classroom import seed_grades
+    from app.models.result_criteria import ResultCriteria
+    # Serialize creation across requests with the same school/contact, including retries.
+    db.query(User).filter_by(id=actor.id).with_for_update().one()
+    lead = db.query(SalesLead).filter_by(id=lead_id).with_for_update().first()
+    if not lead:
+        raise HTTPException(404, "Sales lead not found")
+    if lead.tenant_id:
+        raise HTTPException(409, "An organization was already created for this request")
+    if lead.status != "approved":
+        raise HTTPException(409, "Approve the request before creating its organization")
+    if db.bind.dialect.name == "postgresql":
+        db.execute(text("SELECT pg_advisory_xact_lock(820173)"))
+    if db.query(Organization.id).filter(func.lower(Organization.name) == lead.school_name.lower()).first():
+        raise HTTPException(409, "A school with this name already exists; review it first")
+    now = datetime.utcnow()
+    org = Organization(name=lead.school_name, status="trial", plan="trial", trial_start_at=now,
+                       trial_ends_at=now + timedelta(days=3))
+    try:
+        db.add(org)
+        db.flush()
+        db.add(ResultCriteria(tenant_id=org.id, pass_percentage=50, promotion_percentage=50,
+            allowed_failed_subjects=0, require_compulsory_subjects_pass=True))
+        seed_grades(db, org.id)
+        invitation, token = new_invitation(lead.email, org.id, "admin")
+        db.add(invitation)
+        lead.tenant_id, lead.status = org.id, "converted"
+        db.flush()
+        organization_id = org.id
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return {"organization_id": organization_id, "invitation_token": token,
+            "message": "School created with a three-day trial. Share the secure invitation privately."}
