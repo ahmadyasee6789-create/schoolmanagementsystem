@@ -12,6 +12,7 @@ from sqlalchemy import event
 import test_exam_result_entry as exams
 import test_fee_multi as fees
 from app.models.attendance import Attendance
+from app.models.academic_session import AcademicSession
 from app.models.exams import ClassSubject, ExamResult, GradeScale
 from app.models.student_fee import StudentFee
 from app.models.student_enrollment import StudentEnrollment
@@ -81,8 +82,9 @@ class AcademicReadPerformanceTests(unittest.TestCase):
         self.db.add_all(Attendance(student_id=i, class_id=1, session_id=1, date=today, status=status)
                         for i, status in ((1, "present"), (2, "absent"), (3, "late")))
         self.db.commit()
-        with patch("app.services.dashboard_attendance.school_day_context", return_value={"date": today}), query_budget(self, 10):
-            result = dashboard.get_dashboard_stats(self.db, self.actor, self.active)
+        active_session = self.db.get(AcademicSession, 1)
+        with patch("app.services.dashboard_attendance.school_day_context", return_value={"date": today}), query_budget(self, 5):
+            result = dashboard.get_dashboard_stats(self.db, self.actor, active_session)
         self.assertEqual(result["overview"]["students"], {"total": 4, "active": 3, "inactive": 1})
         expected = {"total": 3, "present": 1, "absent": 1, "late": 1, "percentage": 33.33, "marked": True}
         self.assertEqual({key: result["attendance"][key] for key in expected}, expected)

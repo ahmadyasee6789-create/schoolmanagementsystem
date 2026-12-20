@@ -13,6 +13,7 @@ export default function SidebarItem({ item, isActive, collapsed }: SidebarItemPr
   return (
     <Link
       href={item.href}
+      prefetch={false}
       aria-current={isActive ? "page" : undefined}
       aria-label={collapsed ? `${item.label}${item.badge != null ? `, ${item.badge}` : ""}` : undefined}
       title={collapsed ? `${item.label}${item.badge != null ? ` · ${item.badge}` : ""}` : undefined}

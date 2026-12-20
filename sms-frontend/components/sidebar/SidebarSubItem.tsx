@@ -11,6 +11,7 @@ export default function SidebarSubItem({ item, isActive, onClick }: SidebarSubIt
   return (
     <Link
       href={item.href}
+      prefetch={false}
       aria-current={isActive ? "page" : undefined}
       onClick={onClick}
       className={`relative flex min-h-10 w-full items-center gap-2 rounded-md py-2.5 pl-4 pr-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-focus/60 ${
