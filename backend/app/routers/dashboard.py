@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from sqlalchemy import func, extract, cast, Date, case
+from sqlalchemy import func, extract, cast, Date, case, literal, select, union_all
 from datetime import date
 
 from app.db.session import get_db
@@ -72,38 +72,17 @@ def get_dashboard_stats(
 
     # ── School overview ───────────────────────────────────────────────
 
-    total_teachers = db.query(OrganizationMember).filter(
+    teacher_count = db.query(func.count(OrganizationMember.id)).filter(
         OrganizationMember.organization_id == org_id,
-
         OrganizationMember.role == "teacher"
-    ).count()
-    if membership.role=="teacher":
-        teacher_classes=db.query(Classroom).filter(
-            Classroom.class_teacher_member_id==membership.id,
-            Classroom.organization_id==org_id,
-            Classroom.academic_year_id == active_session.id
-        ).all()
-        class_ids=[c.id for c in teacher_classes]
-    else:
-        class_ids=db.query(Classroom.id).filter(
-            Classroom.organization_id==org_id,
-            Classroom.academic_year_id == active_session.id
-        ).all()
-        class_ids=[c[0] for c in class_ids]
-    total_students, active_students = db.query(
-        func.count(StudentEnrollment.id),
-        func.coalesce(func.sum(case((
-            Student.is_active.is_(True) & StudentEnrollment.is_active.is_(True), 1
-        ), else_=0)), 0),
-    ).join(Student).filter(
-        StudentEnrollment.classroom_id.in_(class_ids),
-         StudentEnrollment.session_id == active_session.id,
-    Student.organization_id == org_id,
-    ).one()
-    attendance_summary = dashboard_attendance_summary(
-        db, org_id=org_id, active_session=active_session, class_ids=class_ids,
-    )
-    total_classes = len(class_ids)
+    ).scalar_subquery()
+    class_ids = select(Classroom.id).where(
+        Classroom.organization_id == org_id,
+        Classroom.academic_year_id == active_session.id,
+    ).correlate(None)
+    if membership.role == "teacher":
+        class_ids = class_ids.where(Classroom.class_teacher_member_id == membership.id)
+    class_count = select(func.count()).select_from(class_ids.subquery()).scalar_subquery()
 
     upcoming_exams_query = db.query(func.count(ExamTimetableEntry.id)).join(
         Exam, ExamTimetableEntry.exam_id == Exam.id
@@ -119,7 +98,23 @@ def get_dashboard_stats(
         upcoming_exams_query = upcoming_exams_query.join(
             ExamPaper, ExamTimetableEntry.exam_paper_id == ExamPaper.id
         ).filter(ExamPaper.classroom_id.in_(class_ids))
-    upcoming_exams = upcoming_exams_query.scalar() or 0
+    # Independent scalar aggregates share one round trip without multiplying rows.
+    total_students, active_students, total_teachers, total_classes, upcoming_exams = db.query(
+        func.count(StudentEnrollment.id),
+        func.coalesce(func.sum(case((
+            Student.is_active.is_(True) & StudentEnrollment.is_active.is_(True), 1
+        ), else_=0)), 0),
+        teacher_count,
+        class_count,
+        upcoming_exams_query.scalar_subquery(),
+    ).select_from(StudentEnrollment).join(Student).filter(
+        StudentEnrollment.classroom_id.in_(class_ids),
+        StudentEnrollment.session_id == active_session.id,
+        Student.organization_id == org_id,
+    ).one()
+    attendance_summary = dashboard_attendance_summary(
+        db, org_id=org_id, active_session=active_session, class_ids=class_ids,
+    )
 
     spc_query = (
     db.query(
@@ -129,7 +124,8 @@ def get_dashboard_stats(
     )
     .join(Classroom, Classroom.grade_id == Grade.id)
     .join(StudentEnrollment, StudentEnrollment.classroom_id == Classroom.id)
-    .filter(Classroom.organization_id == org_id, Classroom.academic_year_id == active_session.id, StudentEnrollment.session_id == active_session.id)
+    .join(Student, Student.id == StudentEnrollment.student_id)
+    .filter(Classroom.organization_id == org_id, Classroom.academic_year_id == active_session.id, StudentEnrollment.session_id == active_session.id, Student.organization_id == org_id)
 )
 
     if membership.role == "teacher":
@@ -148,7 +144,8 @@ def get_dashboard_stats(
     revenue_query = (
     db.query(
         extract("month", FeeTransaction.payment_date).label("month"),
-        func.coalesce(func.sum(FeeTransaction.amount), 0).label("revenue")
+        func.coalesce(func.sum(FeeTransaction.amount), 0).label("amount"),
+        literal("revenue").label("kind"),
     )
     .filter(
         FeeTransaction.organization_id == org_id,
@@ -156,17 +153,14 @@ def get_dashboard_stats(
         extract("year", FeeTransaction.payment_date) == current_year
     )
     .group_by(extract("month", FeeTransaction.payment_date))
-    .order_by(extract("month", FeeTransaction.payment_date))
-
-    .all()
 )
-    revenue_dict = {int(m): float(a) for m, a in revenue_query}
 
     # ── Operational expenses (current year) ───────────────────────────
     expense_query = (
         db.query(
             extract("month", cast(Expense.expense_date, Date)).label("month"),
-            func.coalesce(func.sum(Expense.amount), 0).label("expense")
+            func.coalesce(func.sum(Expense.amount), 0).label("amount"),
+            literal("expense").label("kind"),
         )
         .filter(
             Expense.organization_id == org_id,
@@ -174,41 +168,46 @@ def get_dashboard_stats(
             extract("year", cast(Expense.expense_date, Date)) == current_year
         )
         .group_by("month")
-        .order_by("month")
-        .all()
     )
-    expense_dict = {int(m): float(a) for m, a in expense_query}
 
     # ── Salary payments — paid only (current year) ────────────────────
     salary_query = (
         db.query(
             SalaryPayment.month.label("month"),
-            func.coalesce(func.sum(SalaryPayment.net_amount), 0).label("salary")
+            func.coalesce(func.sum(SalaryPayment.net_amount), 0).label("amount"),
+            SalaryPayment.status.label("kind"),
         )
         .filter(
             SalaryPayment.organization_id == org_id,
             SalaryPayment.session_id == active_session.id,
-            SalaryPayment.status == "paid",
+            SalaryPayment.status.in_(("paid", "pending")),
             SalaryPayment.year == current_year
         )
-        .group_by(SalaryPayment.month)
-        .order_by(SalaryPayment.month)
-        .all()
+        .group_by(SalaryPayment.month, SalaryPayment.status)
     )
-    salary_dict = {int(m): float(a) for m, a in salary_query}
+
+    # Aggregate each financial table independently, then return the small monthly
+    # result sets in a single statement. Unprivileged roles already receive zeros.
+    revenue_dict = {}
+    expense_dict = {}
+    salary_dict = {}
+    pending_salary_total = 0
+    if has_financial_permission(current_user, "view_fees"):
+        financial_rows = union_all(
+            revenue_query.statement, expense_query.statement, salary_query.statement,
+        ).subquery()
+        for month, amount, kind in db.query(financial_rows).order_by(financial_rows.c.month).all():
+            if kind == "pending":
+                pending_salary_total += amount
+            elif kind == "paid":
+                salary_dict[int(month)] = float(amount)
+            elif kind == "revenue":
+                revenue_dict[int(month)] = float(amount)
+            else:
+                expense_dict[int(month)] = float(amount)
 
     # ── Total paid salaries this year ─────────────────────────────────
     total_year_salary = sum(salary_dict.values())
-
-    # ── Pending salaries this year (generated but not yet paid) ───────
-    pending_salary_total = db.query(
-        func.coalesce(func.sum(SalaryPayment.net_amount), 0)
-    ).filter(
-        SalaryPayment.organization_id == org_id,
-            SalaryPayment.session_id == active_session.id,
-        SalaryPayment.status == "pending",
-        SalaryPayment.year == current_year
-    ).scalar() or 0
 
     # ── Normalized 12-month structure ─────────────────────────────────
     monthly_comparison = []

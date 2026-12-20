@@ -1,5 +1,6 @@
 """Attendance summaries use synthetic isolated SQLite (or guarded local PG) only."""
 from datetime import date, datetime, timezone
+from decimal import Decimal
 import os
 import unittest
 from unittest.mock import patch
@@ -14,6 +15,11 @@ from app.models.classroom import Classroom, Grade
 from app.models.students import Student
 from app.models.student_enrollment import StudentEnrollment
 from app.models.users import OrganizationMember
+from app.models.employee import Employee
+from app.models.expenses import Expense
+from app.models.expensecategory import ExpenseCategory
+from app.models.salary_payments import SalaryPayment
+from app.models.fee_transection import FeeTransaction
 from app.services.dashboard_attendance import dashboard_attendance_summary, school_day_context
 from app.routers.dashboard import get_dashboard_stats
 
@@ -145,3 +151,76 @@ class DashboardAttendanceTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as failure:
             get_dashboard_stats(self.db, self.actor, self.session)
         self.assertEqual(failure.exception.status_code, 403)
+
+    def test_dashboard_query_budget_roles_and_financial_isolation(self):
+        self.db.add_all([
+            Employee(id=1, organization_id=1, full_name="Fixture staff", role="teacher"),
+            Employee(id=2, organization_id=2, full_name="Other staff", role="teacher"),
+            FeeTransaction(organization_id=1, session_id=1, student_id=1, created_by=1,
+                           receipt_no="DASH-1", amount=Decimal("1700.25"), payment_date=NOW.date()),
+            FeeTransaction(organization_id=2, session_id=2, student_id=12, created_by=1,
+                           receipt_no="DASH-OTHER", amount=Decimal("9000"), payment_date=NOW.date()),
+        ])
+        self.db.flush()
+        for org, employee, session, month, status, amount in [
+            (1, 1, 1, 10, "paid", "100.20"), (1, 1, 1, 11, "pending", "300.30"),
+            (1, 1, 1, 12, "pending", "200.40"), (1, 1, 3, 9, "paid", "8000"),
+            (2, 2, 2, 10, "paid", "9000"),
+        ]:
+            self.db.add(SalaryPayment(organization_id=org, employee_id=employee, session_id=session,
+                month=month, year=2026, gross_amount=Decimal(amount), net_amount=Decimal(amount), status=status))
+        self.db.get(Classroom, 1).class_teacher_member_id = 1
+        self.db.commit()
+
+        for role in ("admin", "manager", "accountant", "teacher"):
+            with self.subTest(role=role):
+                self.actor.org_role = role
+                self.db.get(OrganizationMember, 1).role = role
+                self.db.commit()
+                session = self.db.get(AcademicSession, 1)
+                context = school_day_context(1, session, now=NOW)
+                statements = []
+                def capture(_conn, _cursor, statement, *_args):
+                    statements.append(statement)
+                event.listen(self.engine, "before_cursor_execute", capture)
+                try:
+                    with patch("app.services.dashboard_attendance.school_day_context", return_value=context), patch("app.routers.dashboard.business_today", return_value=NOW.date()):
+                        result = get_dashboard_stats(self.db, self.actor, session)
+                finally:
+                    event.remove(self.engine, "before_cursor_execute", capture)
+                self.assertEqual(len(statements), 4 if role == "teacher" else 5)
+                self.assertEqual(result["overview"]["students"], {"total": 11, "active": 9, "inactive": 2})
+                self.assertEqual(result["overview"]["studentsPerClass"], [{"class": "Test Grade A", "students": 11}])
+                self.assertEqual(result["overview"]["classes"], 1)
+                self.assertEqual(result["attendance"]["total"], 7)
+                self.assertEqual(len(result["financials"]["monthlyComparison"]), 12)
+                if role == "teacher":
+                    self.assertEqual(result["financials"]["revenue"]["yearTotal"], 0)
+                    self.assertEqual(result["financials"]["expenses"]["pendingSalaryTotal"], 0)
+                    self.assertFalse(any("fee_transactions" in sql or "salary_payments" in sql for sql in statements))
+                else:
+                    self.assertEqual(result["financials"]["revenue"]["yearTotal"], 1700.25)
+                    self.assertEqual(result["financials"]["expenses"]["salaryYearTotal"], 100.2)
+                    self.assertEqual(result["financials"]["expenses"]["pendingSalaryTotal"], 500.7)
+
+    def test_dashboard_expense_aggregation_on_postgresql(self):
+        if self.engine.dialect.name != "postgresql":
+            self.skipTest("Expense dates use PostgreSQL string-to-date casts")
+        self.db.add_all([
+            ExpenseCategory(id=1, organization_id=1, name="Fixture expense"),
+            ExpenseCategory(id=2, organization_id=2, name="Other expense"),
+        ])
+        self.db.flush()
+        for org, category, session, value, day in [
+            (1, 1, 1, "100.20", "2026-11-01"), (1, 1, 1, "200.30", "2026-11-02"),
+            (1, 1, 3, "9000", "2026-11-01"), (2, 2, 2, "8000", "2026-11-01"),
+            (1, 1, 1, "7000", "2025-11-01"),
+        ]:
+            self.db.add(Expense(organization_id=org, category_id=category, academic_year_id=session,
+                                amount=Decimal(value), expense_date=day))
+        self.db.commit()
+        session = self.db.get(AcademicSession, 1)
+        with patch("app.routers.dashboard.business_today", return_value=NOW.date()):
+            result = get_dashboard_stats(self.db, self.actor, session)
+        self.assertEqual(result["financials"]["expenses"]["yearTotal"], 300.5)
+        self.assertEqual(result["financials"]["monthlyComparison"][10]["expense"], 300.5)
