@@ -69,6 +69,8 @@ app.include_router(dashboard.router)
 app.include_router(auth.router)
 app.include_router(classes.router)
 app.include_router(organizationInvite.router)
+from app.routers import school_requests
+app.include_router(school_requests.router)
 app.include_router(organization_team.router)
 app.include_router(organization_profile.router)
 app.include_router(student_fee.router)

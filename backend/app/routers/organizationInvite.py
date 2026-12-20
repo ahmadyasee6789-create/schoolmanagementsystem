@@ -1,9 +1,14 @@
 # routers/organization_invitations.py
-from uuid import uuid4
+import secrets
+import hashlib
 from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, Field, SecretStr
+from typing import Literal
+from sqlalchemy import func
+from app.utils.hash import verify_password
+from app.services.school_registration import AuthValidationRoute, require_request_access
 from app.db.session import get_db
 from app.routers.auth import get_current_user
 from app.models.users import User, Invitation, OrganizationMember
@@ -14,19 +19,26 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/organization/invitations", tags=["Organization Invitations"])
+router = APIRouter(prefix="/organization/invitations", tags=["Organization Invitations"], route_class=AuthValidationRoute)
 
 
 # Pydantic models
 class InviteRequest(BaseModel):
-    email: str
-    role: str
+    email: EmailStr
+    role: Literal["admin", "manager", "accountant", "teacher"]
 
 
 class AcceptInviteRequest(BaseModel):
-    token: str
-    password: str
-    name: str
+    token: str = Field(min_length=20, max_length=200)
+    password: SecretStr = Field(min_length=1, max_length=128)
+    name: str = Field(min_length=1, max_length=200)
+
+
+def new_invitation(email, organization_id, role):
+    token = secrets.token_urlsafe(32)
+    return Invitation(email=str(email).lower(), organization_id=organization_id, role=role,
+        token="sha256:" + hashlib.sha256(token.encode()).hexdigest(),
+        expires_at=datetime.utcnow() + timedelta(days=7), accepted=False), token
 
 
 # Helper to get user's primary organization
@@ -53,7 +65,10 @@ def list_invitations(
     # as an administrative action, just like creating or revoking invitations.
     if membership.role != "admin":
         raise HTTPException(status_code=403, detail="Only organization admins can list invitations")
-    return db.query(Invitation).filter(Invitation.organization_id == membership.organization_id).all()
+    rows = db.query(Invitation).filter(Invitation.organization_id == membership.organization_id).all()
+    return [dict(id=row.id, email=row.email, role=row.role, accepted=row.accepted,
+        status="accepted" if row.accepted else "pending", expires_at=row.expires_at,
+        token=None if row.token.startswith("sha256:") else row.token) for row in rows]
 
 
 
@@ -93,15 +108,7 @@ def invite_user(
         raise HTTPException(status_code=400, detail="Invitation already sent")
 
     # 4️⃣ Create invitation
-    token = str(uuid4())
-    invite = Invitation(
-        email=data.email,
-        role=data.role,
-        token=token,
-        organization_id=membership.organization_id,
-        expires_at=datetime.utcnow() + timedelta(days=7),
-        accepted=False,
-    )
+    invite, token = new_invitation(data.email, membership.organization_id, data.role)
 
     db.add(invite)
     db.commit()
@@ -111,7 +118,7 @@ def invite_user(
     except Exception as e:
         logger.error(f"Failed to send invitation email to {data.email}: {str(e)}")
 
-    return {"message": "Invitation sent successfully"}
+    return {"message": "Invitation created", "invitation_token": token}
 
 
 
@@ -139,25 +146,32 @@ def delete_invitation(
     return {"success": True}
 
 
-@router.post("/accept")
+@router.post("/accept", dependencies=[Depends(require_request_access)])
 def accept_invite(data: AcceptInviteRequest, db: Session = Depends(get_db)):
     # 1️⃣ Fetch invitation by token
     invite = db.query(Invitation).filter(
-        Invitation.token == data.token,
+        Invitation.token.in_([data.token, "sha256:" + hashlib.sha256(data.token.encode()).hexdigest()]),
         Invitation.accepted == False
-    ).first()
+    ).with_for_update().first()
     
-    if not invite or invite.expires_at < datetime.utcnow():
+    if not invite or invite.expires_at <= datetime.utcnow() or invite.role not in {"admin", "manager", "accountant", "teacher"}:
         raise HTTPException(status_code=400, detail="Invalid or expired invite")
 
     # 2️⃣ Check if user already exists
-    user = db.query(User).filter(User.email == invite.email).first()
+    user = db.query(User).filter(func.lower(User.email) == invite.email.lower()).with_for_update().first()
+    if user and (not user.is_active or not verify_password(data.password.get_secret_value(), user.hashed_password)):
+        raise HTTPException(401, "Existing account: enter your current password or reset it before accepting")
+    if user and db.query(OrganizationMember.id).filter(OrganizationMember.user_id == user.id,
+            OrganizationMember.organization_id != invite.organization_id).first():
+        raise HTTPException(409, "This account belongs to another school; use a separate account")
     if not user:
+        if len(data.password.get_secret_value()) < 8:
+            raise HTTPException(422, "New passwords must contain at least 8 characters")
         # Create new user
         user = User(
             email=invite.email,
             full_name=data.name,
-            hashed_password=hash_password(data.password),
+            hashed_password=hash_password(data.password.get_secret_value()),
         )
         db.add(user)
         db.flush()  # ensures user.id is available
@@ -194,14 +208,8 @@ def accept_invite(data: AcceptInviteRequest, db: Session = Depends(get_db)):
         db.add(employee)
     invite.accepted = True
     db.commit()
-    # 6️⃣ Return JWT token
-    from app.routers.auth import create_access_token
-    access_token = create_access_token(data={"user_id": user.id})
-    
     return {
         "message": "Invitation accepted",
-        "access_token": access_token,
-        "token_type": "bearer",
         "user": {
             "id": user.id,
             "email": user.email,

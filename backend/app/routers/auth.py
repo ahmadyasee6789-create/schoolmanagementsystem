@@ -282,77 +282,8 @@ def get_signup_policy():
 
 
 @router.post("/signup", dependencies=[Depends(require_signup_access)])
-def signup(payload: UserCreate, db: Session = Depends(get_db)):
-    try:
-        # Serialize equivalent email registrations without a schema change.
-        # The existing users.email unique constraint remains the backstop.
-        canonical_email = str(payload.email).lower()
-        email_lock = int.from_bytes(hashlib.sha256(('school-signup:' + canonical_email).encode()).digest()[:8], 'big', signed=True)
-        db.execute(text('SELECT pg_advisory_xact_lock(:key)'), {'key': email_lock})
-        # Check existing email
-        if db.query(User).filter(func.lower(User.email) == canonical_email).first():
-            raise HTTPException(status_code=400, detail="Email already registered")
-
-        # Create user
-        new_user = User(
-            full_name=payload.full_name,
-            email=payload.email,
-            hashed_password=hash_password(payload.password.get_secret_value()),
-            is_superadmin=False,
-        )
-        db.add(new_user)
-        db.flush()  # 👈 no commit yet
-
-        # Create organization
-        now = datetime.utcnow()
-        new_org = Organization(
-            name=payload.organization_name,
-            status=        "trial",          # instant access!
-           plan=          "trial",
-           trial_start_at=now,
-           trial_ends_at=now + timedelta(days=3),
-        )
-        db.add(new_org)
-        db.flush()
-
-        from app.models.result_criteria import ResultCriteria
-        db.add(ResultCriteria(tenant_id=new_org.id, pass_percentage=50, promotion_percentage=50,
-                              allowed_failed_subjects=0, require_compulsory_subjects_pass=True))
-
-        # Seed classrooms
-        seed_grades(db, new_org.id)
-
-        # Create org membership (admin)
-        org_member = OrganizationMember(
-            user_id=new_user.id,
-            organization_id=new_org.id,
-            role="admin"
-        )
-        db.add(org_member)
-        db.add(SalesLead(tenant_id=new_org.id, school_name=new_org.name,
-                         contact_person=new_user.full_name, email=new_user.email,
-                         phone=(payload.phone or "").strip() or None))
-
-        # ✅ One commit only
-        db.flush()
-        response = {
-            "message": "Organization created",
-            "user_id": new_user.id,
-            "organization_id": new_org.id,
-            "role": "admin"
-        }
-        db.commit()
-        return response
-
-    except IntegrityError:
-        db.rollback()
-        raise HTTPException(409, 'Registration conflicted with an existing account. Please sign in or retry with a different email.') from None
-    except SQLAlchemyError:
-        db.rollback()
-        raise HTTPException(503, 'Could not confirm registration. Try signing in before submitting again.') from None
-    except Exception:
-        db.rollback()
-        raise
+def signup():
+    raise HTTPException(403, "School registration is by invitation. Please request a demo.")
 
 
      

@@ -34,6 +34,34 @@ class GradeScaleTests(unittest.TestCase):
     def add(self, grade="Configured", low=0, high=100, **values):
         return self.client.post("/grade-scales", json=dict(grade=grade, min_percentage=low, max_percentage=high, **values))
 
+    def test_apply_current_scale_to_finalized_exam_requires_confirmation_and_audits(self):
+        from app.models.exams import ExamGradeScaleAudit
+        exam = self.db.get(Exam, 1)
+        exam.is_locked = True
+        exam.grade_scale_snapshot = []
+        self.db.commit()
+        self.assertEqual(self.add("A", 0, 100).status_code, 201)
+        self.assertEqual(self.client.post("/exams/1/apply-grade-scale", json={"confirmed": False, "reason": "School policy"}).status_code, 422)
+        self.assertEqual(self.db.get(Exam, 1).grade_scale_snapshot, [])
+        response = self.client.post("/exams/1/apply-grade-scale", json={"confirmed": True, "reason": "School policy"})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(self.db.get(Exam, 1).grade_scale_snapshot[0]["grade"], "A")
+        audit = self.db.query(ExamGradeScaleAudit).one()
+        self.assertEqual(audit.before_scale, [])
+        self.assertEqual(audit.after_scale[0]["grade"], "A")
+
+    def test_exam_snapshot_preserves_old_grade_after_school_scale_changes(self):
+        from app.services.grade_scales import exam_scale
+        exam = self.db.get(Exam, 1)
+        exam.grade_scale_snapshot = []
+        self.assertEqual(self.add("New grade", 0, 100).status_code, 201)
+        current = self.db.query(GradeScale).filter_by(organization_id=1).all()
+        self.assertEqual(exam_scale(exam, current), [])
+        exam.grade_scale_snapshot = [{"grade": "Old", "min_percentage": 0, "max_percentage": 100, "gpa": None}]
+        self.assertEqual(exam_scale(exam, current)[0].grade, "Old")
+        exam.grade_scale_snapshot = None
+        self.assertEqual(exam_scale(exam, current)[0].grade, "New grade")
+
     def test_crud_is_scoped_and_preserves_optional_gpa(self):
         self.db.add(GradeScale(organization_id=2, grade="Other school", min_percentage=0, max_percentage=100, gpa=5))
         self.db.commit()

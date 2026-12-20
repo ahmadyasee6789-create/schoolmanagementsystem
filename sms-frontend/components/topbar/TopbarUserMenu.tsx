@@ -8,7 +8,9 @@ import {
   LogOut,
   UserRound,
   LockKeyhole,
+  Download,
 } from "lucide-react";
+import { usePwa } from "@/app/providers/PwaProvider";
 
 interface TopbarUserMenuProps {
   fullName?: string | null;
@@ -26,6 +28,7 @@ export default function TopbarUserMenu({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const { canInstall, install } = usePwa();
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
@@ -107,6 +110,9 @@ export default function TopbarUserMenu({
 
           {/* Account actions */}
           <div className="py-1">
+            {canInstall && <button type="button" onClick={() => { setOpen(false); void install(); }} className="flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left text-[0.84rem] text-secondary transition-colors hover:bg-hover">
+              <Download size={17} aria-hidden="true" /> Install App
+            </button>}
             <button
               type="button"
               onClick={() => navigate("/profile")}

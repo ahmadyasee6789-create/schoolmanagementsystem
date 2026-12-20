@@ -18,7 +18,7 @@ from app.models.student_enrollment import StudentEnrollment
 from app.models.exams import Exam, ExamPaper, ExamResult, Term, GradeScale
 from app.schemas.exam_result import ExamResultCreate, ExamResultUpdate, ExamResultOut
 from app.dependencies import get_active_session
-from app.services.grade_scales import lock_scale_organization
+from app.services.grade_scales import lock_scale_organization, exam_scale
 from app.services.exam_result_sheets import require_class_result_access, scoped_exam, saved_result_groups, result_sheet
 
 router = APIRouter(prefix="/exam-results", tags=["Exam Results"])
@@ -57,8 +57,7 @@ def calculate_grade_gpa(marks: int, total_marks: int, db: Session, org_id: int):
 
 
 def build_result_out(result: ExamResult, exam_paper: ExamPaper, db: Session, org_id: int) -> ExamResultOut:
-    grade, gpa = calculate_grade_gpa(result.obtained_marks, exam_paper.total_marks, db, org_id)
-    return result_out(result, grade, gpa)
+    return results_with_grades([result], db, org_id)[0]
 
 
 def result_out(result: ExamResult, grade: str | None, gpa: float | None) -> ExamResultOut:
@@ -81,7 +80,8 @@ def results_with_grades(results, db: Session, org_id: int):
     response = []
     for result in results:
         percentage = mark_percentage(result.obtained_marks, result.exam_paper.total_marks)
-        scale = next((item for item in scales if item.min_percentage <= percentage <= item.max_percentage), None)
+        effective = exam_scale(result.exam_paper.exam, scales)
+        scale = next((item for item in effective if item.min_percentage <= percentage <= item.max_percentage), None)
         response.append(result_out(result, scale.grade if scale else None, scale.gpa if scale else None))
     return response
 

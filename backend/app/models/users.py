@@ -1,5 +1,5 @@
 from sqlalchemy import (
-    String, Boolean, ForeignKey, Text, DateTime, UniqueConstraint, LargeBinary
+    String, Boolean, ForeignKey, Text, DateTime, UniqueConstraint, LargeBinary, Integer
 )
 from sqlalchemy.orm import (
     Mapped, mapped_column, relationship
@@ -152,12 +152,16 @@ class SalesLead(Base):
     __tablename__ = "sales_leads"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), unique=True)
+    tenant_id: Mapped[Optional[int]] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), unique=True, nullable=True)
     school_name: Mapped[str] = mapped_column(String)
     contact_person: Mapped[str] = mapped_column(String)
     email: Mapped[str] = mapped_column(String)
     phone: Mapped[Optional[str]] = mapped_column(String)
     source: Mapped[str] = mapped_column(String, default="signup")
+    city: Mapped[Optional[str]] = mapped_column(String(120))
+    student_count: Mapped[Optional[int]] = mapped_column(Integer)
+    message: Mapped[Optional[str]] = mapped_column(Text)
+    request_key: Mapped[Optional[str]] = mapped_column(String(64), unique=True)
     status: Mapped[str] = mapped_column(String, default="new")
     notes: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

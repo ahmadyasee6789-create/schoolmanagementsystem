@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSessionRefresh } from "../hooks/useSessionRefresh";
 import { authenticatedHome } from "../lib/authRoutes";
 
-const publicRoutes = ["/", "/signin", "/signup", "/organization/invitations/accept", "/forgot-password", "/reset-password"];
+const publicRoutes = ["/", "/signin", "/signup", "/request-demo", "/organization/invitations/accept", "/forgot-password", "/reset-password"];
 
 export default function AuthHydration({ children }: { children: React.ReactNode }) {
   const hydrate = useAuthStore((s) => s.hydrate);

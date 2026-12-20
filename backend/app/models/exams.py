@@ -1,5 +1,5 @@
 from app.db.base import Base
-from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, Float, ForeignKey, ForeignKeyConstraint, Index, Integer, String, Date, Time, UniqueConstraint, func
+from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, Float, ForeignKey, ForeignKeyConstraint, Index, Integer, String, Date, Time, UniqueConstraint, JSON, func
 from sqlalchemy.orm import relationship
 class Term(Base):
     __tablename__ = "terms"
@@ -24,12 +24,27 @@ class Exam(Base):
     weightage = Column(Float,nullable=False, default=0.0)  # e.g. 0.4 for 40% of final grade
     is_published = Column(Boolean, default=False)
     is_locked = Column(Boolean, default=False)
+    grade_scale_snapshot = Column(JSON, nullable=True)
     organization_id = Column(Integer, ForeignKey("organizations.id"), nullable=False)
     term_id = Column(Integer, ForeignKey("terms.id"), nullable=False)
 
     organization = relationship("Organization", back_populates="exams")
     term = relationship("Term", back_populates="exams")
     exam_papers = relationship("ExamPaper", back_populates="exam")
+
+
+class ExamGradeScaleAudit(Base):
+    __tablename__ = "exam_grade_scale_audit"
+    id = Column(Integer, primary_key=True)
+    organization_id = Column(Integer, ForeignKey("organizations.id"), nullable=False)
+    exam_id = Column(Integer, nullable=False)
+    actor_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    reason = Column(String(1000), nullable=False)
+    before_scale = Column(JSON, nullable=False)
+    after_scale = Column(JSON, nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    __table_args__ = (ForeignKeyConstraint(["exam_id", "organization_id"], ["exams.id", "exams.organization_id"], ondelete="RESTRICT"),)
+
 class Subject(Base):
     __tablename__="subjects"
     id=Column(Integer, primary_key=True, index=True)

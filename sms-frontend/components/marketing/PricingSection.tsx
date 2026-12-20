@@ -28,7 +28,7 @@ export default function PricingSection() {
           {index === 1 && <span className="absolute right-5 top-5 rounded-full bg-violet-700 px-3 py-1 text-xs font-semibold text-white">Popular</span>}
           <h3 className="text-xl font-bold text-slate-950 dark:text-white">{name}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-slate-600 dark:text-slate-300">{description}</p>
           <p className="my-6 text-2xl font-bold text-slate-950 dark:text-white">Contact for pricing</p>
-          <Link href="/signup" prefetch={false} className={`block rounded-xl px-4 py-3 text-center text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${index === 1 ? "bg-violet-700 text-white hover:bg-violet-800" : "border border-slate-300 text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"}`}>Get started</Link>
+          <Link href="/request-demo" prefetch={false} className={`block rounded-xl px-4 py-3 text-center text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${index === 1 ? "bg-violet-700 text-white hover:bg-violet-800" : "border border-slate-300 text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"}`}>Get started</Link>
           <ul className="mt-6 space-y-3">{features.map((feature) => <li key={feature} className="flex gap-2 text-sm text-slate-700 dark:text-slate-200"><Check size={17} className="shrink-0 text-violet-700 dark:text-violet-300" aria-hidden="true" />{feature}</li>)}</ul>
         </article>)}
       </div>
