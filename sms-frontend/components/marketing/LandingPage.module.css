@@ -263,6 +263,23 @@
   animation:arrive .8s .08s ease both
 }
 
+.heroVideoFrame {
+  position:relative;
+  z-index:1;
+  overflow:hidden;
+  border:1px solid #41355b;
+  border-radius:18px;
+  background:#0a0d1a;
+  box-shadow:0 22px 75px #0008
+}
+
+.heroVideo {
+  display:block;
+  width:100%;
+  aspect-ratio:16/9;
+  object-fit:cover
+}
+
 .previewHalo {
   position:absolute;
   inset:-55px -55px -45px -30px;

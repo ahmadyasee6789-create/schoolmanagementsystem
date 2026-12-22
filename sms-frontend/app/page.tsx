@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Check, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import SchoolixLogo from "@/components/brand/SchoolixLogo";
 import LandingNavigation from "@/components/marketing/LandingNavigation";
-import ProductPreview from "@/components/marketing/ProductPreview";
 import { FeatureSection, TrustSection, WhySection, ScreensSection, WorkflowSection, PricingSection, FaqSection, FinalCta } from "@/components/marketing/LandingSections";
 import { contactEmail, demoHref, demoUrl, siteUrl } from "@/app/lib/publicSite";
 import styles from "@/components/marketing/LandingPage.module.css";
@@ -34,7 +33,7 @@ export default function LandingPage() {
           </div>
           <p className={styles.heroFootnote}><ShieldCheck size={17} aria-hidden="true" />Clear school workspaces with role-based access for your team.</p>
         </div>
-        <div className={styles.heroVisual}><div className={styles.previewHalo} /><ProductPreview /><div className={styles.heroAnnotation}><span><Check size={15} aria-hidden="true" /></span>Everything, in its place.</div></div>
+        <div className={styles.heroVisual}><div className={styles.previewHalo} /><div className={styles.heroVideoFrame}><video className={styles.heroVideo} autoPlay muted loop playsInline preload="auto" poster="/landing/schoolix-product-tour-poster.webp" aria-label="Schoolix product tour featuring the dashboard, students, attendance, examinations, timetables, staff and reports"><source src="/landing/schoolix-product-tour.mp4" type="video/mp4" />Your browser does not support video.</video></div></div>
       </section>
       <TrustSection />
       <FeatureSection />

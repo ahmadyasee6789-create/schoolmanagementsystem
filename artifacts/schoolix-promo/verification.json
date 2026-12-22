@@ -1,0 +1,13 @@
+{
+  "file": "schoolix-product-tour.mp4",
+  "bytes": 5634819,
+  "width": 1920,
+  "height": 1080,
+  "duration_seconds": 45.0,
+  "fps": 30.0,
+  "codec": "h264",
+  "pixel_format": "yuv420p(progressive)",
+  "decoded_frames": 1350,
+  "decode_errors": "",
+  "audio": "None (intentional silent edition)"
+}
