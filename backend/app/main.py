@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 load_dotenv()
 
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers import fee_voucher
 from app.routers import students
@@ -38,15 +38,27 @@ from app.routers import employees
 from app.routers import superadmin
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app.security import validate_security_configuration
+from app.db.redis import redis_client
+from app.db.session import engine
+from app.services.api_cache import initialize_cache
+from app.services.api_rate_limit import enforce_api_rate_limit, validate_rate_configuration
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     validate_security_configuration()
-    yield
+    validate_rate_configuration()
+    # Startup executes before request handling; the existing database and Redis
+    # clients are synchronous, as are the endpoint dependencies that use them.
+    initialize_cache(engine)
+    try:
+        yield
+    finally:
+        redis_client.close()
 
 
-app = FastAPI(redirect_slashes=True, lifespan=lifespan)
+app = FastAPI(redirect_slashes=True, lifespan=lifespan,
+              dependencies=[Depends(enforce_api_rate_limit)])
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["*"])
 # ✅ Use regex to allow ALL Vercel preview deployments
 from fastapi.middleware.cors import CORSMiddleware

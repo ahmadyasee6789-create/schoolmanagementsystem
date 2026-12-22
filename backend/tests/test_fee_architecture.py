@@ -18,13 +18,24 @@ from app.models.student_enrollment import StudentEnrollment
 from app.models.student_fee import StudentFee
 from app.models.students import Student
 from app.models.users import OrganizationMember
-from app.services.billing_periods import resolve_legacy_month, validate_period
+from app.services.billing_periods import resolve_legacy_month, resolve_billing_period, validate_period
 from app.services.fee_allocations import allocate_payment, remaining_credit, reconciled_fee_balance
 from app.services.fee_collection import collect_fee_payment, lock_financial_organization
 from app.services.monthly_fees import calculate_monthly_charge, get_or_create_monthly_fee
 
 
 class BillingPeriodTests(unittest.TestCase):
+    def test_exact_periods_disambiguate_repeated_months_and_keep_legacy_compatibility(self):
+        start, end = date(2026, 4, 15), date(2027, 4, 30)
+        for period in ("2026-04", "2027-04"):
+            self.assertEqual(resolve_billing_period(period, start, end).strftime("%Y-%m"), period)
+        with self.assertRaises(ValueError):
+            resolve_billing_period("April", start, end)
+        self.assertEqual(resolve_billing_period("May", start, end), date(2026, 5, 1))
+        for period in ("2026-03", "2027-05", "2026-13", "0000-04", "2026-4"):
+            with self.subTest(period=period), self.assertRaises(ValueError):
+                resolve_billing_period(period, start, end)
+
     def test_session_rollover_uses_session_year_not_current_year(self):
         self.assertEqual(resolve_legacy_month("January", date(2026, 4, 1), date(2027, 3, 31)), date(2027, 1, 1))
         self.assertEqual(resolve_legacy_month("December", date(2026, 4, 1), date(2027, 3, 31)), date(2026, 12, 1))

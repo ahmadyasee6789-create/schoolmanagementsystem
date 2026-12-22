@@ -1,6 +1,6 @@
 """Policy and shared anti-abuse controls for the existing public signup route."""
 import hashlib
-import os
+import logging
 
 from fastapi import HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -8,6 +8,9 @@ from fastapi.routing import APIRoute
 from redis import RedisError
 
 from app.db.redis import redis_client
+from app.services.api_cache import namespace
+
+logger = logging.getLogger(__name__)
 
 SIGNUP_LIMIT = 5
 SIGNUP_WINDOW = 900
@@ -38,10 +41,11 @@ def require_request_access(request: Request):
     # Never trust arbitrary X-Forwarded-For. Uvicorn's trusted proxy settings
     # must resolve the actual client before this dependency runs.
     host = request.client.host if request.client else 'unknown'
-    key = 'school-signup:v1:' + hashlib.sha256(host.encode('utf-8')).hexdigest()
+    key = namespace() + ':rate:school-request:ip:' + hashlib.sha256(host.encode('utf-8')).hexdigest()
     try:
         count, ttl = redis_client.eval(SIGNUP_LIMIT_SCRIPT, 1, key, SIGNUP_WINDOW)
     except RedisError:
+        logger.warning("School request limiter unavailable; rejecting requests")
         raise HTTPException(503, 'School registration is temporarily unavailable. Please try again later.') from None
     if int(count) > SIGNUP_LIMIT:
         raise HTTPException(429, 'Too many registration attempts. Please try again later.',

@@ -70,7 +70,7 @@ export default function SidebarSection({
           collapsed ? "mx-auto w-10 justify-center" : "mx-1 w-[calc(100%-0.5rem)] justify-between px-3"
         } ${sectionActive || isOpen
           ? "bg-brand-soft text-brand-link"
-          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-slate-50"
+          : "text-secondary hover:bg-hover hover:text-foreground"
         }`}
       >
         <span className="flex min-w-0 items-center gap-2.5">
@@ -94,7 +94,7 @@ export default function SidebarSection({
           className={`grid transition-[grid-template-rows,opacity] duration-200 ease-in-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
         >
           <div className="min-h-0 overflow-hidden">
-            <div className="relative ml-[1.4rem] mt-1 space-y-0.5 border-l border-slate-200 py-0.5 pl-2 dark:border-white/10">
+            <div className="relative ml-[1.4rem] mt-1 space-y-0.5 border-l border-line py-0.5 pl-2">
               {items.map((item) => (
                 <SidebarSubItem
                   key={item.href}
@@ -121,10 +121,10 @@ export default function SidebarSection({
               buttonRef.current?.focus();
             }
           }}
-          className="fixed z-[60] ml-1 max-h-[calc(100vh-1rem)] w-56 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10 dark:border-white/10 dark:bg-[#151B24] dark:shadow-black/30"
+          className="fixed z-[60] ml-1 max-h-[calc(100vh-1rem)] w-56 overflow-y-auto rounded-xl border border-line bg-surface p-2 shadow-xl shadow-slate-900/10 dark:shadow-black/30"
           style={{ left: 64, top: Math.max(8, flyoutTop) }}
         >
-          <p className="px-3 pb-1 pt-2 text-xs font-semibold text-slate-500 dark:text-slate-400">{title}</p>
+          <p className="px-3 pb-1 pt-2 text-xs font-semibold text-secondary">{title}</p>
           <div className="space-y-0.5">
             {items.map((item) => (
               <SidebarSubItem

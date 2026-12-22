@@ -29,3 +29,4 @@ from app.models.salary_payments import SalaryPayment
 from app.models.employee import Employee
 
 from app.models.class_timetable import ClassTimetable, Period, SubjectWeeklyLoad, TimetableSettings
+from app.models.cache_revision import cache_revisions

@@ -1792,3 +1792,25 @@
     scroll-behavior:auto
   }
 }
+
+
+/* Landing page uses a dark palette independently of the workspace preference. */
+:global(.dark) .page {
+  --ink:#f1f5f9;
+  --muted:#cbd5e1;
+  --purple:#6d4bd1;
+  min-height:100vh;
+}
+:global(.dark) .heroFootnote,
+:global(.dark) .heroAnnotation { color:#cbd5e1 }
+:global(.dark) .previewHalo {
+  background:radial-gradient(ellipse,rgba(139,109,242,.2) 0%,rgba(139,109,242,.06) 45%,transparent 72%);
+}
+:global(.dark) .heroEyebrow>span { box-shadow:0 0 0 4px #292047 }
+:global(.dark) .heroAnnotation>span { background:#2b2445; color:#c4b5fd }
+:global(.dark) .mobileLinks { background:#161d2b; border-color:#293447 }
+:global(.dark) .mobileLinks>a:not(.smallButton) { color:#e2e8f0 }
+:global(.dark) .desktopLinks a:hover,
+:global(.dark) .login:hover,
+:global(.dark) .textButton:hover,
+:global(.dark) .footerTop nav a:hover { color:#c4b5fd }

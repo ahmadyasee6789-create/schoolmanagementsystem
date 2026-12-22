@@ -23,7 +23,7 @@ from app.services.fee_allocations import reconciled_fee_balance, remaining_credi
 from app.services.business_time import business_today
 from app.models.students import Student
 from app.schemas.reports import FeeReportItem, FeeReportResponse
-from app.services.billing_periods import resolve_legacy_month
+from app.services.billing_periods import resolve_legacy_month, resolve_billing_period
 from app.services.reports import academic_access, enrollments, identity, exam_rows
 from app.financial_permissions import require_financial_permission
 from app.services.exam_result_sheets import saved_result_groups, scoped_exam, result_sheet
@@ -226,7 +226,7 @@ def get_fee_report(
     if grade_name: query = query.filter(Grade.name == grade_name)
     if month:
         try:
-            period = resolve_legacy_month(month, active_session.start_date, active_session.end_date)
+            period = resolve_billing_period(month, active_session.start_date, active_session.end_date)
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from exc
         query = query.filter(StudentFee.billing_period == period)

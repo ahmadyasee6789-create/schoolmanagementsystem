@@ -5,7 +5,7 @@ import { api } from '@/app/lib/api';
 
 export function useReportSession() {
   const [sessionId, setSessionId] = useState('');
-  const [sessions, setSessions] = useState<{ id: number; name: string }[]>([]);
+  const [sessions, setSessions] = useState<{ id: number; name: string; start_date: string; end_date: string }[]>([]);
   const [sessionError, setSessionError] = useState('');
   useEffect(() => {
     let current = true;

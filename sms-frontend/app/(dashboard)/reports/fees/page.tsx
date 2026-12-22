@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Banknote, Clock, ReceiptText, TrendingUp } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { sessionBillingPeriods, billingPeriodLabel } from '@/app/lib/feeCollection';
 import { api } from '@/app/lib/api';
 import { useReportSession } from '@/components/reports/useReportSession';
 import { printReport, escapeHtml } from '@/components/reports/reportExport';
@@ -12,15 +13,16 @@ import {
 
 type FeeRecord = {
   id: number; student_name: string; admission_no: string;
-  grade_name: string; section: string; month: string;
+  grade_name: string; section: string; month: string; billing_period?: string;
   total_amount: number; discount_amount: number; final_amount: number;
   paid_amount: number; status: 'paid' | 'unpaid' | 'partial';
 };
 type Grade = { id: number; name: string };
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 export default function FeeReport() {
   const { sessionId, setSessionId, sessions, sessionError } = useReportSession();
+  const selectedSession = sessions.find(s => String(s.id) === sessionId);
+  const monthOptions = sessionBillingPeriods(selectedSession?.start_date, selectedSession?.end_date);
   const [reportError, setReportError] = useState('');
   const requestId = useRef(0);
   const cancelRequest = useCallback(() => { requestId.current++; }, []);
@@ -67,7 +69,7 @@ export default function FeeReport() {
 
   const exportPDF = () => {
     const style = `<style>body{font-family:sans-serif;padding:24px;color:#111}h1{font-size:20px;margin-bottom:4px}p{font-size:12px;color:#666;margin-bottom:16px}.stats{display:flex;gap:12px;margin-bottom:20px}.stat{background:#f9f9f9;border-radius:8px;padding:12px;flex:1}.stat-label{font-size:10px;text-transform:uppercase;color:#888}.stat-val{font-size:18px;font-weight:700;margin-top:4px}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#f3f4f6;padding:8px;text-align:left;font-size:10px;text-transform:uppercase;color:#666}td{padding:8px;border-bottom:1px solid #e5e7eb}.paid{color:#059669;font-weight:600}.unpaid{color:#dc2626;font-weight:600}.partial{color:#d97706;font-weight:600}</style>`;
-    const body = `<h1>Fee Report</h1><p>Session cash: ${totals.session_cash_received.toLocaleString()} - Session advance credit: ${totals.session_advance_credit.toLocaleString()}</p><p>Generated ${new Date().toLocaleDateString('en-PK',{dateStyle:'long'})} · ${records.length} records</p><div class="stats"><div class="stat"><div class="stat-label">Total Billed</div><div class="stat-val">₨${totalBilled.toLocaleString()}</div></div><div class="stat"><div class="stat-label">Applied to Fees</div><div class="stat-val" style="color:#059669">₨${totalPaid.toLocaleString()}</div></div><div class="stat"><div class="stat-label">Pending</div><div class="stat-val" style="color:#dc2626">₨${totalPending.toLocaleString()}</div></div><div class="stat"><div class="stat-label">Recovery</div><div class="stat-val">${recoveryRate}%</div></div></div><table><thead><tr><th>#</th><th>Student</th><th>Adm No.</th><th>Grade</th><th>Month</th><th>Total</th><th>Discount</th><th>Final</th><th>Paid</th><th>Status</th></tr></thead><tbody>${records.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.student_name)}</td><td>${escapeHtml(r.admission_no)}</td><td>${escapeHtml(r.grade_name)} ${escapeHtml(r.section)}</td><td>${escapeHtml(r.month)}</td><td>₨${r.total_amount.toLocaleString()}</td><td>${r.discount_amount>0?`-₨${r.discount_amount.toLocaleString()}`:'—'}</td><td>₨${r.final_amount.toLocaleString()}</td><td>₨${r.paid_amount.toLocaleString()}</td><td class="${r.status}">${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</td></tr>`).join('')}</tbody></table>`;
+    const body = `<h1>Fee Report</h1><p>Session cash: ${totals.session_cash_received.toLocaleString()} - Session advance credit: ${totals.session_advance_credit.toLocaleString()}</p><p>Generated ${new Date().toLocaleDateString('en-PK',{dateStyle:'long'})} · ${records.length} records</p><div class="stats"><div class="stat"><div class="stat-label">Total Billed</div><div class="stat-val">₨${totalBilled.toLocaleString()}</div></div><div class="stat"><div class="stat-label">Applied to Fees</div><div class="stat-val" style="color:#059669">₨${totalPaid.toLocaleString()}</div></div><div class="stat"><div class="stat-label">Pending</div><div class="stat-val" style="color:#dc2626">₨${totalPending.toLocaleString()}</div></div><div class="stat"><div class="stat-label">Recovery</div><div class="stat-val">${recoveryRate}%</div></div></div><table><thead><tr><th>#</th><th>Student</th><th>Adm No.</th><th>Grade</th><th>Month</th><th>Total</th><th>Discount</th><th>Final</th><th>Paid</th><th>Status</th></tr></thead><tbody>${records.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.student_name)}</td><td>${escapeHtml(r.admission_no)}</td><td>${escapeHtml(r.grade_name)} ${escapeHtml(r.section)}</td><td>${escapeHtml(billingPeriodLabel(r.billing_period ?? r.month))}</td><td>₨${r.total_amount.toLocaleString()}</td><td>${r.discount_amount>0?`-₨${r.discount_amount.toLocaleString()}`:'—'}</td><td>₨${r.final_amount.toLocaleString()}</td><td>₨${r.paid_amount.toLocaleString()}</td><td class="${r.status}">${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</td></tr>`).join('')}</tbody></table>`;
     void printReport('Fee Report', style, body);
   };
 
@@ -90,9 +92,9 @@ export default function FeeReport() {
       ]}
     >
       <ReportFilters count={records.length}>
-        <ReportFilterSelect label="Academic session" value={sessionId} onChange={setSessionId} options={sessions.map(s => ({ value: String(s.id), label: s.name }))} />
+        <ReportFilterSelect label="Academic session" value={sessionId} onChange={value => { setMonthFilter('all'); setSessionId(value); }} options={sessions.map(s => ({ value: String(s.id), label: s.name }))} />
         <ReportFilterSelect label="Grade" value={gradeFilter} onChange={setGradeFilter} options={[{ value: 'all', label: 'All Grades' }, ...grades.map(g => ({ value: g.name, label: g.name }))]} />
-        <ReportFilterSelect label="Month" value={monthFilter} onChange={setMonthFilter} options={[{ value: 'all', label: 'All Months' }, ...MONTHS.map(m => ({ value: m, label: m }))]} />
+        <ReportFilterSelect label="Month" value={monthFilter} onChange={setMonthFilter} options={[{ value: 'all', label: 'All Months' }, ...monthOptions]} />
         <ReportFilterSelect label="Status" value={statusFilter} onChange={setStatusFilter} options={[{ value: 'all', label: 'All Statuses' }, { value: 'paid', label: 'Paid' }, { value: 'unpaid', label: 'Unpaid' }, { value: 'partial', label: 'Partial' }]} />
       </ReportFilters>
 
@@ -103,7 +105,7 @@ export default function FeeReport() {
           person: <ReportPerson name={record.student_name} admissionNo={record.admission_no} />,
           values: [
             <ReportClass key="grade" grade={record.grade_name} section={record.section} />,
-            record.month,
+            billingPeriodLabel(record.billing_period ?? record.month),
             `₨${record.total_amount.toLocaleString()}`,
             record.discount_amount > 0
               ? <span key="discount" className="text-emerald-600 dark:text-emerald-400">−₨{record.discount_amount.toLocaleString()}</span> : '—',

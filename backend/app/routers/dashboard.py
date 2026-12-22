@@ -19,6 +19,7 @@ from app.routers.classes import validate_teacher_class
 from app.models.attendance import Attendance
 from app.models.exams import Exam, ExamPaper, ExamTimetableEntry, Term
 from app.services.dashboard_attendance import dashboard_attendance_summary
+from app.services import api_cache, dashboard_attendance
 from app.services.business_time import business_today
 from app.services.dashboard_timing import measure_dashboard
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
@@ -56,19 +57,35 @@ def get_dashboard_stats(
     active_session=Depends(get_active_session)
 ):
     # ── Validate membership ───────────────────────────────────────────
-    membership = db.query(OrganizationMember).filter(
+    membership_query = db.query(OrganizationMember).filter(
         OrganizationMember.user_id == current_user.id,
         OrganizationMember.organization_id == current_user.org_id,
-    ).first()
+    )
+    revision = None
+    if api_cache.cache_enabled():
+        row = membership_query.add_columns(
+            api_cache.revision_query(current_user.org_id, "dashboard").scalar_subquery()
+        ).first()
+        membership, revision = row if row else (None, None)
+    else:
+        membership = membership_query.first()
 
     if not membership:
         raise HTTPException(status_code=403, detail="User does not belong to any school")
 
     org_id = membership.organization_id
-    # Cache was shared by every teacher and had no writer invalidation.
-    # Read fresh scoped totals until a complete invalidation strategy exists.
     # Financial charts use the Karachi calendar year within the active academic session.
     current_year = business_today().year
+    exam_today = date.today()
+    attendance_context = dashboard_attendance.school_day_context(org_id, active_session)
+    key = None
+    if revision and membership.role == current_user.org_role:
+        key = api_cache.cache_key("dashboard", revision, current_user,
+            member_id=membership.id, session_id=active_session.id, session_name=active_session.name,
+            year=current_year, exam_today=exam_today, attendance_context=attendance_context)
+        cached = api_cache.read_cache(key)
+        if cached is not None and all(isinstance(cached.get(field), dict) for field in ("overview", "attendance", "financials")):
+            return redact_dashboard_financials(cached, current_user)
 
     # ── School overview ───────────────────────────────────────────────
 
@@ -92,7 +109,7 @@ def get_dashboard_stats(
         Term.organization_id == org_id,
         Term.academic_year_id == active_session.id,
         Exam.is_published.is_(True),
-        ExamTimetableEntry.exam_date >= date.today(),
+        ExamTimetableEntry.exam_date >= exam_today,
     )
     if membership.role == "teacher":
         upcoming_exams_query = upcoming_exams_query.join(
@@ -114,6 +131,7 @@ def get_dashboard_stats(
     ).one()
     attendance_summary = dashboard_attendance_summary(
         db, org_id=org_id, active_session=active_session, class_ids=class_ids,
+        context=attendance_context,
     )
 
     spc_query = (
@@ -125,7 +143,9 @@ def get_dashboard_stats(
     .join(Classroom, Classroom.grade_id == Grade.id)
     .join(StudentEnrollment, StudentEnrollment.classroom_id == Classroom.id)
     .join(Student, Student.id == StudentEnrollment.student_id)
-    .filter(Classroom.organization_id == org_id, Classroom.academic_year_id == active_session.id, StudentEnrollment.session_id == active_session.id, Student.organization_id == org_id)
+    .filter(Classroom.organization_id == org_id, Classroom.academic_year_id == active_session.id,
+            StudentEnrollment.session_id == active_session.id, Student.organization_id == org_id,
+            Grade.organization_id == org_id)
 )
 
     if membership.role == "teacher":
@@ -279,4 +299,5 @@ for row in students_per_class
         },
     }
     response = redact_dashboard_financials(response, current_user)
+    api_cache.write_cache(key, response, api_cache.DASHBOARD_TTL)
     return response

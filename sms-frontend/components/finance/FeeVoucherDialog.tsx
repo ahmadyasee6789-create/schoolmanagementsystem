@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { Download, ExternalLink, FileText } from "lucide-react";
+import { billingPeriodLabel } from "@/app/lib/feeCollection";
 import { api } from "@/app/lib/api";
 import {
   Modal,
@@ -12,7 +13,7 @@ import {
 } from "@/components/exams/ExamUi";
 import { LabeledField } from "./FinanceUi";
 
-type VoucherFee = { id: number; student_name: string; month: string };
+type VoucherFee = { id: number; student_name: string; month: string; billing_period?: string };
 type VoucherProps = {
   classroom: string;
   onClose: () => void;
@@ -131,7 +132,7 @@ export default function FeeVoucherDialog({
         {bulk ? classroom : fee.student_name}
       </p>
       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-        {bulk ? bulk.month : `${classroom} · ${fee.month}`}
+        {bulk ? billingPeriodLabel(bulk.month) : `${classroom} · ${billingPeriodLabel(fee.billing_period ?? fee.month)}`}
       </p>
       <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
         {bulk

@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { sessionBillingPeriods, billingPeriodLabel } from "@/app/lib/feeCollection";
 import { api } from "@/app/lib/api";
 import { useAuthStore } from "@/app/store/authStore";
 import FeeVoucherDialog from "@/components/finance/FeeVoucherDialog";
@@ -46,6 +47,7 @@ type Fee = {
   session_id?: number;
   student_name: string;
   month: string;
+  billing_period?: string;
   admission_fee: number;
   monthly_fee: number;
   exam_fee: number;
@@ -64,7 +66,7 @@ type Classroom = {
   grade?: { name: string };
   grade_name?: string;
 };
-type AcademicSession = { id: number; name: string; start_date: string };
+type AcademicSession = { id: number; name: string; start_date: string; end_date: string };
 type PendingPayment = { key: string; feeId: number; amount: string };
 
 function readPendingPayment(storageKey: string): PendingPayment | null {
@@ -82,20 +84,6 @@ function readPendingPayment(storageKey: string): PendingPayment | null {
   return { key: value.key, feeId: value.feeId, amount: value.amount };
 }
 
-const months = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
 const limit = 10;
 const feeAmountFormat = new Intl.NumberFormat("en-PK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const classLabel = (classroom: Classroom) => {
@@ -168,7 +156,7 @@ function FeeCard({ fee, onCollect, onVoucher }: { fee: Fee; onCollect: () => voi
               {fee.student_name}
             </p>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              {fee.month}
+              {billingPeriodLabel(fee.billing_period ?? fee.month)}
             </p>
           </div>
         </div>
@@ -217,7 +205,7 @@ export default function FeeManagementPage() {
   const [classes, setClasses] = useState<Classroom[]>([]);
   const [classId, setClassId] = useState("");
   const [month, setMonth] = useState("");
-  const [orderedMonths, setOrderedMonths] = useState(months);
+  const [orderedMonths, setOrderedMonths] = useState<{ value: string; label: string }[]>([]);
   const [fees, setFees] = useState<Fee[]>([]);
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -246,12 +234,7 @@ export default function FeeManagementPage() {
         setClasses(classesResponse.data);
         const activeSession: AcademicSession | undefined =
           sessionsResponse.data;
-        if (activeSession?.start_date) {
-          const start = Number(activeSession.start_date.slice(5, 7)) - 1;
-          if (start >= 0 && start < 12) {
-            setOrderedMonths([...months.slice(start), ...months.slice(0, start)]);
-          }
-        }
+        setOrderedMonths(sessionBillingPeriods(activeSession?.start_date, activeSession?.end_date));
       })
       .catch(() => toast.error("Failed to load fee options"));
   }, []);
@@ -287,8 +270,9 @@ export default function FeeManagementPage() {
         params: { class_id: classId, month },
       });
       toast.success(response.data.message);
-      setPage(1);
-      await fetchLedger(1);
+      // A page change already triggers the ledger effect.
+      if (page === 1) await fetchLedger(1);
+      else setPage(1);
     } catch (error: unknown) {
       toast.error(isAxiosError(error) && typeof error.response?.data?.detail === "string" ? error.response.data.detail : "Failed to generate fees");
     } finally {
@@ -352,7 +336,8 @@ export default function FeeManagementPage() {
       toast.success("Payment collected successfully");
       setSelectedFee(null);
       setPaymentAmount("");
-      await fetchLedger(page);
+      // Payment is confirmed. Reload the ledger independently of confirmation.
+      void fetchLedger(page);
     } catch (error: unknown) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
       // A 400 from collection means the server checked this key and rejected an
@@ -426,8 +411,8 @@ export default function FeeManagementPage() {
             Select month
           </option>
           {orderedMonths.map((monthName) => (
-            <option key={monthName} value={monthName}>
-              {monthName}
+            <option key={monthName.value} value={monthName.value}>
+              {monthName.label}
             </option>
           ))}
         </select>
@@ -616,7 +601,7 @@ export default function FeeManagementPage() {
                     {selectedFee.student_name}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {selectedFee.month}
+                    {billingPeriodLabel(selectedFee.billing_period ?? selectedFee.month)}
                   </p>
                 </div>
               </div>

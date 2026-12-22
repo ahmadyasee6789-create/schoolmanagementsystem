@@ -1,3 +1,5 @@
+import { CircleAlert } from "lucide-react";
+
 interface DashboardErrorProps {
   error: string;
   role?: string;
@@ -8,28 +10,30 @@ interface DashboardErrorProps {
 export default function DashboardError({ error, role, onGoToSessions, onRetry }: DashboardErrorProps) {
   return (
     <div className="flex min-h-[60vh] items-center justify-center bg-background p-6">
-      <div className="w-full max-w-[500px] rounded-2xl border border-red-300/40 bg-white p-8 text-center dark:border-red-400/25 dark:bg-[#161D2B]">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-red-300/30 bg-red-50 dark:border-red-400/20 dark:bg-red-400/10">
-          <span className="text-[28px]">⚠️</span>
+      <div className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 text-center shadow-sm sm:p-8">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-danger-soft text-danger">
+          <CircleAlert size={23} aria-hidden="true" />
         </div>
 
-        <h2 className="mb-3 text-xl font-bold text-slate-900 dark:text-slate-50">
+        <h2 className="mb-2 text-xl font-bold tracking-tight text-foreground">
           Unable to Load Dashboard
         </h2>
 
-        <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">{error}</p>
+        <p className="mb-6 text-sm leading-6 text-secondary">{error}</p>
 
         {role === "admin" ? (
           <button
+            type="button"
             onClick={onGoToSessions}
-            className="rounded-lg bg-action px-6 py-2.5 text-sm font-semibold text-on-action transition-colors hover:bg-action-hover"
+            className="min-h-10 rounded-xl bg-brand-action px-4 text-sm font-semibold text-brand-on-action transition-colors hover:bg-brand-action-hover"
           >
             Go to Academic Sessions
           </button>
         ) : (
           <button
+            type="button"
             onClick={onRetry}
-            className="rounded-lg border border-slate-200 px-6 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-[#F59E0B] hover:bg-[#F59E0B]/10 dark:border-white/10 dark:text-slate-50"
+            className="min-h-10 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-foreground transition-colors hover:bg-hover"
           >
             Try Again
           </button>
@@ -38,3 +42,4 @@ export default function DashboardError({ error, role, onGoToSessions, onRetry }:
     </div>
   );
 }
+

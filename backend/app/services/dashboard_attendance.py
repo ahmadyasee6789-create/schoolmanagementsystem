@@ -61,8 +61,9 @@ def school_day_context(org_id, active_session, *, now=None):
     }
 
 
-def dashboard_attendance_summary(db, *, org_id, active_session, class_ids, now=None):
-    context = school_day_context(org_id, active_session, now=now)
+def dashboard_attendance_summary(db, *, org_id, active_session, class_ids, now=None, context=None):
+    if context is None:
+        context = school_day_context(org_id, active_session, now=now)
     today = context["date"]
     # The existing student/session uniqueness and daily attendance constraints
     # ensure one eligible enrollment and at most one matching record per pupil.

@@ -34,18 +34,27 @@ export default function DashboardHeader({ year, subtitle, role }: DashboardHeade
     { label: "Create Exam", href: "/exams", icon: BookOpenCheck },
   ].filter(action => action.label === "Mark Attendance" ? role === "admin" || role === "teacher" : action.label === "Collect Fee" ? role === "admin" || role === "accountant" : role === "admin");
   return (
-    <div className="mb-7 flex flex-col justify-between gap-5 lg:flex-row lg:items-end" style={{ animation: "fadeUp 0.4s ease both" }}>
-      <div>
-        <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{year} · {subtitle}</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-3xl">
+    <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+      <div className="min-w-0">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold tabular-nums text-secondary">
+            Reporting year {year}
+          </span>
+          <span className="text-xs text-subtle">{subtitle}</span>
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[1.7rem]">
           {greeting}, {audience} 👋
         </h1>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Here’s your school overview for today.</p>
+        <p className="mt-1 text-sm text-secondary">A clear view of today’s school operations.</p>
       </div>
-      <nav aria-label="Quick actions" className="flex flex-wrap gap-2">
-        {actions.map(({ label, href, icon: Icon }) => <Link key={label} href={href} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-          <Icon size={16} aria-hidden="true" />{label}
-        </Link>)}
+      <nav aria-label="Quick actions" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        {actions.map(({ label, href, icon: Icon }, index) => {
+          const primary = index === 0;
+          return <Link key={label} href={href} className={`inline-flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-focus/60 sm:gap-2 sm:px-3 sm:text-sm ${primary ? "border-brand-action bg-brand-action text-brand-on-action shadow-sm hover:border-brand-action-hover hover:bg-brand-action-hover" : "border-line bg-surface text-secondary hover:border-brand-focus/50 hover:bg-hover hover:text-foreground"}`}>
+            <Icon size={16} aria-hidden="true" className="shrink-0" />
+            <span className="truncate">{label}</span>
+          </Link>;
+        })}
       </nav>
     </div>
   );
