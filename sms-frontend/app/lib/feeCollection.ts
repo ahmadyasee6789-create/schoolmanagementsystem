@@ -43,3 +43,24 @@ export function staleCollectionPreview(status: number | undefined, detail: unkno
     || detail === "Preview is no longer valid; request a fresh preview before confirming"
   );
 }
+
+
+/** Calendar-month overlap is inclusive, matching backend billing validation. */
+export function sessionBillingPeriods(start?: string, end?: string): { value: string; label: string }[] {
+  if (!start || !end || !/^\d{4}-\d{2}-\d{2}$/.test(start) || !/^\d{4}-\d{2}-\d{2}$/.test(end) || start >= end) return [];
+  const first = new Date(`${start}T00:00:00Z`);
+  const last = new Date(`${end}T00:00:00Z`);
+  if (!Number.isFinite(first.getTime()) || !Number.isFinite(last.getTime()) || first.toISOString().slice(0, 10) !== start || last.toISOString().slice(0, 10) !== end) return [];
+  const options: { value: string; label: string }[] = [];
+  first.setUTCDate(1);
+  while (first <= last) {
+    options.push({ value: first.toISOString().slice(0, 7), label: first.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) });
+    first.setUTCMonth(first.getUTCMonth() + 1);
+  }
+  return options;
+}
+
+export function billingPeriodLabel(period: string): string {
+  if (!monthPattern.test(period)) return period;
+  return new Date(`${period}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+}

@@ -1,0 +1,195 @@
+﻿table,kind,name,columns,observation
+academic_sessions,primary key,(primary key),id,Declared in SQLAlchemy metadata
+academic_sessions,unique constraint,uq_session_financial_owner,"id, organization_id",Declared in SQLAlchemy metadata
+academic_sessions,unique constraint,uq_session_name_org,"name, organization_id",Declared in SQLAlchemy metadata
+academic_sessions,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+attendances,primary key,(primary key),id,Declared in SQLAlchemy metadata
+attendances,unique constraint,unique_daily_attendance,"student_id, class_id, date",Declared in SQLAlchemy metadata
+attendances,candidate review,(unnamed FK),session_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+attendances,candidate review,(unnamed FK),class_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+class_subjects,index,ix_class_subjects_id,id,Declared in SQLAlchemy metadata
+class_subjects,primary key,(primary key),id,Declared in SQLAlchemy metadata
+class_subjects,unique constraint,uq_class_subject,"classroom_id, subject_id",Declared in SQLAlchemy metadata
+class_subjects,candidate review,(unnamed FK),subject_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+class_subjects,candidate review,(unnamed FK),teacher_member_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+class_timetable_settings,primary key,(primary key),organization_id,Declared in SQLAlchemy metadata
+class_timetables,index,ix_class_timetables_organization_id,organization_id,Declared in SQLAlchemy metadata
+class_timetables,primary key,(primary key),id,Declared in SQLAlchemy metadata
+class_timetables,unique constraint,uq_class_timetable_slot,"classroom_id, day_of_week, period_id",Declared in SQLAlchemy metadata
+class_timetables,candidate review,(unnamed FK),subject_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+class_timetables,candidate review,(unnamed FK),teacher_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+class_timetables,candidate review,(unnamed FK),period_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+classrooms,index,ix_classrooms_id,id,Declared in SQLAlchemy metadata
+classrooms,primary key,(primary key),id,Declared in SQLAlchemy metadata
+classrooms,unique constraint,unique_grade_section,"grade_id, organization_id, section, academic_year_id",Declared in SQLAlchemy metadata
+classrooms,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+classrooms,candidate review,(unnamed FK),class_teacher_member_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+classrooms,candidate review,(unnamed FK),academic_year_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+employee_roles,primary key,(primary key),name,Declared in SQLAlchemy metadata
+employees,index,ix_employees_id,id,Declared in SQLAlchemy metadata
+employees,primary key,(primary key),id,Declared in SQLAlchemy metadata
+employees,unique constraint,uq_employee_member,organization_member_id,Declared in SQLAlchemy metadata
+employees,candidate review,fk_employee_member_org,"organization_member_id, organization_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+employees,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+exam_generation_rules,primary key,(primary key),id,Declared in SQLAlchemy metadata
+exam_generation_rules,unique constraint,(unnamed),organization_id,Declared in SQLAlchemy metadata
+exam_grade_scale_audit,primary key,(primary key),id,Declared in SQLAlchemy metadata
+exam_grade_scale_audit,candidate review,(unnamed FK),"exam_id, organization_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+exam_grade_scale_audit,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+exam_grade_scale_audit,candidate review,(unnamed FK),actor_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+exam_papers,index,ix_exam_papers_id,id,Declared in SQLAlchemy metadata
+exam_papers,primary key,(primary key),id,Declared in SQLAlchemy metadata
+exam_papers,unique constraint,unique_exam_paper,"exam_id, classroom_id, subject_id",Declared in SQLAlchemy metadata
+exam_papers,unique constraint,uq_exam_paper_id_exam,"id, exam_id",Declared in SQLAlchemy metadata
+exam_papers,candidate review,(unnamed FK),classroom_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+exam_papers,candidate review,(unnamed FK),subject_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+exam_reopen_snapshots,index,ix_exam_snapshot_history,"organization_id, exam_id, id",Declared in SQLAlchemy metadata
+exam_reopen_snapshots,primary key,(primary key),id,Declared in SQLAlchemy metadata
+exam_reopen_snapshots,candidate review,(unnamed FK),created_by,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+exam_reopen_snapshots,candidate review,fk_exam_snapshot_owner,"exam_id, organization_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+exam_results,index,idx_exam_result_student,student_enrollment_id,Declared in SQLAlchemy metadata
+exam_results,index,ix_exam_results_id,id,Declared in SQLAlchemy metadata
+exam_results,primary key,(primary key),id,Declared in SQLAlchemy metadata
+exam_results,unique constraint,unique_student_result,"exam_paper_id, student_enrollment_id",Declared in SQLAlchemy metadata
+exam_timetable_entries,index,ix_timetable_org_exam_date,"organization_id, exam_date, start_time",Declared in SQLAlchemy metadata
+exam_timetable_entries,primary key,(primary key),id,Declared in SQLAlchemy metadata
+exam_timetable_entries,unique constraint,uq_timetable_entry_paper,exam_paper_id,Declared in SQLAlchemy metadata
+exam_timetable_entries,candidate review,fk_timetable_exam_owner,"exam_id, organization_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+exam_timetable_entries,candidate review,fk_timetable_paper_exam,"exam_paper_id, exam_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+exam_timetable_entries,candidate review,fk_timetable_invigilator_owner,"invigilator_member_id, organization_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+exams,index,ix_exams_id,id,Declared in SQLAlchemy metadata
+exams,primary key,(primary key),id,Declared in SQLAlchemy metadata
+exams,unique constraint,uq_exam_snapshot_owner,"id, organization_id",Declared in SQLAlchemy metadata
+exams,candidate review,(unnamed FK),term_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+exams,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+expense_categories,index,ix_expense_categories_id,id,Declared in SQLAlchemy metadata
+expense_categories,primary key,(primary key),id,Declared in SQLAlchemy metadata
+expense_categories,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+expenses,primary key,(primary key),id,Declared in SQLAlchemy metadata
+expenses,candidate review,(unnamed FK),category_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+expenses,candidate review,(unnamed FK),academic_year_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+expenses,candidate review,(unnamed FK),created_by,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+expenses,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_allocations,index,ix_fee_allocation_fee,student_fee_id,Declared in SQLAlchemy metadata
+fee_allocations,index,ix_fee_allocation_owner,"organization_id, student_id, session_id",Declared in SQLAlchemy metadata
+fee_allocations,index,ix_fee_allocation_payment,transaction_id,Declared in SQLAlchemy metadata
+fee_allocations,primary key,(primary key),id,Declared in SQLAlchemy metadata
+fee_allocations,candidate review,fk_fee_allocation_payment_owner,"transaction_id, organization_id, student_id, session_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_allocations,candidate review,fk_fee_allocation_fee_owner,"student_fee_id, organization_id, student_id, session_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_collection_commands,index,ix_fee_command_owner,"organization_id, student_id, session_id",Declared in SQLAlchemy metadata
+fee_collection_commands,primary key,(primary key),id,Declared in SQLAlchemy metadata
+fee_collection_commands,unique constraint,uq_fee_command_key,"organization_id, idempotency_key",Declared in SQLAlchemy metadata
+fee_collection_commands,unique constraint,uq_fee_command_owner,"id, organization_id, student_id, session_id",Declared in SQLAlchemy metadata
+fee_collection_commands,candidate review,(unnamed FK),created_by,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_collection_commands,candidate review,fk_fee_command_payment,"transaction_id, organization_id, student_id, session_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_collection_commands,candidate review,fk_fee_command_session,"session_id, organization_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_collection_commands,candidate review,fk_fee_command_student,"student_id, organization_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_structures,index,ix_fee_structures_id,id,Declared in SQLAlchemy metadata
+fee_structures,primary key,(primary key),id,Declared in SQLAlchemy metadata
+fee_structures,unique constraint,uq_fee_structure_org_class,"organization_id, class_id, session_id",Declared in SQLAlchemy metadata
+fee_structures,candidate review,(unnamed FK),session_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_structures,candidate review,(unnamed FK),class_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_transactions,index,ix_fee_transaction_owner,"organization_id, student_id, session_id",Declared in SQLAlchemy metadata
+fee_transactions,primary key,(primary key),id,Declared in SQLAlchemy metadata
+fee_transactions,unique constraint,uq_fee_payment_idempotency,"organization_id, idempotency_key",Declared in SQLAlchemy metadata
+fee_transactions,unique constraint,uq_fee_transaction_allocation_owner,"id, organization_id, student_id, session_id",Declared in SQLAlchemy metadata
+fee_transactions,unique constraint,uq_receipt_per_org,"receipt_no, organization_id",Declared in SQLAlchemy metadata
+fee_transactions,candidate review,(unnamed FK),created_by,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_transactions,candidate review,fk_fee_transaction_session_owner,"session_id, organization_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_transactions,candidate review,fk_fee_transaction_student_owner,"student_id, organization_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_transactions,candidate review,fk_fee_transaction_fee_history,"student_fee_id, organization_id, student_id, session_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_yearly_discounts,primary key,(primary key),id,Declared in SQLAlchemy metadata
+fee_yearly_discounts,unique constraint,uq_fee_yearly_discount_fee,student_fee_id,Declared in SQLAlchemy metadata
+fee_yearly_discounts,candidate review,(unnamed FK),approved_by,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_yearly_discounts,candidate review,fk_fee_yearly_discount_fee,"student_fee_id, organization_id, student_id, session_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+fee_yearly_discounts,candidate review,fk_fee_yearly_discount_command,"collection_command_id, organization_id, student_id, session_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+grade_scales,primary key,(primary key),id,Declared in SQLAlchemy metadata
+grade_scales,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+grades,primary key,(primary key),id,Declared in SQLAlchemy metadata
+grades,unique constraint,unique_org_grade,"organization_id, name",Declared in SQLAlchemy metadata
+invitations,index,ix_invitations_email,email,Declared in SQLAlchemy metadata
+invitations,index,ix_invitations_id,id,Declared in SQLAlchemy metadata
+invitations,primary key,(primary key),id,Declared in SQLAlchemy metadata
+invitations,unique index,ix_invitations_token,token,Declared in SQLAlchemy metadata
+invitations,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+organization_members,index,ix_organization_members_id,id,Declared in SQLAlchemy metadata
+organization_members,primary key,(primary key),id,Declared in SQLAlchemy metadata
+organization_members,unique constraint,(unnamed),"user_id, organization_id",Declared in SQLAlchemy metadata
+organization_members,unique constraint,uq_member_id_org,"id, organization_id",Declared in SQLAlchemy metadata
+organization_members,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+organizations,index,ix_organizations_id,id,Declared in SQLAlchemy metadata
+organizations,primary key,(primary key),id,Declared in SQLAlchemy metadata
+payroll_audit,primary key,(primary key),id,Declared in SQLAlchemy metadata
+payroll_audit,candidate review,(unnamed FK),payment_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+payroll_audit,candidate review,(unnamed FK),actor_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+payroll_audit,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+periods,index,ix_periods_organization_id,organization_id,Declared in SQLAlchemy metadata
+periods,primary key,(primary key),id,Declared in SQLAlchemy metadata
+result_criteria,primary key,(primary key),id,Declared in SQLAlchemy metadata
+result_criteria,unique constraint,uq_result_criteria_tenant,tenant_id,Declared in SQLAlchemy metadata
+salary_payments,index,ix_salary_payments_id,id,Declared in SQLAlchemy metadata
+salary_payments,primary key,(primary key),id,Declared in SQLAlchemy metadata
+salary_payments,unique constraint,uq_payroll_employee_period,"organization_id, employee_id, session_id, month, year",Declared in SQLAlchemy metadata
+salary_payments,candidate review,(unnamed FK),salary_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+salary_payments,candidate review,(unnamed FK),session_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+salary_payments,candidate review,(unnamed FK),employee_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+salary_payments,candidate review,(unnamed FK),recorded_by,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+sales_leads,primary key,(primary key),id,Declared in SQLAlchemy metadata
+sales_leads,unique constraint,(unnamed),request_key,Declared in SQLAlchemy metadata
+sales_leads,unique constraint,(unnamed),tenant_id,Declared in SQLAlchemy metadata
+school_holidays,primary key,(primary key),id,Declared in SQLAlchemy metadata
+school_holidays,unique constraint,uq_school_holiday_day,"organization_id, day",Declared in SQLAlchemy metadata
+schoolix_cache_revisions,primary key,(primary key),"organization_id, scope",Declared in SQLAlchemy metadata
+staff_salaries,index,ix_staff_salaries_id,id,Declared in SQLAlchemy metadata
+staff_salaries,primary key,(primary key),id,Declared in SQLAlchemy metadata
+staff_salaries,unique constraint,uq_member_salary_effective_from,"employee_id, effective_from",Declared in SQLAlchemy metadata
+staff_salaries,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_enrollments,primary key,(primary key),id,Declared in SQLAlchemy metadata
+student_enrollments,unique constraint,uq_enrollment_id_student,"id, student_id",Declared in SQLAlchemy metadata
+student_enrollments,unique constraint,uq_student_session,"student_id, session_id",Declared in SQLAlchemy metadata
+student_enrollments,candidate review,(unnamed FK),classroom_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_enrollments,candidate review,(unnamed FK),session_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_fees,primary key,(primary key),id,Declared in SQLAlchemy metadata
+student_fees,unique constraint,uq_student_fee_allocation_owner,"id, organization_id, student_id, session_id",Declared in SQLAlchemy metadata
+student_fees,unique constraint,uq_student_fee_billing_period,"organization_id, student_id, session_id, billing_period",Declared in SQLAlchemy metadata
+student_fees,candidate review,(unnamed FK),student_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_fees,candidate review,(unnamed FK),session_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_fees,candidate review,(unnamed FK),class_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_import_batches,index,ix_student_import_batches_expires_at,expires_at,Declared in SQLAlchemy metadata
+student_import_batches,index,ix_student_import_batches_organization_id,organization_id,Declared in SQLAlchemy metadata
+student_import_batches,primary key,(primary key),id,Declared in SQLAlchemy metadata
+student_import_batches,candidate review,(unnamed FK),user_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_import_batches,candidate review,(unnamed FK),session_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_withdrawal_audit,index,ix_student_withdrawal_audit_organization_id,organization_id,Declared in SQLAlchemy metadata
+student_withdrawal_audit,index,ix_student_withdrawal_audit_withdrawal_id,withdrawal_id,Declared in SQLAlchemy metadata
+student_withdrawal_audit,primary key,(primary key),id,Declared in SQLAlchemy metadata
+student_withdrawal_audit,candidate review,(unnamed FK),actor_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_withdrawal_clearances,primary key,(primary key),id,Declared in SQLAlchemy metadata
+student_withdrawal_clearances,unique constraint,uq_withdrawal_clearance,withdrawal_id,Declared in SQLAlchemy metadata
+student_withdrawal_clearances,candidate review,(unnamed FK),checked_by,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_withdrawals,index,ix_student_withdrawals_organization_id,organization_id,Declared in SQLAlchemy metadata
+student_withdrawals,primary key,(primary key),id,Declared in SQLAlchemy metadata
+student_withdrawals,unique index,uq_withdrawal_active_enrollment,enrollment_id,Declared in SQLAlchemy metadata
+student_withdrawals,candidate review,(unnamed FK),approved_by,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_withdrawals,candidate review,fk_withdrawal_student_org,"student_id, organization_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_withdrawals,candidate review,fk_withdrawal_enrollment_student,"enrollment_id, student_id",No matching leading FK index in model metadata; verify live indexes and query plans before adding
+student_withdrawals,candidate review,(unnamed FK),reversed_by,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+students,index,ix_students_id,id,Declared in SQLAlchemy metadata
+students,index,ix_students_organization_id,organization_id,Declared in SQLAlchemy metadata
+students,primary key,(primary key),id,Declared in SQLAlchemy metadata
+students,unique constraint,uq_student_admission_per_org,"organization_id, admission_no",Declared in SQLAlchemy metadata
+students,unique constraint,uq_student_financial_owner,"id, organization_id",Declared in SQLAlchemy metadata
+subject_weekly_load,primary key,(primary key),"organization_id, classroom_id, subject_id",Declared in SQLAlchemy metadata
+subject_weekly_load,candidate review,(unnamed FK),subject_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+subject_weekly_load,candidate review,(unnamed FK),classroom_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+subjects,index,ix_subjects_id,id,Declared in SQLAlchemy metadata
+subjects,primary key,(primary key),id,Declared in SQLAlchemy metadata
+subjects,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+subjects,candidate review,(unnamed FK),session_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+terms,index,ix_terms_id,id,Declared in SQLAlchemy metadata
+terms,primary key,(primary key),id,Declared in SQLAlchemy metadata
+terms,unique constraint,(unnamed),"academic_year_id, name, organization_id",Declared in SQLAlchemy metadata
+terms,candidate review,(unnamed FK),organization_id,No matching leading FK index in model metadata; verify live indexes and query plans before adding
+users,index,ix_users_id,id,Declared in SQLAlchemy metadata
+users,primary key,(primary key),id,Declared in SQLAlchemy metadata
+users,unique index,ix_users_email,email,Declared in SQLAlchemy metadata

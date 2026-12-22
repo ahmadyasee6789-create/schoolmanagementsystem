@@ -130,6 +130,23 @@ class FeeVoucherTests(unittest.TestCase):
         self.db.add(StudentEnrollment(student_id=student_id, classroom_id=1, session_id=1, is_active=enrolled))
         return self.add_fee(student_id=student_id, month="January", paid_amount=paid)
 
+    def test_repeated_month_in_session_is_selectable_only_by_exact_period(self):
+        self.session.end_date = date(2027, 4, 30)
+        self.db.commit()
+        for period in ("2026-04", "2027-04"):
+            response = self.client.get("/fees/ledger", params={"class_id": 1, "month": period})
+            self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get("/fees/ledger", params={"class_id": 1, "month": "April"}).status_code, 409)
+
+    def test_exact_ledger_period_preserves_legacy_results_and_identifies_year(self):
+        legacy = self.client.get("/fees/ledger", params={"class_id": 1, "month": "January"})
+        exact = self.client.get("/fees/ledger", params={"class_id": 1, "month": self.fee.billing_period.strftime("%Y-%m")})
+        self.assertEqual(exact.status_code, 200)
+        self.assertEqual(exact.json(), legacy.json())
+        self.assertEqual(exact.json()["items"][0]["billing_period"], self.fee.billing_period.strftime("%Y-%m"))
+        self.assertEqual(self.bulk_voucher(month=self.fee.billing_period.strftime("%Y-%m")).status_code, 200)
+        self.assertEqual(self.bulk_voucher(month="1900-01").status_code, 422)
+
     def test_single_voucher_automatically_uses_saved_png_and_jpeg_logos(self):
         for format, extension, mime in (("PNG", "png", "image/png"), ("JPEG", "jpg", "image/jpeg")):
             with self.subTest(format=format):

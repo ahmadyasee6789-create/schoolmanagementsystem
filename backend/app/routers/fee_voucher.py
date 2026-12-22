@@ -18,7 +18,7 @@ from app.models.student_enrollment import StudentEnrollment
 from app.routers.auth import get_current_user
 from app.services.fee_voucher_generator import generate_fee_voucher, generate_fee_vouchers
 from app.services.school_logo import organization_logo
-from app.services.billing_periods import MONTH_TO_NUMBER, resolve_legacy_month, validate_period
+from app.services.billing_periods import MONTH_TO_NUMBER, resolve_billing_period, validate_period
 router = APIRouter(tags=["Fee Voucher"])
 
 
@@ -111,7 +111,7 @@ def _voucher_payload(fee, classroom, active_session, org_id, due_date, previous_
         # Deterministic ID for the fee row; persist an issued voucher record
         # if you need revision history, voiding, or stable issue/due dates.
         "voucher_no": f"FV-{org_id}-{active_session.id}-{fee.id:06d}",
-        "fee_month": fee.month,
+        "fee_month": fee.billing_period.strftime("%B %Y"),
         "issue_date": date.today().strftime("%d-%m-%Y"),
         "due_date": due_date.strftime("%d-%m-%Y"),
         "arrears": arrears,
@@ -137,11 +137,9 @@ def _pdf_response(buffer, filename, extra_headers=None):
 
 def _bulk_voucher_pdf(class_id, month, due_date, db, current_user, active_session):
     """Print the full class/month ledger, across all pages, before payment."""
-    if month not in MONTH_TO_NUMBER:
-        raise HTTPException(status_code=422, detail="Select a valid fee month")
     org_id = current_user.org_id
     try:
-        period = resolve_legacy_month(month, active_session.start_date, active_session.end_date)
+        period = resolve_billing_period(month, active_session.start_date, active_session.end_date)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     classroom = _voucher_classroom(db, class_id, org_id, active_session.id)

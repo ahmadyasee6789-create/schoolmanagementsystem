@@ -19,41 +19,45 @@ export default function MonthlyFinancialChart({ data, year }: MonthlyFinancialCh
   };
 
   return (
-    <ChartCard
-      title="Monthly Financial Overview"
-      subtitle={`${year} — Revenue, salaries, expenses and net profit`}
-    >
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart key={mode} data={data} barSize={14} barGap={3}>
-          <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-          <XAxis
-            dataKey="month"
-            tick={axisStyle}
-            axisLine={false}
-            tickLine={false}
-            tickFormatter={(v) => MONTHS_SHORT[v - 1]}
-          />
-          <YAxis
-            tick={axisStyle}
-            axisLine={false}
-            tickLine={false}
-            width={90}
-            tickFormatter={(v) => new Intl.NumberFormat("en-PK", { maximumFractionDigits: 2 }).format(v)}
-          />
-          <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(128,128,128,0.05)" }} />
-          <Legend
-            iconType="circle"
-            iconSize={7}
-            formatter={(v) => (
-              <span className="text-[0.75rem] text-slate-500 dark:text-slate-400">{v}</span>
-            )}
-          />
-          <Bar dataKey="Revenue" fill="#34D399" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="Expense" fill="#F87171" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="Salary" fill="#A78BFA" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="Net" fill="#F59E0B" radius={[4, 4, 0, 0]} />
-        </BarChart>
-      </ResponsiveContainer>
+    <ChartCard title="Monthly financial overview" subtitle={`${year} · Revenue, salaries, expenses and net profit`}>
+      {data.length ? (
+        <ResponsiveContainer width="100%" height={290}>
+          <BarChart key={mode} data={data} barSize={12} barGap={2} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+            <XAxis
+              dataKey="month"
+              tick={axisStyle}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={(v) => MONTHS_SHORT[v - 1]}
+              interval="preserveStartEnd"
+              minTickGap={4}
+            />
+            <YAxis
+              tick={axisStyle}
+              axisLine={false}
+              tickLine={false}
+              width={76}
+              tickFormatter={(v) => new Intl.NumberFormat("en-PK", { maximumFractionDigits: 2 }).format(v)}
+            />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(128,128,128,0.05)" }} />
+            <Legend
+              iconType="circle"
+              iconSize={7}
+              wrapperStyle={{ paddingTop: 8 }}
+              formatter={(v) => <span className="text-xs text-secondary">{v}</span>}
+            />
+            <Bar dataKey="Revenue" fill="var(--success)" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="Expense" fill="var(--danger)" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="Salary" fill="var(--accent)" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="Net" fill="var(--brand-action)" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      ) : (
+        <div role="status" className="flex h-[290px] items-center justify-center rounded-xl bg-muted px-4 text-center text-sm text-secondary">
+          No monthly financial data is available for {year}.
+        </div>
+      )}
     </ChartCard>
   );
 }

@@ -20,7 +20,7 @@ from app.schemas.student_fee import PaymentCreate
 from app.dependencies import get_active_session
 from app.financial_permissions import require_financial_permission
 from app.services.fee_collection import collect_fee_payment, lock_financial_organization
-from app.services.billing_periods import MONTH_TO_NUMBER, NUMBER_TO_MONTH, resolve_legacy_month
+from app.services.billing_periods import resolve_billing_period
 from app.services.monthly_fees import get_or_create_monthly_fee
 from app.schemas.fee_collection import (CollectionPreviewRequest, CollectionPreviewResponse,
                                         CollectionRequest, CollectionResponse, ReceiptInfo)
@@ -95,6 +95,7 @@ def get_enrolled_students(class_id: int, org_id: int, db: Session,
 # GENERATE MONTHLY FEES
 # -------------------------------------------------------------------
 @router.post("/generate")
+@measure_fee_route
 def generate_monthly_fees(
     class_id: int,
     month: str,
@@ -105,8 +106,6 @@ def generate_monthly_fees(
 ):
     require_financial_permission(current_user, "generate_fees")
     org_id = current_user.org_id
-    if month not in MONTH_TO_NUMBER:
-        raise HTTPException(400, "Invalid month name")
 
     try:
         lock_financial_organization(db, org_id)
@@ -125,11 +124,20 @@ def generate_monthly_fees(
         if not enrolled:
             raise HTTPException(404, "No enrolled students found for this class")
         try:
-            period = resolve_legacy_month(month, session.start_date, session.end_date)
+            period = resolve_billing_period(month, session.start_date, session.end_date)
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from exc
+        # The organization lock serializes financial writers. Read existing
+        # charges once so retries do not repeat student/session reads per row.
+        existing_students = {student_id for (student_id,) in db.query(StudentFee.student_id).filter(
+            StudentFee.organization_id == org_id, StudentFee.session_id == session.id,
+            StudentFee.billing_period == period,
+            StudentFee.student_id.in_([student.id for student, _ in enrolled]),
+        ).all()}
         created = 0
         for student, enrollment in enrolled:
+            if student.id in existing_students:
+                continue
             if enrollment.withdrawal_date and period > enrollment.withdrawal_date:
                 continue
             _, is_new = get_or_create_monthly_fee(
@@ -198,6 +206,7 @@ def download_payment_receipt(
 # FEE LEDGER
 # -------------------------------------------------------------------
 @router.get("/ledger")
+@measure_fee_route
 def get_fee_ledger(
     class_id: int,
     month: str,
@@ -209,7 +218,7 @@ def get_fee_ledger(
 ):
     require_financial_permission(current_user, "view_fees")
     try:
-        period = resolve_legacy_month(month, active_session.start_date, active_session.end_date)
+        period = resolve_billing_period(month, active_session.start_date, active_session.end_date)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
     query = (
@@ -259,6 +268,7 @@ def get_fee_ledger(
             "id": fee.id,
             "student_name": f"{student.first_name} {student.last_name or ''}".strip(),
             "month": fee.month,
+            "billing_period": fee.billing_period.strftime("%Y-%m"),
             "admission_fee": str(fee.admission_fee),
             "monthly_fee": str(fee.monthly_fee),
             "exam_fee": str(fee.exam_fee),

@@ -56,36 +56,36 @@ export default function Topbar({ mobileOpen = false, setMobileOpen, collapsed = 
     <input type="search" aria-label="Search Schoolix" placeholder="Search students, classes…" value={search}
       onChange={event => setSearch(event.target.value)}
       onKeyDown={event => { if (event.key === "Enter" && search.trim()) router.push(`/students?search=${encodeURIComponent(search.trim())}`); }}
-      className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-100 dark:focus:ring-blue-900" />
+      className="h-9 w-full rounded-xl border border-line bg-muted pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-subtle focus:border-brand-focus focus:ring-2 focus:ring-brand-soft" />
   </label>;
 
   return <header
-    className="sticky top-0 z-30 flex h-14 w-full items-center gap-2 border-b border-slate-200 bg-white/80 px-3 backdrop-blur-md dark:border-white/10 dark:bg-[#0D1117]/80 sm:px-5 md:ms-[var(--sidebar-offset)] md:h-16 md:w-[calc(100%-var(--sidebar-offset))] md:gap-4 md:px-6"
+    className="sticky top-0 z-30 flex h-14 w-full items-center gap-2 border-b border-line bg-background/85 px-3 backdrop-blur-md sm:px-5 md:ms-[var(--sidebar-offset)] md:h-16 md:w-[calc(100%-var(--sidebar-offset))] md:gap-4 md:px-6"
     style={{ ["--sidebar-offset" as string]: `${collapsed ? COLLAPSED_WIDTH : SIDEBAR_WIDTH}px`, transition: `margin-left ${EASE}, width ${EASE}` }}
   >
     <TopbarMobileToggle open={mobileOpen} onToggle={() => setMobileOpen?.(!mobileOpen)} />
     <div className="min-w-0 flex-1">
-      <h1 className="truncate text-base font-semibold text-slate-900 dark:text-slate-100 md:text-lg">{titleForPath(pathname)}</h1>
-      {pathname !== "/dashboard" && <p className="hidden text-xs text-slate-500 dark:text-slate-400 md:block">Dashboard / {titleForPath(pathname)}</p>}
+      <h1 className="truncate text-base font-semibold tracking-tight text-foreground md:text-lg">{titleForPath(pathname)}</h1>
+      {pathname !== "/dashboard" && <p className="hidden text-xs text-subtle md:block">Dashboard / {titleForPath(pathname)}</p>}
     </div>
 
     <div className="hidden md:block">{searchControl}</div>
-    {!user?.is_superadmin && <div className="hidden rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 md:block" aria-label={`Academic session ${session.data?.name ?? "not available"}`}>
+    {!user?.is_superadmin && <div className="hidden rounded-full border border-line bg-muted px-3 py-1.5 text-xs font-semibold text-secondary md:block" aria-label={`Academic session ${session.data?.name ?? "not available"}`}>
       {session.isPending ? "Loading session…" : session.data?.name ?? "No active session"}
     </div>}
 
     <div className="relative md:hidden">
-      <button type="button" aria-label={mobileSearchOpen ? "Close search" : "Open search"} title="Search" aria-expanded={mobileSearchOpen} onClick={() => setMobileSearchOpen(open => !open)} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10">
+      <button type="button" aria-label={mobileSearchOpen ? "Close search" : "Open search"} title="Search" aria-expanded={mobileSearchOpen} onClick={() => setMobileSearchOpen(open => !open)} className="flex h-9 w-9 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-hover hover:text-foreground">
         {mobileSearchOpen ? <X size={19} /> : <Search size={19} />}
       </button>
-      {mobileSearchOpen && <div className="absolute right-0 top-11 z-50 w-[min(82vw,20rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-white/10 dark:bg-[#161D2B]">{searchControl}</div>}
+      {mobileSearchOpen && <div className="absolute right-0 top-11 z-50 w-[min(82vw,20rem)] rounded-xl border border-line bg-surface p-2 shadow-lg">{searchControl}</div>}
     </div>
 
     <div className="relative">
-      <button type="button" aria-label="Notifications" title="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(open => !open)} className="relative flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10">
+      <button type="button" aria-label="Notifications" title="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(open => !open)} className="relative flex h-9 w-9 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-hover hover:text-foreground">
         <Bell size={19} aria-hidden="true" /><span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0D1117]" aria-label="Unread notification" />
       </button>
-      {notificationsOpen && <div className="absolute right-0 top-11 z-50 w-64 rounded-xl border border-slate-200 bg-white p-4 shadow-lg dark:border-white/10 dark:bg-[#161D2B]"><p className="font-semibold text-slate-900 dark:text-slate-100">Notifications</p><p className="mt-2 text-sm text-slate-500 dark:text-slate-400">You’re all caught up.</p></div>}
+      {notificationsOpen && <div className="absolute right-0 top-11 z-50 w-64 rounded-xl border border-line bg-surface p-4 shadow-lg"><p className="font-semibold text-foreground">Notifications</p><p className="mt-2 text-sm text-secondary">You’re all caught up.</p></div>}
     </div>
 
     <ThemeToggle />

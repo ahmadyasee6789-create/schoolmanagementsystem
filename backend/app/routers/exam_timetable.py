@@ -3,6 +3,7 @@ from datetime import date, datetime
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import and_
 from sqlalchemy.orm import Session
+from pydantic import ValidationError
 
 from app.db.session import get_db
 from app.models.academic_session import AcademicSession
@@ -15,6 +16,7 @@ from app.schemas.exam_generation import GenerateRequest, SaveRequest
 from app.services.exam_generation import generate_exam_timetable, rules_for
 from app.schemas.exam_timetable import ExamTimetableOut, ExamTimetableWrite, TimetableOptions
 from app.services.grade_scales import require_admin
+from app.services import api_cache
 
 router = APIRouter(prefix="/exam-timetable", tags=["Exam Timetable"])
 
@@ -108,6 +110,16 @@ def get_options(
     current_user: User = Depends(get_current_user),
 ):
     org_id = _organization_id(current_user)
+    key = None
+    if api_cache.cache_enabled():
+        revision = db.execute(api_cache.revision_query(org_id, "exam_options")).scalar_one_or_none()
+        key = api_cache.cache_key("exam_options", revision, current_user, academic_year_id=academic_year_id)
+        cached = api_cache.read_cache(key)
+        if cached is not None:
+            try:
+                return TimetableOptions.model_validate(cached)
+            except ValidationError:
+                pass  # A malformed cache value is replaced by the authorized SQL result.
     years = db.query(AcademicSession).filter_by(organization_id=org_id).order_by(AcademicSession.start_date.desc()).all()
     selected_id = academic_year_id or next((year.id for year in years if year.is_active), None)
     selected = next((year for year in years if year.id == selected_id), None)
@@ -146,10 +158,12 @@ def get_options(
                    "timetable_priority": subject.timetable_priority,
                    "subject_name": subject.name} for paper, exam, classroom, grade, subject in paper_rows]
 
-    return TimetableOptions(
+    result = TimetableOptions(
         academic_years=[{"id": year.id, "name": year.name, "is_active": year.is_active} for year in years],
         selected_academic_year_id=selected_id, exams=exams, exam_papers=papers,
     )
+    api_cache.write_cache(key, result.model_dump(mode="json"), api_cache.EXAM_OPTIONS_TTL)
+    return result
 
 
 @router.get("", response_model=list[ExamTimetableOut])

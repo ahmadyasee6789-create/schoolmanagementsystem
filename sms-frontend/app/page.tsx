@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default function LandingPage() {
-  return <div className={`${styles.page} schoolix-landing`}>
+  return <div className="dark"><div className={`${styles.page} schoolix-landing`}>
     <a href="#main-content" className={styles.skipLink}>Skip to content</a>
     <LandingNavigation />
     <main id="main-content">
@@ -52,5 +52,5 @@ export default function LandingPage() {
       </div>
       <div className={styles.footerBottom}><span>© {new Date().getFullYear()} Schoolix. All rights reserved.</span>{contactEmail ? <a href={`mailto:${encodeURIComponent(contactEmail)}`}>{contactEmail}</a> : <span>Thoughtfully connected. Purposefully simple.</span>}</div>
     </footer>
-  </div>;
+  </div></div>;
 }

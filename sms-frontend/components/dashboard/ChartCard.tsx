@@ -7,18 +7,17 @@ interface ChartCardProps {
 
 export default function ChartCard({ title, subtitle, children, action }: ChartCardProps) {
   return (
-    <div className="h-full rounded-[14px] border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-[#161D2B]">
-      <div className="mb-1 flex items-start justify-between">
-        <div>
-          <h3 className="text-[0.92rem] font-bold text-slate-900 dark:text-slate-50">{title}</h3>
+    <section className="h-full min-w-0 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5">
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold tracking-tight text-foreground sm:text-base">{title}</h2>
           {subtitle && (
-            <p className="mt-0.5 text-[0.72rem] text-slate-500 dark:text-slate-400">{subtitle}</p>
+            <p className="mt-1 text-xs leading-5 text-subtle sm:text-sm">{subtitle}</p>
           )}
         </div>
-        {action}
+        {action && <div className="shrink-0">{action}</div>}
       </div>
-      <div className="my-4 border-t border-slate-200 dark:border-white/10" />
       {children}
-    </div>
+    </section>
   );
 }

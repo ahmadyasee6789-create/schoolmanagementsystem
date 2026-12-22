@@ -21,6 +21,8 @@ def render_fee_receipt(fee, transaction, student_name, org_name="My School"):
     c.drawString(50, height - 160, f"Student: {student_name}")
     c.drawString(50, height - 180, f"Class: {fee.class_id}")
 
+    c.drawString(50, height - 200, f"Billing period: {fee.billing_period.strftime('%B %Y')}")
+
     # Amount
     c.drawString(50, height - 220, f"Paid Amount: Rs. {transaction.amount}")
     c.drawString(50, height - 240, f"Total Fee: Rs. {fee.final_amount}")

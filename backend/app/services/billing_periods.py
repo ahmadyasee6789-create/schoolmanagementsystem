@@ -44,3 +44,15 @@ def resolve_legacy_month(month, start, end):
     if len(candidates) != 1:
         raise ValueError("Month has no unique billing year within the academic session")
     return candidates[0]
+
+
+def resolve_billing_period(value, start, end):
+    """Accept YYYY-MM and uniquely resolvable legacy month names."""
+    import re
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", value):
+        try:
+            period = date(int(value[:4]), int(value[5:]), 1)
+        except ValueError as exc:
+            raise ValueError("Invalid billing period; use YYYY-MM") from exc
+        return validate_period(period, start, end)
+    return resolve_legacy_month(value, start, end)

@@ -23,7 +23,7 @@ export default function SidebarItem({ item, isActive, collapsed }: SidebarItemPr
         ${
           isActive
             ? "bg-brand-soft text-brand-link font-medium"
-            : "text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-400 dark:hover:!bg-white/5 dark:hover:!text-slate-50"
+            : "text-secondary hover:bg-hover hover:text-foreground"
         }
       `}
     >

@@ -12,22 +12,22 @@ interface StatCardProps {
   variant?: StatVariant;
 }
 
-const softTones: Record<StatTone, string> = {
-  blue: "border-blue-200 bg-blue-50 text-blue-950 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-100",
-  green: "border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-100",
-  cyan: "border-cyan-200 bg-cyan-50 text-cyan-950 dark:border-cyan-900 dark:bg-cyan-950/50 dark:text-cyan-100",
-  amber: "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-100",
-  red: "border-red-200 bg-red-50 text-red-950 dark:border-red-900 dark:bg-red-950/50 dark:text-red-100",
-  purple: "border-purple-200 bg-purple-50 text-purple-950 dark:border-purple-900 dark:bg-purple-950/50 dark:text-purple-100",
+const iconTones: Record<StatTone, string> = {
+  blue: "text-blue-700 dark:text-blue-300",
+  green: "text-emerald-700 dark:text-emerald-300",
+  cyan: "text-cyan-800 dark:text-cyan-300",
+  amber: "text-amber-800 dark:text-amber-300",
+  red: "text-red-700 dark:text-red-300",
+  purple: "text-brand-link",
 };
 
-const iconTones: Record<StatTone, string> = {
-  blue: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200",
-  green: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200",
-  cyan: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200",
-  amber: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
-  red: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200",
-  purple: "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200",
+const valueTones: Record<StatTone, string> = {
+  blue: "text-foreground",
+  green: "text-emerald-700 dark:text-emerald-300",
+  cyan: "text-foreground",
+  amber: "text-amber-800 dark:text-amber-300",
+  red: "text-red-700 dark:text-red-300",
+  purple: "text-brand-link",
 };
 
 export default function StatCard({ label, value, hint, icon: Icon, tone, variant = "soft" }: StatCardProps) {
@@ -36,20 +36,21 @@ export default function StatCard({ label, value, hint, icon: Icon, tone, variant
   return (
     <article
       aria-label={`${label}: ${value}`}
-      className={`flex ${hero ? "min-h-[132px]" : "min-h-[124px]"} flex-col rounded-2xl border p-4 transition duration-150 hover:-translate-y-0.5 hover:shadow-md ${
+      className={`relative flex ${hero ? "min-h-[132px]" : "min-h-[124px]"} flex-col overflow-hidden rounded-2xl border bg-surface p-4 shadow-sm transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md dark:hover:border-slate-600 motion-reduce:transform-none ${
         hero
-          ? "border-emerald-600 bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-sm"
-          : `${softTones[tone]} shadow-sm`
+          ? "border-emerald-200 dark:border-emerald-900"
+          : "border-line"
       }`}
     >
+      {hero && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-emerald-600 dark:bg-emerald-400" />}
       <div className="flex items-start justify-between gap-3">
-        <p className={`text-sm font-medium ${hero ? "text-white" : "opacity-90"}`}>{label}</p>
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${hero ? "bg-white/20 text-white" : iconTones[tone]}`}>
+        <p className="text-sm font-medium text-secondary">{label}</p>
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted ${iconTones[tone]}`}>
           <Icon size={18} aria-hidden="true" />
         </span>
       </div>
-      <p className={`mt-1 text-3xl font-bold tracking-tight ${hero ? "text-white" : ""}`}>{value}</p>
-      <p className={`mt-auto pt-0.5 text-xs ${hero ? "text-white/90" : "opacity-80"}`}>{hint}</p>
+      <p className={`mt-1 min-w-0 break-words text-2xl font-bold tracking-tight tabular-nums sm:text-3xl ${valueTones[tone]}`}>{value}</p>
+      <p className="mt-auto pt-0.5 text-xs text-subtle">{hint}</p>
     </article>
   );
 }

@@ -36,10 +36,7 @@ export default function AdminSidebar({
       )}
 
       <div
-        className="hidden md:flex fixed left-0 top-0 h-screen flex-col
-          border-r border-slate-200 bg-white text-slate-900
-          dark:border-white/10 dark:bg-[#0D1117] dark:text-slate-100
-          z-30"
+        className="fixed left-0 top-0 z-30 hidden h-screen flex-col border-r border-line bg-background text-foreground md:flex"
         style={{ width, transition: "width 200ms cubic-bezier(0.4,0,0.2,1)" }}
       >
         <SidebarHeader collapsed={collapsed} onToggle={() => setCollapsed((v) => !v)} />
@@ -48,10 +45,7 @@ export default function AdminSidebar({
       </div>
 
       <div
-        className="md:hidden fixed left-0 top-0 h-screen flex flex-col
-          border-r border-slate-200 bg-white text-slate-900
-          dark:border-white/10 dark:bg-[#0D1117] dark:text-slate-100
-          z-50"
+        className="fixed left-0 top-0 z-50 flex h-screen flex-col border-r border-line bg-background text-foreground md:hidden"
         style={{
           width: SIDEBAR_WIDTH,
           transform: mobileOpen ? "translateX(0)" : "translateX(-100%)",

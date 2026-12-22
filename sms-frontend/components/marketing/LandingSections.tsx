@@ -34,7 +34,7 @@ const faqs = [
 ];
 
 function SectionTitle({ eyebrow, title, copy }: { eyebrow: string; title: string; copy: string }) {
-  return <div className="mx-auto mb-12 max-w-2xl text-center"><p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-violet-600">{eyebrow}</p><h2 className="text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl">{title}</h2><p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{copy}</p></div>;
+  return <div className="mx-auto mb-12 max-w-2xl text-center"><p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-violet-600 dark:text-violet-300">{eyebrow}</p><h2 className="text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl">{title}</h2><p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{copy}</p></div>;
 }
 
 export function TrustSection() {
@@ -55,7 +55,7 @@ export function WhySection() {
 }
 
 export function ScreensSection() {
-  return <section id="product" className="overflow-hidden bg-violet-50/70 px-5 py-20 sm:py-24"><div className="mx-auto max-w-6xl"><SectionTitle eyebrow="Inside Schoolix" title="A closer look at your school workspace" copy="Preview the dashboard and everyday workflows with synthetic sample records—never real student data."/><LandingScreenshots /></div></section>;
+  return <section id="product" className="overflow-hidden bg-violet-50/70 px-5 py-20 dark:bg-slate-900/60 sm:py-24"><div className="mx-auto max-w-6xl"><SectionTitle eyebrow="Inside Schoolix" title="A closer look at your school workspace" copy="Preview the dashboard and everyday workflows with synthetic sample records—never real student data."/><LandingScreenshots /></div></section>;
 }
 
 export { PricingSection };
@@ -70,7 +70,7 @@ export function WorkflowSection() {
 }
 
 export function FaqSection() {
-  return <section id="faq" className="bg-slate-50 px-5 py-20 dark:bg-slate-900/60 sm:py-24"><div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[.8fr_1.2fr]"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-violet-600">FAQ</p><h2 className="mt-3 text-3xl font-bold text-slate-950 dark:text-white">Good questions.<br/>Clear answers.</h2></div><div className="divide-y divide-slate-200 dark:divide-slate-700">{faqs.map(([question,answer])=><details key={question} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-slate-100">{question}<span className="text-violet-700 transition group-open:rotate-45">+</span></summary><p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">{answer}</p></details>)}</div></div></section>;
+  return <section id="faq" className="bg-slate-50 px-5 py-20 dark:bg-slate-900/60 sm:py-24"><div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[.8fr_1.2fr]"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-violet-600 dark:text-violet-300">FAQ</p><h2 className="mt-3 text-3xl font-bold text-slate-950 dark:text-white">Good questions.<br/>Clear answers.</h2></div><div className="divide-y divide-slate-200 dark:divide-slate-700">{faqs.map(([question,answer])=><details key={question} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-slate-100">{question}<span className="text-violet-700 transition group-open:rotate-45">+</span></summary><p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">{answer}</p></details>)}</div></div></section>;
 }
 
 export function FinalCta({ demoHref, demoUrl, contactEmail }: { demoHref?: string; demoUrl?: string; contactEmail?: string }) {

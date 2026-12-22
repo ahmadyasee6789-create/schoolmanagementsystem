@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { navigation, sectionIcons } from "@/constants/navigation";
 import SidebarSection from "./SidebarSection";
 import SidebarItem from "./SidebarItem";
@@ -38,12 +38,12 @@ export default function SidebarNav({ pathname, collapsed, badges }: SidebarNavPr
   const activeGroup = groups.find(({ items }) =>
     items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
   )?.title ?? null;
-  const [openSection, setOpenSection] = useState<string | null>(activeGroup);
-
-  // Keep the active route's group open when the user navigates between pages.
-  useEffect(() => {
-    setOpenSection(activeGroup);
-  }, [activeGroup]);
+  const [openSectionState, setOpenSectionState] = useState({ pathname, section: activeGroup });
+  const openSection = openSectionState.pathname === pathname ? openSectionState.section : activeGroup;
+  const toggleSection = (title: string) => setOpenSectionState({
+    pathname,
+    section: openSection === title ? null : title,
+  });
 
   const dashboardItem = navigation.find((item) => item.section === "Overview");
   const dashboard = dashboardItem ? { ...dashboardItem, badge: badges?.[dashboardItem.href] } : undefined;
@@ -52,10 +52,10 @@ export default function SidebarNav({ pathname, collapsed, badges }: SidebarNavPr
     <nav
       aria-label="Main navigation"
       className={`min-h-0 flex-1 overflow-y-auto py-3 ${collapsed ? "px-0" : "px-2"}`}
-      style={{ scrollbarWidth: "thin", scrollbarColor: "#cbd5e1 transparent" }}
+      style={{ scrollbarWidth: "thin", scrollbarColor: "var(--border) transparent" }}
     >
       <div className="space-y-1">
-        {!collapsed && <p className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">Main</p>}
+        {!collapsed && <p className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-secondary">Main</p>}
         {dashboard && (role === "admin" || role === "manager") && (
           <SidebarItem
             item={dashboard}
@@ -66,7 +66,7 @@ export default function SidebarNav({ pathname, collapsed, badges }: SidebarNavPr
 
         {groups.map((group) => (
           <div key={group.title}>
-            {group.title === "Finance" && !collapsed && <p className="px-4 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">Management</p>}
+            {group.title === "Finance" && !collapsed && <p className="px-4 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-secondary">Management</p>}
             <SidebarSection
               title={group.title}
               icon={group.icon}
@@ -74,7 +74,7 @@ export default function SidebarNav({ pathname, collapsed, badges }: SidebarNavPr
               pathname={pathname}
               collapsed={collapsed}
               isOpen={openSection === group.title}
-              onToggle={() => setOpenSection((current) => current === group.title ? null : group.title)}
+              onToggle={() => toggleSection(group.title)}
             />
           </div>
         ))}

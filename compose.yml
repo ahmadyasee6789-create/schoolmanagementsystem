@@ -17,4 +17,25 @@ services:
     environment:
       DATABASE_URL: "${DATABASE_URL:?Required}"
       SECRET_KEY: "${SECRET_KEY:?Required}"
+      REDIS_URL: "redis://redis:6379/0"
+      SCHOOLIX_REDIS_NAMESPACE: "local"
+      REDIS_CACHE_ENABLED: "${REDIS_CACHE_ENABLED:-0}"
+      REDIS_RATE_LIMIT_ENABLED: "${REDIS_RATE_LIMIT_ENABLED:-1}"
+    depends_on:
+      - redis
     restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - schoolix_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  schoolix_redis:
