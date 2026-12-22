@@ -1,0 +1,38 @@
+[
+  {
+    "file": "attendance.webp",
+    "width": 1440,
+    "height": 900,
+    "bytes": 44378
+  },
+  {
+    "file": "dashboard.webp",
+    "width": 1440,
+    "height": 900,
+    "bytes": 59178
+  },
+  {
+    "file": "exams-report-cards.webp",
+    "width": 1440,
+    "height": 900,
+    "bytes": 54270
+  },
+  {
+    "file": "fee-collection.webp",
+    "width": 1440,
+    "height": 900,
+    "bytes": 21202
+  },
+  {
+    "file": "mobile-dashboard.webp",
+    "width": 390,
+    "height": 844,
+    "bytes": 19928
+  },
+  {
+    "file": "student-profile.webp",
+    "width": 1440,
+    "height": 900,
+    "bytes": 43096
+  }
+]
