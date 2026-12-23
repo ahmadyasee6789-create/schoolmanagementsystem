@@ -101,19 +101,18 @@ def get_dashboard_stats(
         class_ids = class_ids.where(Classroom.class_teacher_member_id == membership.id)
     class_count = select(func.count()).select_from(class_ids.subquery()).scalar_subquery()
 
-    upcoming_exams_query = db.query(func.count(ExamTimetableEntry.id)).join(
-        Exam, ExamTimetableEntry.exam_id == Exam.id
-    ).join(Term, Exam.term_id == Term.id).filter(
-        ExamTimetableEntry.organization_id == org_id,
+    upcoming_exams_query = db.query(func.count(func.distinct(Exam.id))).join(
+        Term, Exam.term_id == Term.id
+    ).filter(
         Exam.organization_id == org_id,
         Term.organization_id == org_id,
         Term.academic_year_id == active_session.id,
         Exam.is_published.is_(True),
-        ExamTimetableEntry.exam_date >= exam_today,
+        Exam.start_date >= exam_today,
     )
     if membership.role == "teacher":
         upcoming_exams_query = upcoming_exams_query.join(
-            ExamPaper, ExamTimetableEntry.exam_paper_id == ExamPaper.id
+            ExamPaper, ExamPaper.exam_id == Exam.id
         ).filter(ExamPaper.classroom_id.in_(class_ids))
     # Independent scalar aggregates share one round trip without multiplying rows.
     total_students, active_students, total_teachers, total_classes, upcoming_exams = db.query(

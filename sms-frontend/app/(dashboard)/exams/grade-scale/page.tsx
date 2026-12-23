@@ -119,11 +119,19 @@ export default function GradeScalePage() {
       </p>}
       {isAdmin && <section className="mb-5 rounded-xl border border-slate-200 p-4 dark:border-white/10"><h2 className="font-semibold">Apply scale to a finalized exam</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Reprinted results and DMCs will show the new grades. Marks and pass/fail stay unchanged.</p><div className="mt-3 flex flex-wrap gap-3"><select aria-label="Finalized exam" value={selectedExam} onChange={e => setSelectedExam(e.target.value)} className={inputClass}><option value="">Select finalized exam</option>{exams.data?.filter(e => e.is_locked || e.is_published).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select><button type="button" className={primaryButtonClass} disabled={!selectedExam || !data.complete} onClick={() => { setReason(""); setError(""); setApplyOpen(true); }}>Review change</button></div></section>}
       {!isAdmin && <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">Only school administrators can change grade ranges.</p>}
-      {!data.complete && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
-        <p className="font-semibold">Coverage needs attention</p>
-        {data.gaps.length > 0 && <p className="mt-1">Uncovered percentages: {data.gaps.map((gap) => `${gap.minimum}%–${gap.maximum}%`).join(", ")}.</p>}
-        {data.issues.map((issue) => <p key={issue} className="mt-1">{issue}</p>)}
-        <p className="mt-1">You can build the scale in stages. Fill all gaps and resolve conflicts before finalizing an exam.</p>
+      {!data.complete && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="font-semibold">Your grade scale has uncovered scores</p>
+            <p className="mt-1 text-amber-900/90 dark:text-amber-100/90">Each score from 0% to 100% must match exactly one grade before you can publish or lock an exam. Range endpoints count, and values can use two decimal places.</p>
+          </div>
+          {isAdmin && <button type="button" onClick={() => openForm()} disabled={!canManage} className="shrink-0 rounded-lg border border-amber-700/25 bg-white px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-200/20 dark:bg-slate-900 dark:text-amber-100 dark:hover:bg-slate-800">Add a grade range</button>}
+        </div>
+        {data.gaps.length > 0 && <div className="mt-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-amber-900/75 dark:text-amber-100/75">Ranges to cover</p>
+          <ul className="mt-1 flex flex-wrap gap-2">{data.gaps.map((gap) => <li key={`${gap.minimum}-${gap.maximum}`} className="rounded-md border border-amber-800/15 bg-white/70 px-2.5 py-1 font-medium tabular-nums dark:border-amber-100/15 dark:bg-slate-950/40">{gap.minimum.toFixed(2)}%–{gap.maximum.toFixed(2)}%</li>)}</ul>
+        </div>}
+        {data.issues.map((issue) => <p key={issue} className="mt-2">{issue}</p>)}
       </div>}
       {data.items.length === 0 ? <EmptyState icon={GraduationCap} message="No grade ranges have been configured"
         actionLabel={canManage ? "Add your first grade" : undefined} onAction={() => openForm()} /> : <DataTable label="Grade percentage ranges" showOnMobile>
@@ -143,8 +151,8 @@ export default function GradeScalePage() {
       <form onSubmit={(event) => void save(event)} className="space-y-4">
         {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">{error}</p>}
         <LabeledField label="Grade label" required><input aria-label="Grade label" autoFocus required maxLength={50} value={form.grade} onChange={(event) => setForm({ ...form, grade: event.target.value })} className={inputClass} /></LabeledField>
-        <LabeledField label="Minimum percentage" required><input aria-label="Minimum percentage" type="number" required min={0} max={100} step="0.01" value={form.min_percentage} onChange={(event) => setForm({ ...form, min_percentage: event.target.value })} className={inputClass} /></LabeledField>
-        <LabeledField label="Maximum percentage" required><input aria-label="Maximum percentage" type="number" required min={0} max={100} step="0.01" value={form.max_percentage} onChange={(event) => setForm({ ...form, max_percentage: event.target.value })} className={inputClass} /></LabeledField>
+        <LabeledField label="Minimum percentage" required><input aria-label="Minimum percentage" type="number" required min={0} max={100} step="0.01" value={form.min_percentage} onChange={(event) => setForm({ ...form, min_percentage: event.target.value })} className={inputClass} /><span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">Lowest score for this grade, from 0 to 100. Up to 2 decimal places.</span></LabeledField>
+        <LabeledField label="Maximum percentage" required><input aria-label="Maximum percentage" type="number" required min={0} max={100} step="0.01" value={form.max_percentage} onChange={(event) => setForm({ ...form, max_percentage: event.target.value })} className={inputClass} /><span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">Highest score for this grade. Keep it below the next grade’s minimum.</span></LabeledField>
         <LabeledField label="GPA (optional)"><input aria-label="GPA (optional)" type="number" min={0} step="any" value={form.gpa} onChange={(event) => setForm({ ...form, gpa: event.target.value })} className={inputClass} /></LabeledField>
         <p className="text-xs text-slate-500 dark:text-slate-400">Changes affect grades calculated for editable examinations. Marks and the passing rule stay the same.</p>
         <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 dark:border-white/10"><button type="button" disabled={busy} onClick={close} className={secondaryButtonClass}>Cancel</button><button type="submit" disabled={busy || !canManage} className={primaryButtonClass}>{busy ? "Saving…" : "Save Grade"}</button></div>
