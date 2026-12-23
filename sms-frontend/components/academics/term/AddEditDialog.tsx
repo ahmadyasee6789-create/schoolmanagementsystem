@@ -45,14 +45,14 @@ export default function AddEditTermDialog({
             <Calendar size={16} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
-                Active Session
+                Selected Session
               </p>
               <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 {activeSessionName}
               </p>
             </div>
             <span className="ml-auto whitespace-nowrap rounded-full border border-emerald-400/30 bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
-              Auto-assigned
+              {editing ? "Term session" : "New term session"}
             </span>
           </div>
         )}
@@ -72,7 +72,7 @@ export default function AddEditTermDialog({
         />
 
         <p className="mb-5 rounded-lg bg-slate-50 p-3 text-xs text-slate-500 dark:bg-white/5 dark:text-slate-400">
-          💡 This term will be created under the active session. Terms group exams (e.g. midterms, finals).
+          💡 Terms group examinations. The selected session will be saved with this term.
         </p>
 
         <div className="flex justify-end gap-2">

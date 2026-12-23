@@ -9,11 +9,11 @@ export default function EmployeeAccessRequired() {
   const { token, user, refreshTokenRequest } = useAuthStore();
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
 
   async function verify() {
     setPending(true);
-    setError(false);
+    setError("");
     try {
       const authorize = (access: string | null) => fetch("/api/employee-session", {
         method: "POST",
@@ -23,10 +23,13 @@ export default function EmployeeAccessRequired() {
       if (!response.ok && await refreshTokenRequest()) {
         response = await authorize(useAuthStore.getState().token);
       }
-      if (!response.ok) throw new Error();
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(payload?.error || `Session verification failed (${response.status}).`);
+      }
       router.refresh();
-    } catch {
-      setError(true);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to verify your session.");
     } finally {
       setPending(false);
     }
@@ -39,7 +42,7 @@ export default function EmployeeAccessRequired() {
       className="mt-4 rounded-lg bg-action px-4 py-2 text-on-action" onClick={verify}>
       {pending ? "Verifying…" : "Verify session"}
     </button>}
-    {error && <p role="alert" className="mt-2 text-secondary">Unable to verify your session.</p>}
+    {error && <p role="alert" className="mt-2 text-secondary">{error}</p>}
     {!user && <Link href="/signin" className="mt-4 inline-block text-brand-link">Sign in</Link>}
   </section>;
 }
