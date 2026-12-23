@@ -8,7 +8,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useAuthStore } from "@/app/store/authStore";
 import { api } from "@/app/lib/api";
-import { Users, TrendingUp, TrendingDown, Banknote, Receipt, GraduationCap, UserRound, CalendarDays, CircleDashed, CreditCard, CalendarClock, Activity } from "lucide-react";
+import { Users, TrendingUp, TrendingDown, Banknote, Receipt, GraduationCap, CalendarDays, CircleDashed, CreditCard, CalendarClock, Activity } from "lucide-react";
 
 import StatCard from "@/components/StatCard";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
@@ -95,13 +95,9 @@ export default function HomePage() {
     class: item.class, students: item.students,
   }));
   const financialData = fin.monthlyComparison.map((item) => ({
-    month: item.month,
-    Revenue: item.revenue,
-    Salary: item.salary ?? 0,
-    Expense: item.expense ?? 0,
-    Net: item.net,
+    month: item.month, Revenue: item.revenue, Salary: item.salary ?? 0,
+    Expense: item.expense ?? 0, Net: item.net,
   }));
-
   return (
     <div className="min-h-full bg-background p-3 sm:p-6 md:p-8">
       <DashboardHeader
@@ -125,63 +121,19 @@ export default function HomePage() {
               hint={`${stats.overview.students.active} active · ${stats.overview.classes} classes`}
             />
           )}
-          {(can.viewStudents || can.viewMyClasses) && (
-            <StatCard
-              label="Upcoming Exams" icon={CalendarDays} tone="amber"
-              value={stats.overview.upcomingExams}
-              hint={`Published · ${stats.overview.activeAcademicYear}`}
-            />
-          )}
-          {can.viewTeachers && (
-            <StatCard
-              label="Teachers" icon={GraduationCap} tone="cyan"
-              value={stats.overview.faculty}
-              hint="Active teaching staff"
-            />
-          )}
-          {can.viewFees && (
-            <StatCard
-              label="Year Revenue" icon={TrendingUp} tone="green" variant="hero"
-              value={fmt(fin.revenue.yearTotal)}
-              hint="Total fee collections"
-            />
-          )}
-          {can.viewMyClasses && role === "teacher" && (
-            <StatCard
-              label="My Classes" icon={GraduationCap} tone="blue"
-              value={stats.overview.classes}
-              hint="Assigned to you"
-            />
-          )}
-          {can.viewAttendance && role === "teacher" && (
-            <StatCard
-              label="Today Attendance" tone="purple"
-              value={stats.attendance?.marked
-                ? `Present: ${stats.attendance.present} · Absent: ${stats.attendance.absent}`
-                : "Not marked"}
-              hint={stats.attendance?.marked ? `${stats.attendance.percentage}% present` : "Attendance not marked"}
-              icon={UserRound}
-            />
-          )}
+          {can.viewTeachers && <StatCard label="Total Teachers" icon={GraduationCap} tone="cyan" value={stats.overview.faculty} hint="Active teaching staff" />}
+          {can.viewFees && <StatCard label="Year Revenue" icon={TrendingUp} tone="green" value={fmt(fin.revenue.yearTotal)} hint={`Fee collections · ${fin.year}`} />}
+          {(can.viewStudents || can.viewMyClasses) && <StatCard label="Upcoming Exams" icon={CalendarDays} tone="amber" value={stats.overview.upcomingExams} hint={`Published · ${stats.overview.activeAcademicYear}`} />}
+          {role === "teacher" && <StatCard label="My Classes" icon={GraduationCap} tone="blue" value={stats.overview.classes} hint="Assigned to you" />}
         </div>
       </section>
 
-      {role === "admin" && (
-        <section aria-label={`Financial overview for ${fin.year}`} className="mb-6">
-          <div className="mb-3 flex items-end justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-semibold tracking-tight text-foreground">Financial overview</h2>
-              <p className="mt-0.5 text-xs text-subtle">Revenue, costs and payroll · {fin.year}</p>
-            </div>
-          </div>
-          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Operational Expenses" icon={Receipt} tone="red" value={fmt(fin.expenses.yearTotal)} hint="Non-salary costs" />
-            <StatCard label="Salaries Paid" icon={Banknote} tone="purple" value={fmt(fin.expenses.salaryYearTotal)} hint="Teacher payroll disbursed" />
-            <StatCard label="Pending Payroll" icon={Banknote} tone="amber" value={fmt(fin.expenses.pendingSalaryTotal ?? 0)} hint="Generated but not yet paid" />
-            <StatCard label="Total Outflow" icon={TrendingDown} tone="red" value={fmt(fin.expenses.combinedYearTotal)} hint="Expenses + salaries combined" />
-          </div>
-        </section>
-      )}
+      {role === "admin" && <section aria-label={`Financial overview for ${fin.year}`} className="mb-6">
+        <div className="mb-3"><h2 className="text-sm font-semibold tracking-tight text-foreground">Financial overview</h2><p className="mt-0.5 text-xs text-subtle">Revenue, costs and payroll · {fin.year}</p></div>
+        <div className="grid min-w-0 grid-cols-1 divide-y divide-line rounded-xl border border-line bg-surface px-4 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+          {[{ label: "Operational Expenses", value: fin.expenses.yearTotal, icon: Receipt, tone: "text-danger" }, { label: "Salaries Paid", value: fin.expenses.salaryYearTotal, icon: Banknote, tone: "text-brand-link" }, { label: "Pending Payroll", value: fin.expenses.pendingSalaryTotal ?? 0, icon: Banknote, tone: "text-warning" }, { label: "Total Outflow", value: fin.expenses.combinedYearTotal, icon: TrendingDown, tone: "text-danger" }].map(({ label, value, icon: Icon, tone }) => <div key={label} className="flex min-w-0 items-center gap-3 px-3 py-3 sm:px-4"><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted ${tone}`}><Icon size={17} aria-hidden="true" /></span><div className="min-w-0"><p className="truncate text-xs font-medium text-subtle">{label}</p><p className="mt-0.5 truncate text-base font-semibold tabular-nums text-foreground">{fmt(value)}</p></div></div>)}
+        </div>
+      </section>}
 
       {(can.viewAttendance || can.viewMyClasses) && (
         <section aria-label="Attendance and class enrolment" className="mb-6 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-12">
@@ -263,24 +215,8 @@ export default function HomePage() {
         </section>
       )}
 
-      {role === "admin" && (
-        <section aria-label={`Financial charts for ${fin.year}`} className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-8">
-            <MonthlyFinancialChart data={financialData} year={fin.year} />
-          </div>
-          <div className="min-w-0 lg:col-span-4">
-            <YearSummaryCard
-              year={fin.year}
-              revenue={fin.revenue.yearTotal}
-              expenses={fin.expenses.yearTotal}
-              salaries={fin.expenses.salaryYearTotal}
-              totalOutflow={fin.expenses.combinedYearTotal}
-              netProfit={fin.net.yearTotal}
-              pendingPayroll={fin.expenses.pendingSalaryTotal ?? 0}
-            />
-          </div>
-        </section>
-      )}
+      {role === "admin" && <section aria-label={`Financial charts for ${fin.year}`} className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12"><div className="min-w-0 lg:col-span-8"><MonthlyFinancialChart data={financialData} year={fin.year} /></div><div className="min-w-0 lg:col-span-4"><YearSummaryCard year={fin.year} revenue={fin.revenue.yearTotal} expenses={fin.expenses.yearTotal} salaries={fin.expenses.salaryYearTotal} totalOutflow={fin.expenses.combinedYearTotal} netProfit={fin.net.yearTotal} pendingPayroll={fin.expenses.pendingSalaryTotal ?? 0} /></div></section>}
+
     </div>
   );
 }
