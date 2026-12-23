@@ -26,6 +26,8 @@ export default function TermsPage() {
 
   const [terms, setTerms] = useState<Term[]>([]);
   const [activeSession, setActiveSession] = useState<AcademicSession | null>(null);
+  const [sessions, setSessions] = useState<AcademicSession[]>([]);
+  const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
 
@@ -37,18 +39,9 @@ export default function TermsPage() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const fetchActiveSession = async () => {
+  const fetchTerms = async (sessionId: number) => {
     try {
-      const res = await api.get("/sessions/active");
-      setActiveSession(res.data);
-    } catch {
-      setActiveSession(null);
-    }
-  };
-
-  const fetchTerms = async () => {
-    try {
-      const res = await api.get("/terms");
+      const res = await api.get("/terms", { params: { session_id: sessionId } });
       setTerms(Array.isArray(res.data) ? res.data : []);
     } catch (e: any) {
       if (e?.response?.status !== 400) toast.error("Failed to load terms");
@@ -59,7 +52,16 @@ export default function TermsPage() {
   
   const fetchAll = async () => {
     setLoading(true);
-    await Promise.all([fetchActiveSession(), fetchTerms()]);
+    try {
+      const [all, active] = await Promise.all([api.get<AcademicSession[]>("/sessions"), api.get<AcademicSession>("/sessions/active")]);
+      setSessions(all.data);
+      setActiveSession(active.data);
+      const initial = selectedSessionId ?? active.data.id;
+      setSelectedSessionId(initial);
+      await fetchTerms(initial);
+    } catch {
+      toast.error("Could not load academic sessions");
+    }
     setLoading(false);
   };
   
@@ -71,6 +73,10 @@ export default function TermsPage() {
     }
     fetchAll();
   }, [user, authLoading]);
+
+  useEffect(() => {
+    if (selectedSessionId && !loading) void fetchTerms(selectedSessionId);
+  }, [selectedSessionId]);
   
   const filtered = terms.filter((t) =>
     t.name.toLowerCase().includes(search.toLowerCase())
@@ -109,10 +115,10 @@ const grouped = filtered.reduce<Record<string, { sessionName: string; terms: Ter
     try {
       editingId
         ? await api.put(`/terms/${editingId}`, { name: termName })
-        : await api.post("/terms", { name: termName });
+        : await api.post("/terms", { name: termName, academic_year_id: selectedSessionId });
       toast.success(editingId ? "Term updated" : "Term created");
       setDialogOpen(false);
-      fetchTerms();
+      if (selectedSessionId) fetchTerms(selectedSessionId);
     } catch (err: any) {
       toast.error(err.response?.data?.detail ?? "Failed to save");
     } finally {
@@ -127,7 +133,7 @@ const grouped = filtered.reduce<Record<string, { sessionName: string; terms: Ter
       await api.delete(`/terms/${deleteId}`);
       toast.success("Term deleted");
       setDeleteId(null);
-      fetchTerms();
+      if (selectedSessionId) fetchTerms(selectedSessionId);
     } catch (err: any) {
       toast.error(err.response?.data?.detail ?? "Failed to delete");
     } finally {
@@ -145,11 +151,12 @@ const grouped = filtered.reduce<Record<string, { sessionName: string; terms: Ter
           <h1 className="text-[1.45rem] font-bold text-slate-900 dark:text-slate-50">
             Terms
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-            {activeSession
-              ? `Active session: ${activeSession.name}`
-              : "No active session — activate one to manage terms"}
-          </p>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Officially active: {activeSession?.name ?? "None"}</p>
+          <label className="mt-3 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">Viewing session
+            <select aria-label="Select academic session to view terms" value={selectedSessionId ?? ""} onChange={e => setSelectedSessionId(Number(e.target.value))} className="rounded-lg border border-slate-300 bg-white px-3 py-2 dark:border-white/15 dark:bg-slate-800 dark:text-white">
+              {sessions.map(session => <option key={session.id} value={session.id}>{session.name}{session.is_active ? " · Active" : ""}</option>)}
+            </select>
+          </label>
         </div>
         <button
           onClick={openAdd}
@@ -243,7 +250,7 @@ const grouped = filtered.reduce<Record<string, { sessionName: string; terms: Ter
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         editing={!!editingId}
-        activeSessionName={activeSession?.name}
+        activeSessionName={sessions.find(s => s.id === selectedSessionId)?.name}
         termName={termName}
         setTermName={setTermName}
         onSave={saveTerm}

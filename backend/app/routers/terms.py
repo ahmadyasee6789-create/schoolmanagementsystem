@@ -1,5 +1,5 @@
 # app/routers/terms.py
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from typing import List
 
@@ -17,27 +17,33 @@ router = APIRouter(prefix="/terms", tags=["Terms"])
 # -------------------------
 @router.get("", response_model=List[TermOut])
 def get_terms(
+    session_id: int | None = Query(default=None, ge=1),
     db: Session = Depends(get_db),
     current_user: OrganizationMember = Depends(get_current_user),
 ):
-    active_session = (
+    selected_id = session_id
+    if selected_id is None:
+        active_session = (
         db.query(AcademicSession)
         .filter(
             AcademicSession.organization_id == current_user.org_id,
             AcademicSession.is_active == True
         )
         .first()
-    )
-
-    if not active_session:
-        raise HTTPException(
-            status_code=400,
-            detail="No active academic session found"
         )
+        if not active_session:
+            raise HTTPException(status_code=400, detail="No active academic session found")
+        selected_id = active_session.id
+    valid_session = db.query(AcademicSession.id).filter(
+        AcademicSession.id == selected_id,
+        AcademicSession.organization_id == current_user.org_id,
+    ).first()
+    if not valid_session:
+        raise HTTPException(status_code=404, detail="Academic session not found")
 
     terms = db.query(Term).filter(
         Term.organization_id == current_user.org_id,
-        Term.academic_year_id == active_session.id
+        Term.academic_year_id == selected_id
     ).all()
 
     return terms
@@ -68,38 +74,27 @@ def create_term(
     db: Session = Depends(get_db),
     current_user: OrganizationMember = Depends(get_current_user),
 ):
-    active_session = (
-    db.query(AcademicSession)
-    .filter(
+    selected_session = db.query(AcademicSession).filter(
+        AcademicSession.id == term_in.academic_year_id,
         AcademicSession.organization_id == current_user.org_id,
-        AcademicSession.is_active == True
-    )
-    .first()
-)
+    ).first()
+    if not selected_session:
+        raise HTTPException(status_code=404, detail="Academic session not found")
 
-    if not active_session:
-      raise HTTPException(
-        status_code=400,
-        detail="No active academic session found"
-    )
-    
     existing = db.query(Term).filter(
         Term.name == term_in.name,
-        Term.academic_year_id == active_session.id,
+        Term.academic_year_id == selected_session.id,
         Term.organization_id == current_user.org_id
     ).first()
     if existing:
         raise HTTPException(status_code=400, detail="Term with this name already exists for the selected session")
 
-    term = Term(
-        name=term_in.name,
-        academic_year_id=active_session.id,
-        organization_id=current_user.org_id
-    )
+    term = Term(name=term_in.name, academic_year_id=selected_session.id, organization_id=current_user.org_id)
     db.add(term)
     db.commit()
     db.refresh(term)
     return term
+
 
 # -------------------------
 # UPDATE term
@@ -117,6 +112,17 @@ def update_term(
     ).first()
     if not term:
         raise HTTPException(status_code=404, detail="Term not found")
+
+    if term_in.academic_year_id is not None and term_in.academic_year_id != term.academic_year_id:
+        if term.exams:
+            raise HTTPException(status_code=409, detail="A term with examinations cannot be moved to another academic session")
+        target = db.query(AcademicSession.id).filter(
+            AcademicSession.id == term_in.academic_year_id,
+            AcademicSession.organization_id == current_user.org_id,
+        ).first()
+        if not target:
+            raise HTTPException(status_code=404, detail="Academic session not found")
+        term.academic_year_id = term_in.academic_year_id
 
     if term_in.name:
         term.name = term_in.name

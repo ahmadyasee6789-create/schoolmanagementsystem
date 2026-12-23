@@ -8,7 +8,7 @@ class TermBase(BaseModel):
     # academic_year_id: int
 
 class TermCreate(TermBase):
-    pass
+    academic_year_id: int
 
 class TermUpdate(BaseModel):
     name: Optional[str] = None
@@ -17,6 +17,7 @@ class TermUpdate(BaseModel):
 class TermOut(TermBase):
     id: int
     organization_id: int
+    academic_year_id: int
 
     class Config:
         orm_mode = True
